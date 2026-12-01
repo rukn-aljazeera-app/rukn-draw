@@ -334,6 +334,14 @@ const TYPES=[
    {k:'open',t:'seg',label:'فتح الشبابيك',opts:[['out','للخارج'],['in','لداخل']],def:'out'},
    {k:'mull',t:'seg',label:'قطاع الميليون',opts:[[100,'10 سم'],[135,'13.5 سم'],[150,'15 سم']],def:135}
  ],draw:drawFacade},
+ {id:'tempered',name:'واجهة سيكوريت',def:{w:3000,h:2800},params:[
+   {k:'cols',t:'step',label:'عدد الألواح (أعمدة)',min:1,max:8,def:3},
+   {k:'rows',t:'step',label:'عدد الصفوف',min:1,max:4,def:1},
+   {k:'thick',t:'seg',label:'سماكة السيكوريت',opts:[[10,'10 مم'],[12,'12 مم']],def:12},
+   {k:'fix',t:'seg',label:'التثبيت',opts:[['patch','باتشات وكلامبس'],['channel','قناة أرضية U']],def:'patch'},
+   {k:'hinge',t:'seg',label:'مفصلات الباب/الشباك',opts:[['right','يمين'],['left','شمال']],def:'right'},
+   {k:'open',t:'seg',label:'الفتح',opts:[['out','للخارج'],['in','لداخل']],def:'out'}
+ ],draw:drawFacade},
  {id:'skylight',name:'سكاي لايت',def:{w:1200,h:3000},params:[
    {k:'panels',t:'seg',label:'عدد الألواح',opts:[[1,'1'],[2,'2'],[3,'3'],[4,'4']],def:3},
    {k:'slope',t:'seg',label:'الميل',opts:[[5,'5%'],[10,'10%'],[15,'15%'],[20,'20%']],def:10}
@@ -812,7 +820,7 @@ const META={project:'',client:'',system:'',ral:'7016',glass:'6/12/6',gcol:'clear
 const MKEY='rukn-draw:meta';
 try{Object.assign(META,JSON.parse(localStorage.getItem(MKEY)||'{}'));}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem(MKEY,JSON.stringify(META));}catch(e){}};
-const FRAMED=['custom','casement','awning','slider','fixed','doorHinged','doorSliding','facade'];
+const FRAMED=['custom','casement','awning','slider','fixed','doorHinged','doorSliding','facade','tempered'];
 let SHOW_WALL=true, OPEN3D=true;
 
 /* ============ نموذج البند (هندسة مشتركة للرسم والـ3D) ============ */
@@ -925,6 +933,14 @@ function buildPos(type,sz,opts,cells){
       else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;c.hinge='right';}
     });
   }
+  if(type==='tempered'){
+    const cols=+o.cols||3,rows=+o.rows||1;
+    pm.temp=true;pm.depth=40;pm.gl=+o.thick||12;pm.gspec='سيكوريت '+pm.gl;pm.fixing=o.fix==='channel'?'channel':'patch';
+    pm.cells=gridCells(pm,0,cols,rows,12,12);pm.F=0;
+    pm.sysText=`واجهة زجاج سيكوريت ${pm.gl} مم بدون إطار — ${pm.fixing==='patch'?'باتشات وكلامبس':'قناة أرضية U'} — فواصل سيليكون`;
+    const arr=(cells&&cells.cols===cols&&cells.rows===rows)?cells.arr:[];
+    pm.cells.forEach(c=>{const k=arr[c.idx]||'fixed';if(k==='door'){c.kind='tdoor';c.hinge=o.hinge==='left'?'left':'right';}else if(k==='win'){c.kind='twin';c.hinge=o.hinge==='left'?'left':'right';}});
+  }
   if(pm.struct){pm.gspec=String(META.glass).includes('/')?META.glass:'6/12/6';pm.gl=glassTotal(pm.gspec);}
   pm.cells.forEach(c=>{if(!c.open)c.open=pm.open;});
   pm.cells.forEach(c=>{
@@ -932,6 +948,7 @@ function buildPos(type,sz,opts,cells){
     else c.glass={x:c.x+c.sash,y:c.y+c.sash,w:c.w-2*c.sash,h:c.h-2*c.sash-(c.rail||0)};
     c.gw=Math.round(c.glass.w+24);c.gh=Math.round(c.glass.h+24);
   });
+  if(pm.temp)pm.cells.forEach(c=>{c.glass={x:c.x,y:c.y,w:c.w,h:c.h};c.gw=Math.round(c.w);c.gh=Math.round(c.h);});
   // ترقيم: من أسفل لأعلى ثم يسار ليمين
   const order=pm.cells.slice().sort((a,b)=>(b.iy-a.iy)||(a.ix-b.ix));
   let gi=0,si=0;
@@ -948,6 +965,8 @@ function buildPos(type,sz,opts,cells){
     else if(c.kind==='tt')d=`قلاب علوي + مفصلي — ${hd(c.hinge)} — ${dir}`;
     else if(c.kind==='tb')d=`قلاب سفلي + مفصلي — ${hd(c.hinge)} — ${dir}`;
     else if(c.kind==='door')d=`باب مفصلي — ${hd(c.hinge)} — ${dir}`;
+    else if(c.kind==='tdoor')d=`باب سيكوريت — ${hd(c.hinge)} — ${dir} — سبرنج أرضي + باتشات`;
+    else if(c.kind==='twin')d=`شباك سيكوريت — ${hd(c.hinge)} — ${dir} — مفصلات زجاج`;
     else if(c.kind==='slide')d=c.moving?'درفة سحاب متحركة':'درفة سحاب ثابتة';
     else if(c.kind==='dslide')d=c.moving?'درفة باب سحاب متحركة':'درفة باب سحاب ثابتة';
     if(d)pm.rows_ins.push({id:c.id,desc:d,w:Math.round(c.w),h:Math.round(c.h)});
@@ -1007,18 +1026,19 @@ function drawPos2D(pm,u,mode){
   // فتحة بيضاء خلف الدرف
   b.push(`<rect x="0" y="0" width="${nf(W)}" height="${nf(H)}" fill="#fff"/>`);
   // الحلق
-  if(!pm.struct)b.push(mitreRing({x:0,y:0,w:W,h:H},{x:pm.F,y:pm.F,w:W-2*pm.F,h:H-2*pm.F},ral,lw,true));
+  if(!pm.struct&&!pm.temp)b.push(mitreRing({x:0,y:0,w:W,h:H},{x:pm.F,y:pm.F,w:W-2*pm.F,h:H-2*pm.F},ral,lw,true));
   // ميليونات
-  if(!pm.struct)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="${ral}" stroke="#111" stroke-width="${nf(lw)}"/>`));
+  if(pm.temp)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="#1d2127"/>`));
+  else if(!pm.struct)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="${ral}" stroke="#111" stroke-width="${nf(lw)}"/>`));
   else{b.push(`<rect x="0" y="0" width="${nf(W)}" height="${nf(H)}" fill="#1d2127"/>`);}
   if(!sheet&&pm.type==='custom')pm.mulls.forEach(m=>{const pad=m.d==='v'?[40,0]:[0,40];b.push(`<rect data-mi="${m.mi}" x="${nf(m.x-pad[0])}" y="${nf(m.y-pad[1])}" width="${nf(m.w+2*pad[0])}" height="${nf(m.h+2*pad[1])}" fill="rgba(201,162,39,.001)" style="cursor:${m.d==='v'?'col-resize':'row-resize'};touch-action:none"/>`);});
   // الخلايا
   const openDrawn=[];
   pm.cells.forEach(c=>{
     const g=c.glass,isP=c.kind==='panel';
-    const attr=(pm.type==='facade'||pm.type==='custom')?` data-cell="${c.idx}" style="cursor:pointer"`:'';
+    const attr=(pm.type==='facade'||pm.type==='tempered'||pm.type==='custom')?` data-cell="${c.idx}" style="cursor:pointer"`:'';
     // إطار الدرفة/الشريحة
-    if(pm.struct&&!isP){}
+    if((pm.struct&&!isP)||pm.temp){}
     else if(c.kind==='fix'||isP){
       b.push(mitreRing({x:c.x,y:c.y,w:c.w,h:c.h},g,ral,lw*0.8,false));
     } else {
@@ -1034,7 +1054,7 @@ function drawPos2D(pm,u,mode){
     const casL=()=>{const L=c.hinge==='left';lines(`M${nf(L?gx:gx+gw)} ${nf(gy+gh/2)}L${nf(L?gx+gw:gx)} ${nf(gy)}M${nf(L?gx:gx+gw)} ${nf(gy+gh/2)}L${nf(L?gx+gw:gx)} ${nf(gy+gh)}`);};
     const topLn=()=>lines(`M${nf(gx+gw/2)} ${nf(gy)}L${nf(gx)} ${nf(gy+gh)}M${nf(gx+gw/2)} ${nf(gy)}L${nf(gx+gw)} ${nf(gy+gh)}`);
     const botLn=()=>lines(`M${nf(gx+gw/2)} ${nf(gy+gh)}L${nf(gx)} ${nf(gy)}M${nf(gx+gw/2)} ${nf(gy+gh)}L${nf(gx+gw)} ${nf(gy)}`);
-    if(c.kind==='cas'||c.kind==='door')casL();
+    if(c.kind==='cas'||c.kind==='door'||c.kind==='tdoor'||c.kind==='twin')casL();
     else if(c.kind==='top')topLn();
     else if(c.kind==='bot')botLn();
     else if(c.kind==='tt'){casL();topLn();}
@@ -1062,6 +1082,13 @@ function drawPos2D(pm,u,mode){
     } else if((c.kind==='slide'||c.kind==='dslide')&&c.moving){
       const hx=c.dir==='right'?c.x+c.w-c.sash/2:c.x+c.sash/2;
       b.push(`<rect x="${nf(hx-8)}" y="${nf(c.y+c.h/2-70)}" width="16" height="140" rx="8" fill="${hs}" stroke="#111" stroke-width="${nf(lw*0.7)}"/>`);
+    }
+    if(pm.temp){
+      const hk='#c9ced4',mk=(x,y,w,h)=>b.push(`<rect x="${nf(x)}" y="${nf(y)}" width="${nf(w)}" height="${nf(h)}" fill="${hk}" stroke="#111" stroke-width="${nf(lw*0.6)}"/>`);
+      if(c.kind==='tdoor'){const L=c.hinge==='left',hx=L?c.x:c.x+c.w-110;mk(hx,c.y,110,50);mk(hx,c.y+c.h-70,110,70);mk(L?c.x+c.w-110:c.x,c.y+c.h-70,110,70);b.push(`<rect x="${nf(L?c.x+c.w-90:c.x+70)}" y="${nf(c.y+c.h*0.5-300)}" width="22" height="600" rx="11" fill="${hs}" stroke="#111" stroke-width="${nf(lw*0.7)}"/>`);}
+      else if(c.kind==='twin'){const L=c.hinge==='left',hx=L?c.x:c.x+c.w-60;mk(hx,c.y+c.h*0.12,60,110);mk(hx,c.y+c.h*0.88-110,60,110);b.push(`<rect x="${nf(L?c.x+c.w-70:c.x+50)}" y="${nf(c.y+c.h/2-55)}" width="18" height="110" rx="9" fill="${hs}" stroke="#111" stroke-width="${nf(lw*0.7)}"/>`);}
+      else if(pm.fixing==='patch'){[[c.x,c.y],[c.x+c.w-60,c.y],[c.x,c.y+c.h-60],[c.x+c.w-60,c.y+c.h-60]].forEach(q=>mk(q[0],q[1],60,60));}
+      else mk(c.x,c.y+c.h-50,c.w,50);
     }
     // تسمية G/S أو مقاس الزجاج
     if(sheet){
@@ -1173,7 +1200,7 @@ function sheetSVG(it,snap,pg,total,project,client){
     row(R1,'الوصف:',t.name,'المحيط:',per.toFixed(1)+' م');
     row(R2,'الكمية:',(+META.qty||1)+' قطعة','المساحة:',area.toFixed(2)+' م²');
     row(R3,'النظام:',META.system||(pm?pm.sysText:'—'),'المقاس:',fmt(sz.w)+' × '+fmt(sz.h)+' مم');
-    row(R4,'اللون:',ralName(META.ral),'الزجاج:',META.glass+' مم — '+gcolOf().n);
+    row(R4,'اللون:',ralName(META.ral),'الزجاج:',((pm&&pm.gspec)||META.glass)+' مم — '+gcolOf().n);
     s.push(`<path d="M10 61H200" stroke="#111" stroke-width="0.2"/>`);
     // الرسم
     const ax=10,ay=62,aw=190,ah=134;
@@ -1322,9 +1349,9 @@ function buildSceneReal(pm){
   const rf=new THREE.Mesh(new THREE.PlaneGeometry(W,R*1.6),new THREE.MeshStandardMaterial({map:(()=>{const t=tileTex();t.repeat.set(W/600,R*1.6/600);return t;})(),roughness:.7}));
   rf.rotation.x=-Math.PI/2;rf.position.set(0,-H/2+2,-R*0.8+5);rf.receiveShadow=true;root.add(rf);three.room.push(rf);
   // الحلق
-  ring(root,0,0,W,H,pm.F,0,D,alu);
+  if(!pm.temp)ring(root,0,0,W,H,pm.F,0,D,alu);
   pm.mulls.forEach(m=>{
-    bx(root,m.x,m.y,m.w,m.h,0,D,alu);
+    if(!pm.temp)bx(root,m.x,m.y,m.w,m.h,0,D,alu);
     if(pm.type==='facade'&&!pm.struct){bx(root,m.x-4,m.y-4,m.w+8,m.h+8,D,14,alu);}
   });
   const gl=Math.min(30,Math.max(8,pm.gl));
@@ -1332,14 +1359,16 @@ function buildSceneReal(pm){
   const siliM=new THREE.MeshStandardMaterial({color:0x14171b,roughness:.9,metalness:0});
   const skinM=new THREE.MeshStandardMaterial({color:gcolOf().skin,roughness:.08,metalness:.5,transparent:true,opacity:.92});
   if(pm.struct)pm.mulls.forEach(m=>{const v=m.w<m.h;bx(root,v?m.x+15:m.x,v?m.y:m.y+15,v?m.w-30:m.w,v?m.h:m.h-30,D,19,siliM);});
+  if(pm.temp)pm.mulls.forEach(m=>bx(root,m.x,m.y,m.w,m.h,D*0.3,gl,siliM));
   pm.cells.forEach(c=>{
     const g=c.glass;
 
     let z0,dd,gz;
     if(c.kind==='fix'||c.kind==='panel'){
       z0=D*0.45;dd=D*0.55;gz=D*0.3;
-      ring(root,c.x,c.y,c.w,c.h,Math.max(2,(g.x-c.x)),z0,dd,alu);
+      if(!pm.temp)ring(root,c.x,c.y,c.w,c.h,Math.max(2,(g.x-c.x)),z0,dd,alu);
     }
+    if(pm.temp&&(c.kind==='tdoor'||c.kind==='twin')){z0=D*0.3;dd=gl;gz=D*0.3;}
     const grp=new THREE.Group();
     if(pm.struct&&c.kind!=='panel'){const pr=paneRect(pm,c);const sk=new THREE.Mesh(new THREE.BoxGeometry(pr.w,pr.h,10),skinM);sk.position.set(ox+pr.x+pr.w/2,oy-(pr.y+pr.h/2),D+14);sk.renderOrder=3;((['top','cas','tt','bot','tb','door'].includes(c.kind))?grp:root).add(sk);}
     if(c.kind==='slide'||c.kind==='dslide'){
@@ -1398,18 +1427,35 @@ function buildSceneReal(pm){
        bx(grp,hx-14,c.y+c.h/2-95,28,190,zin-4,6,blk);
        [0.12,0.88].forEach(f=>{bx(grp,c.x+c.w*f-25,c.y+c.h-c.sash*0.6,50,26,z0+dd*0.35,dd*0.3,blk);});
      }}
+    if(pm.temp){
+      const blk2=new THREE.MeshStandardMaterial({color:0x2b2f36,roughness:.45,metalness:.5}),zi=(gz||0)-16,zs=(gz||0)-34;
+      const pl=(x,y,w,h)=>{bx(grp,x,y,w,h,zi,16,silver);bx(grp,x+w/2-12,y+h/2-12,24,24,zi-4,4,blk2);};
+      if(c.kind==='tdoor'){
+        const L=c.hinge==='left',hx=L?c.x:c.x+c.w-110;
+        pl(hx,c.y,110,50);pl(hx,c.y+c.h-70,110,70);pl(L?c.x+c.w-110:c.x,c.y+c.h-70,110,70);
+        const px=L?c.x+c.w-90:c.x+70;
+        bx(grp,px,c.y+c.h*0.5-300,22,600,zs,18,silver);bx(grp,px+4,c.y+c.h*0.5-300,14,40,zi,18,silver);bx(grp,px+4,c.y+c.h*0.5+260,14,40,zi,18,silver);
+        bx(grp,hx-30,c.y+c.h-12,170,12,zi,16,blk2);
+      } else if(c.kind==='twin'){
+        const L=c.hinge==='left',hx=L?c.x:c.x+c.w-60;
+        pl(hx,c.y+c.h*0.12,60,110);pl(hx,c.y+c.h*0.88-110,60,110);
+        bx(grp,L?c.x+c.w-70:c.x+50,c.y+c.h/2-55,18,110,zs,18,silver);
+      } else if(pm.fixing==='patch'){
+        [[c.x,c.y],[c.x+c.w-60,c.y],[c.x,c.y+c.h-60],[c.x+c.w-60,c.y+c.h-60]].forEach(q=>pl(q[0],q[1],60,60));
+      } else bx(grp,c.x,c.y+c.h-50,c.w,50,zi,16,silver);
+    }
     for(let hi=hwN;hi<grp.children.length;hi++)three.hw.push(grp.children[hi]);
     // الزجاج / السبندر
     if(c.kind==='panel'){bx(grp,g.x,g.y,g.w,g.h,D*0.4,26,panelM);}
     else{
-      const gm=new THREE.Mesh(new THREE.BoxGeometry(Math.max(1,g.w+10),Math.max(1,g.h+10),gl),glass);
+      const gm=new THREE.Mesh(new THREE.BoxGeometry(Math.max(1,g.w+(pm.temp?-2:10)),Math.max(1,g.h+(pm.temp?-2:10)),gl),glass);
       gm.position.set(ox+g.x+g.w/2,oy-(g.y+g.h/2),(gz||D*0.3)+gl/2);gm.renderOrder=2;grp.add(gm);
     }
     // فتح الدرف
-    if(OPEN3D&&['top','cas','tt','bot','tb','door'].includes(c.kind)){
+    if(OPEN3D&&['top','cas','tt','bot','tb','door','tdoor','twin'].includes(c.kind)){
       const inn=(c.open||pm.open)==='in'?-1:1;
       const tTop=(c.kind==='top'||c.kind==='tt'),tBot=(c.kind==='bot'||c.kind==='tb');
-      const ang=(tTop?-0.34:tBot?0.34:(c.kind==='door'?0.95:0.52))*inn;
+      const ang=(tTop?-0.34:tBot?0.34:(c.kind==='door'||c.kind==='tdoor'?0.95:0.52))*inn;
       if(tTop||tBot){
         const py=tTop?oy-c.y:oy-(c.y+c.h);
         const piv=new THREE.Group();piv.position.set(0,py,z0);
@@ -1575,7 +1621,7 @@ function buildControls(){
         `</div></div>`;
     }
     return `<div class="field"><span class="flabel">${esc(p.label)}</span><div class="stepper" data-k="${p.k}" data-min="${p.min}" data-max="${p.max}"><button type="button" data-d="-1">−</button><span>${esc(o[p.k])}</span><button type="button" data-d="1">+</button></div></div>`;
-  }).join('')+(t.id==='facade'?'<p class="hint" style="margin:6px 0 0">اضغط على أي خانة في الرسم لتغييرها: ثابت ← شباك ← سبندر ← باب</p>':'');
+  }).join('')+(t.id==='facade'?'<p class="hint" style="margin:6px 0 0">اضغط على أي خانة في الرسم لتغييرها: ثابت ← شباك ← سبندر ← باب</p>':t.id==='tempered'?'<p class="hint" style="margin:6px 0 0">اضغط على أي لوح في الرسم لتغييره: ثابت ← باب سيكوريت ← شباك سيكوريت</p>':'');
 }
 let unit='mm';
 let rt=null;
@@ -1606,10 +1652,10 @@ $('#controls').addEventListener('click',e=>{
 $('#sheet').addEventListener('click',e=>{
   const g=e.target.closest('[data-cell]'); if(!g)return;
   if(S.type==='custom'){S.sel=+g.dataset.cell;render();$('#optSheet').style.display='';try{$('#view2d').scrollIntoView({block:'start'});}catch(_){}return;}
-  if(S.type!=='facade')return;
+  if(S.type!=='facade'&&S.type!=='tempered')return;
   const i=+g.dataset.cell,arr=facadeCells(+curOpts().cols,+curOpts().rows);
-  const cur=arr[i]||'fixed';
-  arr[i]=CELLTYPES[(CELLTYPES.indexOf(cur)+1)%CELLTYPES.length];
+  const cur=arr[i]||'fixed',CT=S.type==='tempered'?['fixed','door','win']:CELLTYPES;
+  arr[i]=CT[(CT.indexOf(cur)+1)%CT.length];
   render();
 });
 ['inW','inH'].forEach(id=>{
@@ -1964,7 +2010,7 @@ const PN={F:'حلق (إطار)',S:'درفة',M:'ميليون رأسي',T:'عار
 function autoSys(t,o){return ({slider:'saraya10',doorSliding:'saraya12',doorHinged:'door',facade:'sg50'})[t]||'casement';}
 function itemInfo2(it){return itemInfo(it);}
 function calcItem(it,sysId,LIB){
-  const info=itemInfo(it),pm=info.pm,out={pieces:[],glass:[],acc:{handle:0,hinge:0,roller:0,lock:0,cleat:0,arm:0},gasket:0,silicone:0,siliS:0,siliW:0,panelA:0,area:info.area,name:info.name,w:info.w,h:info.h,qty:info.qty,est:false,sys:null,wt:{}};
+  const info=itemInfo(it),pm=info.pm,out={pieces:[],glass:[],acc:{handle:0,hinge:0,roller:0,lock:0,cleat:0,arm:0,patch:0,spring:0,tlock:0,th:0,gh:0,tclamp:0},gasket:0,silicone:0,siliS:0,siliW:0,panelA:0,area:info.area,name:info.name,w:info.w,h:info.h,qty:info.qty,est:false,sys:null,wt:{}};
   const sys=LIB[sysId||it.meta&&it.meta.lib||autoSys(it.type)]||LIB.casement;out.sys=sys;
   if(!pm){
     // أنواع مبسطة (سقف زجاجي، درابزين، شاور، زجاج): حساب تقريبي = لوح زجاج واحد بالمقاس الكلي + إطار/قاعدة
@@ -1979,6 +2025,19 @@ function calcItem(it,sysId,LIB){
     return out;
   }
   const W=info.w,H=info.h,ded=sys.ded.v,add=(code,len,note)=>out.pieces.push({code,len:Math.round(len),note});
+  if(pm.temp){
+    out.temp=true;out.est=true;out.gspec=pm.gspec;
+    if(pm.fixing==='channel'){add('F',W,'قناة أرضية U للسيكوريت');if(pm.rows>0)add('F',W,'قناة علوية U');}
+    pm.cells.forEach(c=>{
+      out.glass.push({w:c.gw,h:c.gh,tag:c.tag,a:c.gw*c.gh/1e6});
+      if(c.kind==='tdoor'){out.acc.patch+=3;out.acc.spring+=1;out.acc.tlock+=1;out.acc.th+=2;}
+      else if(c.kind==='twin'){out.acc.gh+=2;out.acc.th+=1;out.acc.tlock+=1;}
+      else if(pm.fixing==='patch')out.acc.tclamp+=4;
+    });
+    out.siliJ=pm.mulls.reduce((s,m)=>s+Math.max(m.w,m.h),0)*2;out.siliS=0;out.siliW=out.siliJ;out.silicone=out.siliJ;
+    for(const p of out.pieces){p.kg=p.len/1000*kgm(sys,p.code).v;}
+    return out;
+  }
   add('F',W,'حلق علوي');add('F',W,'حلق سفلي');add('F',H,'حلق جانبي');add('F',H,'حلق جانبي');out.acc.cleat+=4;
   pm.mulls.forEach(m=>{const v=(m.d?m.d==='v':m.w<m.h);add(v?'M':'T',v?m.h:m.w,v?'ميليون':'عارضة');});
   pm.cells.forEach(c=>{
@@ -2063,7 +2122,7 @@ function runCalc(){
   const LIB=loadLib(),items=scopeItems(),bar=+$('#qBar').value||6000,kerf=+$('#qKerf').value||0,sid=$('#qSys').value||'';
   if(!items.length)return null;
   const calcs=items.map(it=>calcItem(it,sid||null,LIB));
-  const byCode={},glass={},acc={handle:0,hinge:0,roller:0,lock:0,cleat:0,arm:0};let gasket=0,sil=0,siliS=0,siliW=0,panelA=0,area=0,kg=0,est=false;
+  const byCode={},glass={},acc={handle:0,hinge:0,roller:0,lock:0,cleat:0,arm:0,patch:0,spring:0,tlock:0,th:0,gh:0,tclamp:0};let gasket=0,sil=0,siliS=0,siliW=0,panelA=0,area=0,kg=0,est=false;
   calcs.forEach(c=>{if(c.legacy)return;const q=c.qty;c.pieces.forEach(p=>{(byCode[p.code]=byCode[p.code]||[]);for(let i=0;i<q;i++)byCode[p.code].push(p.len);kg+=p.kg*q;});
     c.glass.forEach(g=>{const k=g.w+'×'+g.h;glass[k]=(glass[k]||0)+q;});
     for(const k in acc)acc[k]+=c.acc[k]*q;gasket+=c.gasket*q;sil+=c.silicone*q;siliS+=(c.siliS||0)*q;siliW+=(c.siliW||0)*q;panelA+=c.panelA*q;area+=c.area*q;if(c.est)est=true;});
@@ -2084,12 +2143,12 @@ $('#qCalc').addEventListener('click',()=>{
     if(pl.over.length)H.push('<p class="hint" style="color:#b00020">يوجد قطع أطول من طول العمود الخام ولم تدخل في الخطة.</p>');
   }
   H.push('<table class="qt"><tr><th colspan="2">قص الزجاج (المقاس = الرؤية + 24 مم، افتراض) — لون الزجاج: '+[...new Set(r.items.map(it=>(GCOLS.find(x=>x.id===(it.meta&&it.meta.gcol))||GCOLS[0]).n))].join('، ')+'</th></tr><tr><td><b>العرض×الارتفاع (مم)</b></td><td><b>العدد</b></td></tr>'+Object.entries(r.glass).map(([k,n])=>`<tr><td>${k}</td><td>${n}</td></tr>`).join('')+'</table>');
-  H.push(`<table class="qt"><tr><th colspan="2">الإكسسوارات والمواد (تقديري)</th></tr><tr><td>مقابض</td><td>${r.acc.handle}</td></tr><tr><td>مفصلات</td><td>${r.acc.hinge}</td></tr><tr><td>ذراع قلاب (زوج)</td><td>${r.acc.arm}</td></tr><tr><td>بكرات سحاب</td><td>${r.acc.roller}</td></tr><tr><td>أقفال</td><td>${r.acc.lock}</td></tr><tr><td>زوايا ربط</td><td>${r.acc.cleat}</td></tr><tr><td>جوان (م)</td><td>${f1(r.gasket)}</td></tr><tr><td>سيليكون (م)</td><td>${f1(r.sil)}</td></tr>${r.siliS?`<tr><td>منه: سيليكون إنشائي لتثبيت الزجاج (م) — تقديري</td><td>${f1(r.siliS)}</td></tr><tr><td>منه: سيليكون عزل الفواصل (م) — تقديري</td><td>${f1(r.siliW)}</td></tr>`:''}${r.panelA?`<tr><td>ألواح سبندر (م²)</td><td>${f1(r.panelA)}</td></tr>`:''}</table>`);
+  H.push(`<table class="qt"><tr><th colspan="2">الإكسسوارات والمواد (تقديري)</th></tr><tr><td>مقابض</td><td>${r.acc.handle}</td></tr><tr><td>مفصلات</td><td>${r.acc.hinge}</td></tr><tr><td>ذراع قلاب (زوج)</td><td>${r.acc.arm}</td></tr>${r.acc.patch||r.acc.tclamp||r.acc.gh||r.acc.spring?`<tr><td>باتش فيتينج (سيكوريت)</td><td>${r.acc.patch}</td></tr><tr><td>كلامبس لوح ثابت</td><td>${r.acc.tclamp}</td></tr><tr><td>مفصلة زجاج</td><td>${r.acc.gh}</td></tr><tr><td>سبرنج أرضي (فلور سبرنج)</td><td>${r.acc.spring}</td></tr><tr><td>قفل سيكوريت</td><td>${r.acc.tlock}</td></tr><tr><td>مسكة سيكوريت (زوج/واحد)</td><td>${r.acc.th}</td></tr>`:''}<tr><td>بكرات سحاب</td><td>${r.acc.roller}</td></tr><tr><td>أقفال</td><td>${r.acc.lock}</td></tr><tr><td>زوايا ربط</td><td>${r.acc.cleat}</td></tr><tr><td>جوان (م)</td><td>${f1(r.gasket)}</td></tr><tr><td>سيليكون (م)</td><td>${f1(r.sil)}</td></tr>${r.siliS?`<tr><td>منه: سيليكون إنشائي لتثبيت الزجاج (م) — تقديري</td><td>${f1(r.siliS)}</td></tr><tr><td>منه: سيليكون عزل الفواصل (م) — تقديري</td><td>${f1(r.siliW)}</td></tr>`:''}${r.panelA?`<tr><td>ألواح سبندر (م²)</td><td>${f1(r.panelA)}</td></tr>`:''}</table>`);
   if(r.calcs.some(c=>c.simple))H.push('<p class="hint" style="color:#9a6b00">السقف الزجاجي والدرابزين والشاور والزجاج محسوبة بشكل مبسط (لوح زجاج بالمقاس الكلي + إطار تقريبي). تقديري.</p>');
   $('#qOut').innerHTML=H.join('');
 });
 // ---- التسعير ----
-const PR0=[['alu','سعر الألمنيوم (ر.س/كجم) شامل الدهان',24],['g6','زجاج 6 مم (ر.س/م²)',60],['g66','زجاج 6/12/6 دبل (ر.س/م²)',140],['gx','زجاج آخر (ر.س/م²)',150],['panel','سبندر (ر.س/م²)',120],['handle','مقبض',25],['hinge','مفصلة',15],['arm','ذراع قلاب (زوج)',60],['roller','بكرة سحاب',12],['lock','قفل',20],['cleat','زاوية ربط',3],['gasket','جوان (ر.س/م)',2.5],['sil','سيليكون (ر.س/م)',3],['fab','تصنيع (% من المواد)',20],['inst','تركيب (ر.س/م²)',60],['trans','نقل (مبلغ)',300],['extra','إضافات (مبلغ)',0],['profit','نسبة الربح %',20]];
+const PR0=[['alu','سعر الألمنيوم (ر.س/كجم) شامل الدهان',24],['g6','زجاج 6 مم (ر.س/م²)',60],['g66','زجاج 6/12/6 دبل (ر.س/م²)',140],['gx','زجاج آخر (ر.س/م²)',150],['panel','سبندر (ر.س/م²)',120],['handle','مقبض',25],['hinge','مفصلة',15],['arm','ذراع قلاب (زوج)',60],['patch','باتش فيتينج سيكوريت',45],['tclamp','كلامب لوح ثابت',25],['gh','مفصلة زجاج',60],['spring','سبرنج أرضي',350],['tlock','قفل سيكوريت',70],['th','مسكة سيكوريت',90],['roller','بكرة سحاب',12],['lock','قفل',20],['cleat','زاوية ربط',3],['gasket','جوان (ر.س/م)',2.5],['sil','سيليكون (ر.س/م)',3],['fab','تصنيع (% من المواد)',20],['inst','تركيب (ر.س/م²)',60],['trans','نقل (مبلغ)',300],['extra','إضافات (مبلغ)',0],['profit','نسبة الربح %',20]];
 function loadPR(){let o={};try{o=JSON.parse(localStorage.getItem(PRKEY)||'{}');}catch(e){}return o;}
 function buildPriceUI(){const o=loadPR();$('#prInputs').innerHTML=PR0.map(([k,l,d])=>`<label class="f">${l}<input type="number" step="any" data-pr="${k}" value="${o[k]!==undefined?o[k]:d}"></label>`).join('');}
 $('#prInputs').addEventListener('change',e=>{const k=e.target.dataset.pr;if(!k)return;const o=loadPR();o[k]=+e.target.value||0;localStorage.setItem(PRKEY,JSON.stringify(o));});
@@ -2100,7 +2159,7 @@ function priceCalc(r){
   const rows=r.calcs.map((c,i)=>{
     if(c.legacy)return {name:c.name,w:c.w,h:c.h,qty:c.qty,total:0,legacy:true};
     const kg=c.pieces.reduce((s,x)=>s+x.kg,0),ga=c.glass.reduce((s,g)=>s+g.a,0);
-    const a=kg*p.alu,g=ga*glassPriceFor(r.items[i],p,c.gspec)+c.panelA*p.panel,ac=c.acc.handle*p.handle+c.acc.hinge*p.hinge+c.acc.arm*(p.arm||60)+c.acc.roller*p.roller+c.acc.lock*p.lock+c.acc.cleat*p.cleat+c.gasket/1000*p.gasket+c.silicone/1000*p.sil;
+    const a=kg*p.alu,g=ga*glassPriceFor(r.items[i],p,c.gspec)+c.panelA*p.panel,ac=c.acc.handle*p.handle+c.acc.hinge*p.hinge+c.acc.arm*(p.arm||60)+(c.acc.patch||0)*(p.patch||45)+(c.acc.tclamp||0)*(p.tclamp||25)+(c.acc.gh||0)*(p.gh||60)+(c.acc.spring||0)*(p.spring||350)+(c.acc.tlock||0)*(p.tlock||70)+(c.acc.th||0)*(p.th||90)+c.acc.roller*p.roller+c.acc.lock*p.lock+c.acc.cleat*p.cleat+c.gasket/1000*p.gasket+c.silicone/1000*p.sil;
     const m=a+g+ac,fab=m*p.fab/100,inst=c.area*p.inst,cost=m+fab+inst;
     alu+=a*c.qty;glass+=g*c.qty;accs+=ac*c.qty;
     return {name:c.name,w:c.w,h:c.h,qty:c.qty,area:c.area,unitCost:cost,total:cost*c.qty};
