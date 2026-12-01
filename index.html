@@ -615,13 +615,13 @@ function drawFacade(st){
 
 /* ============ 8) سكاي لايت ============ */
 function drawSkylight(st){
-  const W=st.w, L=st.h, o=st.opts.skylight;
+  const W=st.w, LL=st.h, o=st.opts.skylight;
   const panels=+o.panels||3, slope=+o.slope||10, F=60;
   const b=[];
   // مسقط
-  b.push(R(0,0,W,L,SWF,'fillw'));
-  b.push(R(F,F,W-2*F,L-2*F,SWM,'ln'));
-  const pl=(L-2*F-(panels-1)*F)/panels;
+  b.push(R(0,0,W,LL,SWF,'fillw'));
+  b.push(R(F,F,W-2*F,LL-2*F,SWM,'ln'));
+  const pl=(LL-2*F-(panels-1)*F)/panels;
   for(let i=0;i<panels;i++){
     const y=F+i*(pl+F);
     if(i>0) b.push(R(0,y-F,W,F,SWT,'fillw'));
@@ -629,25 +629,25 @@ function drawSkylight(st){
     pane(F,y,W-2*F,pl,18,25);
   }
   b.push(T(W/2,-FS*0.9,'مسقط',FS*0.75,'note'));
-  b.push(ext(0,L,0,L+FS*1.4),ext(W,L,W,L+FS*1.4));
-  b.push(dimH(0,W,L+FS*1.0,fmt(W)));
-  b.push(ext(0,0,-FS*1.6,0),ext(0,L,-FS*1.6,L));
-  b.push(dimV(0,L,-FS*1.1,fmt(L)));
+  b.push(ext(0,LL,0,LL+FS*1.4),ext(W,LL,W,LL+FS*1.4));
+  b.push(dimH(0,W,LL+FS*1.0,fmt(W)));
+  b.push(ext(0,0,-FS*1.6,0),ext(0,LL,-FS*1.6,LL));
+  b.push(dimV(0,LL,-FS*1.1,fmt(LL)));
   // مقطع
-  const ys=L+FS*5.2, rise=L*slope/100;
-  b.push(L(0,ys,L,ys,SWD,'dim'));
-  b.push(P(`M 0 ${nf(ys)} L ${nf(L)} ${nf(ys-rise)}`,SWM*1.4,'ln'));
-  b.push(P(`M 0 ${nf(ys-F)} L ${nf(L)} ${nf(ys-rise-F)}`,SWT,'ln'));
+  const ys=LL+FS*5.2, rise=LL*slope/100;
+  b.push(L(0,ys,LL,ys,SWD,'dim'));
+  b.push(P(`M 0 ${nf(ys)} L ${nf(LL)} ${nf(ys-rise)}`,SWM*1.4,'ln'));
+  b.push(P(`M 0 ${nf(ys-F)} L ${nf(LL)} ${nf(ys-rise-F)}`,SWT,'ln'));
   b.push(L(0,ys,0,ys-F-SWT,SWM,'ln'));
-  b.push(L(L,ys-rise,L,ys-rise-F-SWT,SWM,'ln'));
-  b.push(L(L,ys,L,ys-rise,SWD*0.7,'dim'));
+  b.push(L(LL,ys-rise,LL,ys-rise-F-SWT,SWM,'ln'));
+  b.push(L(LL,ys,LL,ys-rise,SWD*0.7,'dim'));
   b.push(T(W/2,ys+FS*1.15,'مقطع',FS*0.75,'note'));
-  b.push(dimH(0,L,ys+FS*2.2,fmt(L)));
-  b.push(T(L/2,ys-rise/2-FS*0.5,`ميل ${slope}%`,FS*0.62,'note'));
+  b.push(dimH(0,LL,ys+FS*2.2,fmt(LL)));
+  b.push(T(LL/2,ys-rise/2-FS*0.5,`ميل ${slope}%`,FS*0.62,'note'));
   return {
     body:b.join(''),
     bbox:{x:-FS*4.2,y:-FS*2.2,w:W+FS*6.4,h:ys+FS*3.6+FS*1.2},
-    facts:[{l:'المساحة',v:fmt(W*L/1e6)+' م²'},{l:'عدد الألواح',v:String(panels)},{l:'الميل',v:slope+'%'}],
+    facts:[{l:'المساحة',v:fmt(W*LL/1e6)+' م²'},{l:'عدد الألواح',v:String(panels)},{l:'الميل',v:slope+'%'}],
     notes:['سكاي لايت — زجاج سيكوريت دبل','إطار ألمنيوم وحواف محكمة ضد التسريب']
   };
 }
@@ -1884,7 +1884,18 @@ function itemInfo2(it){return itemInfo(it);}
 function calcItem(it,sysId,LIB){
   const info=itemInfo(it),pm=info.pm,out={pieces:[],glass:[],acc:{handle:0,hinge:0,roller:0,lock:0,cleat:0},gasket:0,silicone:0,panelA:0,area:info.area,name:info.name,w:info.w,h:info.h,qty:info.qty,est:false,sys:null,wt:{}};
   const sys=LIB[sysId||it.meta&&it.meta.lib||autoSys(it.type)]||LIB.casement;out.sys=sys;
-  if(!pm){out.legacy=true;return out;}
+  if(!pm){
+    // أنواع مبسطة (سقف زجاجي، درابزين، شاور، زجاج): حساب تقريبي = لوح زجاج واحد بالمقاس الكلي + إطار/قاعدة
+    const W=info.w,H=info.h,add=(code,len,note)=>out.pieces.push({code,len:Math.round(len),note});
+    out.simple=true;out.est=true;
+    if(it.type==='skylight'){add('F',W,'إطار');add('F',W,'إطار');add('F',H,'إطار');add('F',H,'إطار');out.acc.cleat+=4;}
+    else if(it.type==='handrail'){add('F',W,'قاعدة تثبيت (قناة)');}
+    else if(it.type==='shower'){add('F',H,'قطاع جانبي');add('F',H,'قطاع جانبي');out.acc.hinge+=2;out.acc.handle+=1;}
+    out.glass.push({w:Math.round(W-(it.type==='glass'?0:24)),h:Math.round(H-(it.type==='glass'?0:24)),tag:'G1',a:W*H/1e6});
+    out.gasket+=2*(W+H)*2;out.silicone+=2*(W+H);
+    for(const p of out.pieces){p.kg=p.len/1000*kgm(sys,p.code).v;}
+    return out;
+  }
   const W=info.w,H=info.h,ded=sys.ded.v,add=(code,len,note)=>out.pieces.push({code,len:Math.round(len),note});
   add('F',W,'حلق علوي');add('F',W,'حلق سفلي');add('F',H,'حلق جانبي');add('F',H,'حلق جانبي');out.acc.cleat+=4;
   pm.mulls.forEach(m=>{const v=(m.d?m.d==='v':m.w<m.h);add(v?'M':'T',v?m.h:m.w,v?'ميليون':'عارضة');});
@@ -1989,7 +2000,7 @@ $('#qCalc').addEventListener('click',()=>{
   }
   H.push('<table class="qt"><tr><th colspan="2">قص الزجاج (المقاس = الرؤية + 24 مم، افتراض)</th></tr><tr><td><b>العرض×الارتفاع (مم)</b></td><td><b>العدد</b></td></tr>'+Object.entries(r.glass).map(([k,n])=>`<tr><td>${k}</td><td>${n}</td></tr>`).join('')+'</table>');
   H.push(`<table class="qt"><tr><th colspan="2">الإكسسوارات والمواد (تقديري)</th></tr><tr><td>مقابض</td><td>${r.acc.handle}</td></tr><tr><td>مفصلات</td><td>${r.acc.hinge}</td></tr><tr><td>بكرات سحاب</td><td>${r.acc.roller}</td></tr><tr><td>أقفال</td><td>${r.acc.lock}</td></tr><tr><td>زوايا ربط</td><td>${r.acc.cleat}</td></tr><tr><td>جوان (م)</td><td>${f1(r.gasket)}</td></tr><tr><td>سيليكون (م)</td><td>${f1(r.sil)}</td></tr>${r.panelA?`<tr><td>ألواح سبندر (م²)</td><td>${f1(r.panelA)}</td></tr>`:''}</table>`);
-  if(r.calcs.some(c=>c.legacy))H.push('<p class="hint" style="color:#b00020">بعض الأنواع (سقف زجاجي، درابزين، شاور، زجاج) لم تُحسب كمياتها بعد.</p>');
+  if(r.calcs.some(c=>c.simple))H.push('<p class="hint" style="color:#9a6b00">السقف الزجاجي والدرابزين والشاور والزجاج محسوبة بشكل مبسط (لوح زجاج بالمقاس الكلي + إطار تقريبي). تقديري.</p>');
   $('#qOut').innerHTML=H.join('');
 });
 // ---- التسعير ----
