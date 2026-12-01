@@ -295,7 +295,11 @@ function arrow(x1,y1,x2,y2){
 
 /* ============ سجل الأنواع (لإضافة نوع جديد: أضف عنصر هنا + دالة draw) ============ */
 const TYPES=[
- {id:'custom',name:'تصميم يدوي',def:{w:1500,h:1500},params:[],draw:()=>({body:'',bbox:{x:0,y:0,w:1,h:1}})},
+ {id:'custom',name:'تصميم يدوي',def:{w:1500,h:1500},params:[
+   {k:'mat',t:'seg',label:'نوع التصميم',opts:[['alu','ألومنيوم'],['tmp','سيكوريت بدون إطار']],def:'alu'},
+   {k:'thick',t:'seg',label:'سماكة السيكوريت',opts:[[10,'10 مم'],[12,'12 مم']],def:12},
+   {k:'fix',t:'seg',label:'تثبيت السيكوريت',opts:[['patch','باتشات وكلامبس'],['channel','قناة أرضية U']],def:'patch'}
+ ],draw:()=>({body:'',bbox:{x:0,y:0,w:1,h:1}})},
  {id:'casement',name:'شباك مفصلي',def:{w:1200,h:1500},params:[
    {k:'leaves',t:'seg',label:'عدد الدرف',opts:[[1,'1'],[2,'2'],[3,'3'],[4,'4']],def:2},
    {k:'mode',t:'seg',label:'الدرف',opts:[['all','كلها تفتح'],['one','درفة + ثابت']],def:'all'},
@@ -812,6 +816,8 @@ const GCOLS=[
  {id:'bronze',n:'برونزي',en:'bronze-tinted',f2:'#d8c2a2',h3:0x9a6a3a,op:.45,met:0,skin:0xb89a76},
  {id:'grey',n:'رمادي',en:'grey-tinted',f2:'#b7bec5',h3:0x5d646b,op:.45,met:0,skin:0x8d959c},
  {id:'blue',n:'أزرق',en:'blue-tinted',f2:'#b0cde8',h3:0x2f6fb0,op:.42,met:0,skin:0x7fa6cc},
+ {id:'bhd',n:'أسود عاكس HD',en:'black reflective HD (dark mirror-like glass)',f2:'#6c737a',h3:0x1a1d21,op:.62,met:.6,skin:0x3a4046},
+ {id:'bhdp',n:'أسود عاكس HD Plus',en:'black reflective HD Plus (very dark, strongly mirror-like glass)',f2:'#454b52',h3:0x0b0d10,op:.74,met:.85,skin:0x23272c},
  {id:'refl',n:'عاكس (ريفلكتيف)',en:'silver reflective mirror-like',f2:'#cdd5db',h3:0xc4ccd4,op:.6,met:.85,skin:0xc6ced6}
 ];
 const gcolOf=()=>GCOLS.find(x=>x.id===META.gcol)||GCOLS[0];
@@ -844,7 +850,8 @@ function fitCust(C,sz){
   }
   return C;
 }
-const MF=50,FR=50;
+let MF=50,FR=50;
+function setTmp(on){MF=on?12:50;FR=on?0:50;}
 function layoutTree(C,W,H){
   const cells=[],mulls=[];
   (function lay(n,x,y,w,h,path){
@@ -870,6 +877,7 @@ function nodeAt(C,path){let n=C.tree;for(const i of path)n=n.c[i];return n;}
 function buildPos(type,sz,opts,cells){
   if(!FRAMED.includes(type))return null;
   const W=sz.w,H=sz.h,o=Object.assign({},(TYPES.find(t=>t.id===type).params||[]).reduce((a,p)=>{a[p.k]=p.def;return a;},{}),opts[type]||{});
+  setTmp(type==='custom'&&o.mat==='tmp');
   const pm={type,W,H,F:45,cells:[],mulls:[],xs:[0,W],ys:[0,H],depth:70,gl:glassTotal(META.glass),gspec:META.glass,struct:false,cols:1,rows:1,open:o.open==='in'?'in':'out',sysText:''};
   const bite=16;
   if(type==='casement'||type==='awning'||type==='fixed'){
@@ -899,7 +907,8 @@ function buildPos(type,sz,opts,cells){
     pm.cells=gridCells(pm,F,n,1,0,0);pm.sysText='باب ألومنيوم مفصلي';pm.depth=70;
     pm.cells.forEach((c,i)=>{c.kind='door';c.sash=70;c.rail=100;c.hinge=n===1?o.hinge:(i===0?'left':'right');});
   } else if(type==='custom'){
-    const C=fitCust(cells,{w:W,h:H}),F=50,mf=50;
+    const C=fitCust(cells,{w:W,h:H}),F=FR,mf=MF,TMP=(o.mat==='tmp');
+    if(TMP){pm.temp=true;pm.depth=40;pm.gl=+o.thick||12;pm.gspec='سيكوريت '+pm.gl;pm.fixing=o.fix==='channel'?'channel':'patch';}
     pm.F=F;pm.sysText='تصميم يدوي';
     const L=layoutTree(C,W,H);pm.layout=L;
     const xsA=[...new Set(L.cells.map(c=>c.x))].sort((a,b)=>a-b),ysA=[...new Set(L.cells.map(c=>c.y))].sort((a,b)=>a-b);
@@ -914,6 +923,7 @@ function buildPos(type,sz,opts,cells){
       else if(k==='slide'){c.kind='slide';c.sash=55;c.moving=true;c.dir=(c.x+c.w/2<W/2)?'right':'left';c.track=c.ix%2;}
       else if(k==='panel'){c.kind='panel';}
       else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;c.hinge='right';}
+      if(TMP){const kd=c.kind;if(kd==='cas'||kd==='tt'||kd==='tb'){c.kind='twin';c.sash=0;}else if(kd==='door'){c.kind='tdoor';c.sash=0;c.rail=0;c.hinge=c.hinge||'right';}else if(kd!=='panel'){c.kind='fix';c.sash=0;}}
       pm.cells.push(c);
     });
     L.mulls.forEach((m,mi)=>pm.mulls.push({x:m.x,y:m.y,w:m.w,h:m.h,mi,d:m.d}));
@@ -1239,7 +1249,8 @@ function sheetSVG(it,snap,pg,total,project,client){
     // 3D
     const iy=229,ih=56;
     s.push(`<rect x="10" y="${iy}" width="190" height="${ih}" fill="#e9eef5" stroke="#111" stroke-width="0.3"/>`);
-    if(snap)s.push(`<image href="${snap}" x="10" y="${iy}" width="190" height="${ih}" preserveAspectRatio="xMidYMid slice"/>`);
+    if(snap&&snap.length){const LB=['من الخارج — مقفول','من الخارج — مفتوح','من الداخل — مقفول','من الداخل — مفتوح'];
+      snap.forEach((im,i)=>{const x0=10+i*47.5;if(!im)return;s.push(`<image href="${im}" x="${x0}" y="${iy}" width="47.5" height="${ih}" preserveAspectRatio="xMidYMid slice"/>`);s.push(`<rect x="${x0}" y="${iy+ih-4.6}" width="47.5" height="4.6" fill="#fff" fill-opacity=".85"/>`);s.push(T_(x0+23.75,iy+ih-1.4,LB[i],2.5,{a:'middle',w:700}));if(i)s.push(`<line x1="${x0}" y1="${iy}" x2="${x0}" y2="${iy+ih}" stroke="#111" stroke-width="0.2"/>`);});}
     else s.push(T_(105,iy+ih/2,'معاينة 3D',3,{a:'middle',c:'#8a96a8'}));
     s.push(T_(198,iy+4.5,'منظور 3D',2.6,{c:'#fff',w:700}));
     // تذييل
@@ -1349,16 +1360,17 @@ function buildSceneReal(pm){
   const rf=new THREE.Mesh(new THREE.PlaneGeometry(W,R*1.6),new THREE.MeshStandardMaterial({map:(()=>{const t=tileTex();t.repeat.set(W/600,R*1.6/600);return t;})(),roughness:.7}));
   rf.rotation.x=-Math.PI/2;rf.position.set(0,-H/2+2,-R*0.8+5);rf.receiveShadow=true;root.add(rf);three.room.push(rf);
   // الحلق
-  if(!pm.temp)ring(root,0,0,W,H,pm.F,0,D,alu);
+  const siliM=new THREE.MeshStandardMaterial({color:0x0b0d10,roughness:.85,metalness:0});
+  const aluF=pm.struct?siliM:alu;
+  if(!pm.temp)ring(root,0,0,W,H,pm.F,0,D+19,aluF);
   pm.mulls.forEach(m=>{
-    if(!pm.temp)bx(root,m.x,m.y,m.w,m.h,0,D,alu);
+    if(!pm.temp&&!pm.struct)bx(root,m.x,m.y,m.w,m.h,0,D,alu);
     if(pm.type==='facade'&&!pm.struct){bx(root,m.x-4,m.y-4,m.w+8,m.h+8,D,14,alu);}
   });
   const gl=Math.min(30,Math.max(8,pm.gl));
   three.hw=[];
-  const siliM=new THREE.MeshStandardMaterial({color:0x14171b,roughness:.9,metalness:0});
   const skinM=new THREE.MeshStandardMaterial({color:gcolOf().skin,roughness:.08,metalness:.5,transparent:true,opacity:.92});
-  if(pm.struct)pm.mulls.forEach(m=>{const v=m.w<m.h;bx(root,v?m.x+15:m.x,v?m.y:m.y+15,v?m.w-30:m.w,v?m.h:m.h-30,D,19,siliM);});
+  if(pm.struct)pm.mulls.forEach(m=>{const v=m.w<m.h;bx(root,m.x,m.y,m.w,m.h,0,D+19,siliM);});
   if(pm.temp)pm.mulls.forEach(m=>bx(root,m.x,m.y,m.w,m.h,D*0.3,gl,siliM));
   pm.cells.forEach(c=>{
     const g=c.glass;
@@ -1366,7 +1378,7 @@ function buildSceneReal(pm){
     let z0,dd,gz;
     if(c.kind==='fix'||c.kind==='panel'){
       z0=D*0.45;dd=D*0.55;gz=D*0.3;
-      if(!pm.temp)ring(root,c.x,c.y,c.w,c.h,Math.max(2,(g.x-c.x)),z0,dd,alu);
+      if(!pm.temp&&!pm.struct)ring(root,c.x,c.y,c.w,c.h,Math.max(2,(g.x-c.x)),z0,dd,alu);
     }
     if(pm.temp&&(c.kind==='tdoor'||c.kind==='twin')){z0=D*0.3;dd=gl;gz=D*0.3;}
     const grp=new THREE.Group();
@@ -1808,11 +1820,11 @@ function dl(blob,name){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
 }
 const fileName=(ext)=>`${curType().name}-${curSize().w}x${curSize().h}.${ext}`;
-async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png',front=false){
+async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png',view=null){
   if(!THREE)return null;
   const was3d=viewMode==='3d';
-  const sv={t:orb.theta,p:orb.phi,ot:three.openT,of:three.openF};
-  if(front){orb.theta=0;orb.phi=1.42;three.openT=0;three.openF=0;}
+  const sv={t:orb.theta,p:orb.phi,ot:three.openT,of:three.openF,d:orb.dist};
+  if(view){orb.theta=view.t;orb.phi=1.42;orb.dist=view.d||0.8;three.openT=view.o?1:0;three.openF=view.o?1:0;}
   start3D();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const cv0=$('#three'),ow=cv0.clientWidth||360,oh=cv0.clientHeight||320;
@@ -1821,7 +1833,7 @@ async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png',fron
   three.renderer.render(three.scene,three.camera);
   const url=cv0.toDataURL(mime,0.9);
   orb.dist=od;
-  if(front){orb.theta=sv.t;orb.phi=sv.p;three.openT=sv.ot;}
+  if(view){orb.theta=sv.t;orb.phi=sv.p;orb.dist=sv.d;three.openT=sv.ot;}
   three.renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));three.renderer.setSize(ow,oh,false);three.camera.aspect=ow/oh;placeCamera();
   if(!was3d)stop3D();
   return url;
@@ -1835,7 +1847,9 @@ async function snapFor(it){
     url=await withState(it,async()=>{
       const out=compose();
       lastModel={boxes:MB.slice(),panes:MP.slice(),W:curSize().w,H:curSize().h,pm:out.pm};
-      return await snapshot3D(1500,out.pm?442:800,'image/jpeg',true);
+      const VS=[{t:0,o:0},{t:0,o:1},{t:Math.PI,o:0},{t:Math.PI,o:1}],arr=[];
+      for(const v of VS)arr.push(await snapshot3D(520,610,'image/jpeg',v));
+      return arr;
     });
   }catch(e){console.warn(e);}
   if(SNAPC.size>30)SNAPC.clear();
@@ -2251,14 +2265,15 @@ $('#b3AI').addEventListener('click',async()=>{
   let cv;try{cv=shot();}catch(e){msg.textContent='افتح معاينة 3D أولًا.';return;}
   busy=true;$('#b3AI').disabled=true;$('#aiAct').style.display='none';msg.textContent='جاري التوليد... قد يستغرق 10 إلى 30 ثانية.';
   const t=curType(),ral=(RALS.find(r=>String(r[0])===String(META.ral))||RALS[0]);
-  const prompt='Photorealistic architectural photo of this exact aluminium '+(t.id||'window')+' installed in a modern white villa wall. Keep the same frame color ('+ral[2]+'), the same number of sashes and glass panes, the same proportions and the same geometry as the input image. The glass is '+gcolOf().en+' glass, keep exactly this glass color. Natural daylight, realistic glass reflections, sharp architectural photography. Do not add or remove any panes, bars or handles.';
+  let lay='';try{const pm=itemInfo(curItem()).pm;if(pm){const cs=pm.cells||[];lay=' Layout: '+(pm.cols||1)+' columns by '+(pm.rows||1)+' rows, '+cs.length+' glass panes in total, each pane in exactly the same position as the input.';if(pm.struct)lay+=' This is a structural glazing facade: from outside you see ONLY glass panes with thin BLACK silicone joints between every pane, absolutely no aluminium frames or mullions visible, no handles.';if(pm.temp)lay+=' This is frameless tempered glass with no aluminium frame, black silicone joints, glass door and window fittings only where visible in the input.';}}catch(e){}
+  const prompt='Photorealistic architectural photo of this exact '+(t.id||'window')+' installed in a modern white villa wall. Copy the input image faithfully: same frame color ('+ral[2]+'), same number of sashes, panes and joints, same proportions, same geometry, same viewing angle, same opening state.'+lay+' The glass is '+gcolOf().en+' glass, keep exactly this glass color. Natural daylight, realistic glass reflections, sharp architectural photography. Do not add, remove, move or resize any pane, bar, joint or handle. Do not invent hardware that is not in the input.';
   try{
     const dataUrl=cv.toDataURL('image/png');
     const r=await fetch(AIU,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl,prompt:prompt,width:cv.width,height:cv.height})});
     const d=await r.json();if(!r.ok||!d.image)throw new Error(d.error||r.status);
     last='data:'+(d.mime||'image/png')+';base64,'+d.image;
     im.innerHTML='<figure style="margin:0"><img src="'+dataUrl+'" style="width:100%;border-radius:10px"><figcaption class="hint">الرسم الهندسي الدقيق</figcaption></figure><figure style="margin:0"><img src="'+last+'" style="width:100%;border-radius:10px"><figcaption class="hint">صورة تسويقية بالذكاء الاصطناعي</figcaption></figure>';
-    msg.textContent='الصورة اليمنى تقريبية للعرض فقط وليست مقاسات ولا رسم تصنيع. قد يغيّر الذكاء الاصطناعي تفاصيل صغيرة، فقارنها بالرسم الدقيق قبل إرسالها للعميل.';
+    msg.textContent='الصورة اليمنى تقريبية للعرض فقط وليست مقاسات ولا رسم تصنيع. الذكاء الاصطناعي المجاني لا يضمن مطابقة 100%: قد يغيّر تفاصيل صغيرة (الألوان، السيليكون، الأقفال). المرجع الدقيق والأمين هو الرسم ولقطة 3D (الصورة الأولى)، فقارن قبل الإرسال للعميل.';
     $('#aiAct').style.display='grid';
   }catch(e){msg.textContent='تعذر التوليد (الحد اليومي المجاني أو الإنترنت). جرّب لاحقًا. '+(e.message||'');}
   busy=false;$('#b3AI').disabled=false;
