@@ -1,0 +1,11 @@
+const V='rukn-draw-v1';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','./manifest.json','./icon.svg'])).catch(()=>{}));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);
+  if(u.origin===location.origin||u.hostname==='cdn.jsdelivr.net'){
+    // الشبكة أولًا (لتحديث البرنامج بدون إعادة تحميل يدوي) ثم النسخة المخزنة عند عدم وجود إنترنت
+    e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put(r,cp)).catch(()=>{});return res;}).catch(()=>caches.match(r)));
+  }
+});
