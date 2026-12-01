@@ -63,9 +63,13 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 #toast div.show{opacity:1;transform:none}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11.5px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+#printImg{display:none}
+@page{size:A4;margin:8mm}
 @media print{
+  body>*:not(#printImg){display:none!important}
+  #printImg{display:block!important;max-width:100%;max-height:255mm;margin:0 auto;object-fit:contain}
   header,.acts,.card:not(.printable),.hint,.viewtabs,#toast{display:none!important}
-  body{background:#fff}
+  html,body{background:#fff!important;height:auto}
   .card{box-shadow:none;margin:0;padding:0}
   main{max-width:none;padding:0}
   #sheet svg{width:100%}
@@ -527,7 +531,7 @@ function drawFacade(st){
     body:b.join('')+top+side+overallDims(W,H),
     bbox:{x:-FS*3.8,y:-FS*2.4,w:W+FS*3.8+FS*3.2,h:H+FS*2.4+FS*4.4},
     facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'خانات',v:String(cols*rows)},{l:'فتحات',v:String(facts.win||0)},{l:'أبواب',v:String(facts.door||0)}],
-    notes:[`ميليون ${M/10} سم — ${cols} عمود × ${rows} صف`,'اضغط على أي خانة في الرسم لتغييرها: ثابت ← شباك ← سبندر ← باب']
+    notes:[`ميليون ${M/10} سم — ${cols} عمود × ${rows} صف`]
   };
 }
 
@@ -680,7 +684,7 @@ function compose(){
   const maxChars=Math.max(28,Math.floor(vbW/(FS*0.36)));
   const notes=[];(r.notes||[]).forEach(n=>notes.push(...wrapText(n,maxChars)));
   const notesH=notes.length*FS*1.18+FS*0.6;
-  const titleH=FS*5.3;
+  const titleH=FS*5.3+FS*1.0;
   const vbH=bb.h+pad*2+notesH+titleH;
   const ox=-vbX,oy=-vbY,cx=vbW/2;
   const contentBottom=bb.y+bb.h;
@@ -692,6 +696,7 @@ function compose(){
   tb+=T(cx,titleTop+FS*1.55,FIRM.name,FS*1.12,'tx');
   tb+=T(cx,titleTop+FS*2.9,t.name+' — '+fmt(sz.w)+' × '+fmt(sz.h)+' مم',FS*0.86,'tx');
   tb+=T(cx,titleTop+FS*4.15,`س.ت ${FIRM.cr} · الرقم الضريبي ${FIRM.vat} · ${FIRM.tel} · ${todayStr()}`,FS*0.6,'note');
+  tb+=T(cx,titleTop+FS*5.25,'رسم توضيحي لأغراض العرض والتسعير — ليس رسم تصنيع',FS*0.6,'note');
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${nf(vbW)} ${nf(vbH)}" width="${nf(vbW)}" height="${nf(vbH)}" font-family="system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif" direction="rtl">
   <rect x="0" y="0" width="${nf(vbW)}" height="${nf(vbH)}" fill="#ffffff"/>
   ${svgStyle()}
@@ -731,7 +736,7 @@ function buildControls(){
         `</div></div>`;
     }
     return `<div class="field"><span class="flabel">${esc(p.label)}</span><div class="stepper" data-k="${p.k}" data-min="${p.min}" data-max="${p.max}"><button type="button" data-d="-1">−</button><span>${esc(o[p.k])}</span><button type="button" data-d="1">+</button></div></div>`;
-  }).join('');
+  }).join('')+(t.id==='facade'?'<p class="hint" style="margin:6px 0 0">اضغط على أي خانة في الرسم لتغييرها: ثابت ← شباك ← سبندر ← باب</p>':'');
 }
 let unit='mm';
 let rt=null;
@@ -912,8 +917,12 @@ async function snapshot3D(){
   if(!was3d){$('#view2d').style.display='none';$('#view3d').style.display='';}
   start3D();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const cv0=$('#three'),ow=cv0.clientWidth||360,oh=cv0.clientHeight||320;
+  const sw=1400,sh=Math.round(sw*0.58);
+  three.renderer.setPixelRatio(1);three.renderer.setSize(sw,sh,false);three.camera.aspect=sw/sh;placeCamera();
   three.renderer.render(three.scene,three.camera);
-  const url=$('#three').toDataURL('image/png');
+  const url=cv0.toDataURL('image/png');
+  three.renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));three.renderer.setSize(ow,oh,false);three.camera.aspect=ow/oh;placeCamera();
   if(!was3d){stop3D();$('#view3d').style.display='none';$('#view2d').style.display='';}
   return url;
 }
@@ -925,7 +934,7 @@ async function buildClientCanvas(){
   const CW=1600,pad=56;
   const drawW=CW-pad*2, drawH=Math.round(drawW*img.height/img.width);
   const snapH=snap?Math.round(drawW*0.58):0;
-  const headH=232,footH=196,gap=40;
+  const headH=232,footH=244,gap=40;
   const CH=headH+drawH+(snap?gap+snapH:0)+footH;
   const c=document.createElement('canvas');c.width=CW;c.height=CH;
   const x=c.getContext('2d');
@@ -960,7 +969,9 @@ async function buildClientCanvas(){
   x.fillStyle='#ffffff';x.font='600 34px system-ui,Tahoma,Arial,sans-serif';x.textAlign='right';
   x.fillText(`س.ت ${FIRM.cr}  ·  الرقم الضريبي ${FIRM.vat}`,CW-pad,fy+76);
   x.fillStyle='#cfd9e6';x.font='500 30px system-ui,-apple-system,Tahoma,Arial,sans-serif';
-  x.fillText(`جوال ${FIRM.tel}  ·  رسم توضيحي — جميع المقاسات بالمليمتر`,CW-pad,fy+128);
+  x.fillText(`جوال ${FIRM.tel}  ·  المقاسات بالمليمتر`,CW-pad,fy+128);
+  x.fillStyle='#c9a227';x.font='600 28px system-ui,-apple-system,Tahoma,Arial,sans-serif';
+  x.fillText('رسم توضيحي لأغراض العرض والتسعير — ليس رسم تصنيع',CW-pad,fy+182);
   return c;
 }
 $('#btnPng').addEventListener('click',async()=>{
@@ -974,7 +985,16 @@ $('#btnClient').addEventListener('click',async()=>{
     c.toBlob(b=>dl(b,`ركن-الجزيرة-${curType().name}-${curSize().w}x${curSize().h}.png`),'image/png');
   }catch(e){console.error(e);toast('تعذر التجهيز');}
 });
-$('#btnPrint').addEventListener('click',()=>window.print());
+$('#btnPrint').addEventListener('click',async()=>{
+  try{
+    toast('جاري تجهيز الطباعة…');
+    const c=await buildClientCanvas();
+    let im=$('#printImg');if(!im){im=document.createElement('img');im.id='printImg';document.body.appendChild(im);}
+    im.src=c.toDataURL('image/png');
+    await new Promise(r=>{im.onload=r;setTimeout(r,800);});
+    window.print();
+  }catch(e){console.error(e);window.print();}
+});
 $('#btnShare').addEventListener('click',async()=>{
   try{
     const c=await buildClientCanvas();
