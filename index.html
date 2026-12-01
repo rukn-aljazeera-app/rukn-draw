@@ -1448,7 +1448,7 @@ async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png'){
   start3D();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const cv0=$('#three'),ow=cv0.clientWidth||360,oh=cv0.clientHeight||320;
-  const od=orb.dist;if(sh/sw<0.5&&lastModel.pm)orb.dist=0.5;
+  const od=orb.dist;if(sh/sw<0.5&&lastModel.pm)orb.dist=0.66;
   three.renderer.setPixelRatio(1);three.renderer.setSize(sw,sh,false);three.camera.aspect=sw/sh;placeCamera();
   three.renderer.render(three.scene,three.camera);
   const url=cv0.toDataURL(mime,0.9);
