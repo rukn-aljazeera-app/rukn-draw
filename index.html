@@ -137,7 +137,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     </div>
     <div id="view2d" class="sheetWrap"><div id="sheet"></div><div class="facts" id="facts"></div></div>
     <div id="viewSheet" style="display:none"><div id="sheetPage"></div><p class="hint">ورقة A4 بنفس تقسيم رسم البند: بيانات البند، الرسم بالمقياس، سلاسل المقاسات، جدول العناصر، منظور 3D.</p></div>
-    <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button><button id="b3Img" type="button">صورة 3D هندسية PNG</button></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير.</p></div>
+    <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button><button id="b3Img" type="button">صورة 3D هندسية PNG</button><button id="b3AI" type="button" style="grid-column:1/-1">صورة واقعية بالذكاء الاصطناعي (تقريبية)</button></div><div id="aiBox" style="display:none;margin-top:8px"><p class="hint" id="aiMsg"></p><div id="aiImgs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div class="tools" id="aiAct" style="display:none;margin-top:6px"><button id="aiDl" type="button">تنزيل الصورة الواقعية</button></div></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير.</p></div>
   </section>
 
   <section class="card" id="customCard" style="display:none">
@@ -2102,6 +2102,31 @@ $('#cCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 $('#cUp').addEventListener('click',async()=>{const k=curKey();if(!k)return;info('جاري الرفع...');try{const cur=await rpc('rukn_get',{p_k:k});const last=localStorage.getItem(CT)||'';if(cur&&cur.updated_at&&last&&cur.updated_at>last&&!confirm('السحابة فيها نسخة أحدث من آخر مزامنة لهذا الجهاز (ربما من جهاز آخر). الرفع سيستبدلها. متابعة؟')){info('أُلغي الرفع.');return;}if(cur&&cur.updated_at&&!last&&!confirm('توجد بيانات سحابية بهذا الرمز ولم تُزامن من هذا الجهاز. الرفع سيستبدلها. متابعة؟')){info('أُلغي الرفع.');return;}const t=await rpc('rukn_put',{p_k:k,p_data:pack()});localStorage.setItem(CT,t);info('تم الرفع '+new Date(t).toLocaleString('ar-EG'));toast('تم الرفع للسحابة');}catch(e){info('تعذر الرفع (تأكد من الإنترنت). '+e.message);}});
 $('#cDown').addEventListener('click',async()=>{const k=curKey();if(!k)return;info('جاري التنزيل...');try{const cur=await rpc('rukn_get',{p_k:k});if(!cur||!cur.data||!cur.data.items){info('لا توجد بيانات سحابية بهذا الرمز.');return;}if(!confirm('التنزيل يستبدل البيانات الموجودة على هذا الجهاز بنسخة السحابة. متابعة؟'))return;const d=cur.data;persist(d.items);savePJ(d.proj||{list:[],active:null});localStorage.setItem(PRKEY,JSON.stringify(d.prices||{}));localStorage.setItem(LIBKEY,JSON.stringify(d.lib||{}));localStorage.setItem(CT,cur.updated_at);renderProj();buildLibUI();buildPriceUI();info('تم التنزيل '+new Date(cur.updated_at).toLocaleString('ar-EG'));toast('تم التنزيل من السحابة');}catch(e){info('تعذر التنزيل. '+e.message);}});
 const lt=localStorage.getItem(CT);if(lt)info('آخر مزامنة: '+new Date(lt).toLocaleString('ar-EG'));
+})();
+
+// ===== صورة واقعية بالذكاء الاصطناعي (Cloudflare Workers AI، مجاني بحد يومي) =====
+(function(){
+const AIU='https://rukn-ai.rknaljzyrt323.workers.dev';let last=null,busy=false;
+function shot(){start3D();three.renderer.render(three.scene,three.camera);const c=three.renderer.domElement,k=Math.min(1,768/Math.max(c.width,c.height));const o=document.createElement('canvas');o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0,o.width,o.height);return o;}
+$('#b3AI').addEventListener('click',async()=>{
+  if(busy)return;const box=$('#aiBox'),msg=$('#aiMsg'),im=$('#aiImgs');box.style.display='block';
+  if(!navigator.onLine){msg.textContent='لا يوجد إنترنت. الصورة الواقعية تحتاج اتصالًا.';return;}
+  let cv;try{cv=shot();}catch(e){msg.textContent='افتح معاينة 3D أولًا.';return;}
+  busy=true;$('#b3AI').disabled=true;$('#aiAct').style.display='none';msg.textContent='جاري التوليد... قد يستغرق 10 إلى 30 ثانية.';
+  const t=curType(),ral=(RALS.find(r=>String(r[0])===String(META.ral))||RALS[0]);
+  const prompt='Photorealistic architectural photo of this exact aluminium '+(t.id||'window')+' installed in a modern white villa wall. Keep the same frame color ('+ral[2]+'), the same number of sashes and glass panes, the same proportions and the same geometry as the input image. Natural daylight, realistic glass reflections, sharp architectural photography. Do not add or remove any panes, bars or handles.';
+  try{
+    const dataUrl=cv.toDataURL('image/png');
+    const r=await fetch(AIU,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl,prompt:prompt,width:cv.width,height:cv.height})});
+    const d=await r.json();if(!r.ok||!d.image)throw new Error(d.error||r.status);
+    last='data:'+(d.mime||'image/png')+';base64,'+d.image;
+    im.innerHTML='<figure style="margin:0"><img src="'+dataUrl+'" style="width:100%;border-radius:10px"><figcaption class="hint">الرسم الهندسي الدقيق</figcaption></figure><figure style="margin:0"><img src="'+last+'" style="width:100%;border-radius:10px"><figcaption class="hint">صورة تسويقية بالذكاء الاصطناعي</figcaption></figure>';
+    msg.textContent='الصورة اليمنى تقريبية للعرض فقط وليست مقاسات ولا رسم تصنيع. قد يغيّر الذكاء الاصطناعي تفاصيل صغيرة، فقارنها بالرسم الدقيق قبل إرسالها للعميل.';
+    $('#aiAct').style.display='grid';
+  }catch(e){msg.textContent='تعذر التوليد (الحد اليومي المجاني أو الإنترنت). جرّب لاحقًا. '+(e.message||'');}
+  busy=false;$('#b3AI').disabled=false;
+});
+$('#aiDl').addEventListener('click',()=>{if(!last)return;const a=document.createElement('a');a.href=last;a.download='ركن-الجزيرة-واقعية-تقريبية.'+(last.includes('jpeg')?'jpg':'png');a.click();});
 })();
 </script>
 </body>
