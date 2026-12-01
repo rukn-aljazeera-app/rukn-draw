@@ -4,6 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#0f2a4d"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" href="icon.svg" type="image/svg+xml"/>
 <title>رسم — ركن الجزيرة للألمنيوم والزجاج</title>
 <style>
 :root{--navy:#0f2a4d;--navy2:#1b4477;--gold:#c9a227;--bg:#eef2f7;--card:#fff;--ink:#152238;--muted:#66748a;--line:#e2e8f0;--ok:#0f7a45}
@@ -69,6 +71,12 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 .qt2{width:100%;border-collapse:collapse;font-size:12.5px}.qt2 td,.qt2 th{border:1px solid #cbd5e1;padding:6px 8px;text-align:right}.qt2 th{background:#0f2a4d;color:#fff}
 .f select,.f input{font-family:inherit}
 #printArea .qp{width:210mm;min-height:296mm;padding:12mm;box-sizing:border-box;direction:rtl;font-family:system-ui,Tahoma,Arial,sans-serif;break-after:page;page-break-after:always}
+@media (min-width:980px){
+  main.wide{max-width:1320px}
+  .dcols{display:grid;grid-template-columns:330px minmax(0,1fr) 370px;gap:14px;align-items:start}
+  .dcol{min-width:0}.dcol.mid{position:sticky;top:64px}
+  #three{height:60vh}
+}
 #printArea{display:none}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .f.s input,.f.s select{font-size:15px;font-weight:700;direction:rtl;text-align:right;padding:10px 8px;margin-top:5px;width:100%;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;font-family:inherit;color:var(--ink)}
@@ -129,7 +137,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     </div>
     <div id="view2d" class="sheetWrap"><div id="sheet"></div><div class="facts" id="facts"></div></div>
     <div id="viewSheet" style="display:none"><div id="sheetPage"></div><p class="hint">ورقة A4 بنفس تقسيم رسم البند: بيانات البند، الرسم بالمقياس، سلاسل المقاسات، جدول العناصر، منظور 3D.</p></div>
-    <div id="view3d" style="display:none"><canvas id="three"></canvas><p class="hint">اسحب بإصبعك لتدوير المجسم، وبإصبعين للتكبير.</p></div>
+    <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير.</p></div>
   </section>
 
   <section class="card" id="customCard" style="display:none">
@@ -1241,6 +1249,7 @@ function mitreSides(x,y,w,h,f){
   return [[[x,y],[x+w,y],[x+w-f,y+f],[x+f,y+f]],[[x,y+h],[x+w,y+h],[x+w-f,y+h-f],[x+f,y+h-f]],[[x,y],[x+f,y+f],[x+f,y+h-f],[x,y+h]],[[x+w,y],[x+w,y+h],[x+w-f,y+h-f],[x+w-f,y+f]]];
 }
 function buildSceneReal(pm){
+  three.leaves=[];
   const W=pm.W,H=pm.H,R=Math.max(W,H),D=pm.depth;
   const scene=new THREE.Scene();
   if(!SKYBG){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#4f8fd0');g.addColorStop(1,'#cfe3f3');x.fillStyle=g;x.fillRect(0,0,4,256);SKYBG=new THREE.CanvasTexture(c);SKYBG.colorSpace=THREE.SRGBColorSpace;}
@@ -1322,18 +1331,18 @@ function buildSceneReal(pm){
       gm.position.set(ox+g.x+g.w/2,oy-(g.y+g.h/2),(gz||D*0.3)+gl/2);gm.renderOrder=2;grp.add(gm);
     }
     // فتح الدرف
-    if(OPEN3D&&['top','cas','tt','bot','tb'].includes(c.kind)){
+    if(OPEN3D&&['top','cas','tt','bot','tb','door'].includes(c.kind)){
       const inn=(c.open||pm.open)==='in'?-1:1;
       const tTop=(c.kind==='top'||c.kind==='tt'),tBot=(c.kind==='bot'||c.kind==='tb');
-      const ang=(tTop?-0.34:tBot?0.34:0.52)*inn;
+      const ang=(tTop?-0.34:tBot?0.34:(c.kind==='door'?0.95:0.52))*inn;
       if(tTop||tBot){
         const py=tTop?oy-c.y:oy-(c.y+c.h);
         const piv=new THREE.Group();piv.position.set(0,py,z0);
-        grp.position.set(0,-py,-z0);piv.add(grp);piv.rotation.x=ang;root.add(piv);
+        grp.position.set(0,-py,-z0);piv.add(grp);piv.rotation.x=ang*three.openF;three.leaves.push({piv,ax:'x',v:ang});root.add(piv);
       } else {
         const hxm=c.hinge==='left'?c.x:c.x+c.w;
         const piv=new THREE.Group();piv.position.set(ox+hxm,0,z0);
-        grp.position.set(-(ox+hxm),0,-z0);piv.add(grp);piv.rotation.y=(c.hinge==='left'?-1:1)*ang;root.add(piv);
+        grp.position.set(-(ox+hxm),0,-z0);piv.add(grp);piv.rotation.y=(c.hinge==='left'?-1:1)*ang*three.openF;three.leaves.push({piv,ax:'y',v:(c.hinge==='left'?-1:1)*ang});root.add(piv);
       }
     } else root.add(grp);
   });
@@ -1559,7 +1568,7 @@ document.querySelectorAll('.viewtabs button').forEach(b=>{
 });
 
 /* ============ معاينة 3D ============ */
-const three={renderer:null,scene:null,camera:null,group:null,raf:null};
+const three={renderer:null,scene:null,camera:null,group:null,raf:null,leaves:[],openF:1,openT:1};
 const orb={theta:0.42,phi:1.22,dist:0.74};
 function placeCamera(){
   const {W,H}=lastModel,R=Math.max(W,H)||1000;
@@ -1616,10 +1625,13 @@ function start3D(){
   if(!three.raf)three.raf=requestAnimationFrame(loop3D);
 }
 function loop3D(){
+  if(Math.abs(three.openF-three.openT)>0.001){three.openF+=(three.openT-three.openF)*0.08;if(Math.abs(three.openF-three.openT)<0.002)three.openF=three.openT;three.leaves.forEach(l=>{l.piv.rotation[l.ax]=l.v*three.openF;});}
   if(three.renderer&&three.scene){three.renderer.render(three.scene,three.camera);}
   three.raf=requestAnimationFrame(loop3D);
 }
 function stop3D(){ if(three.raf){cancelAnimationFrame(three.raf);three.raf=null;} }
+$('#b3Open').addEventListener('click',()=>{three.openT=three.openT>0.5?0:1;});
+$('#b3Side').addEventListener('click',()=>{orb.theta=(Math.abs(Math.cos(orb.theta))>=0&&Math.cos(orb.theta)>0)?orb.theta+Math.PI:orb.theta-Math.PI;placeCamera();});
 (function bindOrbit(){
   const cv=$('#three');let drag=false,px=0,py=0,pinch=0;
   cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);});
@@ -2040,6 +2052,16 @@ function buildLibUI(){
 }
 $('#libBox').addEventListener('change',e=>{const d=e.target.dataset.lib;if(!d)return;const[k,f]=d.split('|');saveLibField(k,f,+e.target.value||0);buildLibUI();toast('تم الحفظ');});
 
+// تخطيط ثلاث لوحات على الشاشات الكبيرة
+(function(){
+  if(!window.matchMedia('(min-width:980px)').matches)return;
+  const m=document.querySelector('main'),k=[...m.children];if(k.length<10)return;
+  const mk=(c,els)=>{const d=document.createElement('div');d.className='dcol '+c;els.forEach(e=>d.appendChild(e));return d;};
+  const wrap=document.createElement('div');wrap.className='dcols';
+  wrap.appendChild(mk('r',[k[0],k[1],k[2]]));wrap.appendChild(mk('mid',[k[3],k[5]]));wrap.appendChild(mk('l',[k[4],...k.slice(6)]));
+  m.classList.add('wide');m.appendChild(wrap);
+})();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const n=r.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)toast('يوجد تحديث للبرنامج، أعد فتح الصفحة لتفعيله');});});}).catch(()=>{});}
 restoreFromHash();
 syncMetaUI();
 buildChips();buildControls();render();renderSaved();buildSysSel();buildPriceUI();buildLibUI();renderProj();
