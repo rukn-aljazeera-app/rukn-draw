@@ -124,6 +124,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
       <label class="f s">النظام / السيري<input id="mSystem" type="text" placeholder="اختياري"></label>
       <label class="f s">اللون (RAL)<select id="mRal"></select></label>
       <label class="f s">الزجاج (مم)<select id="mGlass"></select></label>
+      <label class="f s" style="grid-column:1/3">لون الزجاج<select id="mGcol"></select></label>
       <label class="f s">الكمية<input id="mQty" type="number" inputmode="numeric" min="1" max="999"></label>
       <label class="f s" style="grid-column:1/3">منسوب أسفل الحلق عن الأرض (مم)<input id="mSill" type="number" inputmode="numeric" min="0" max="50000"></label>
     </div>
@@ -797,8 +798,17 @@ const RALS=[['9016','أبيض مرور','#F1F0EA'],['9010','أبيض نقي','#F
 const ralHex=(c)=>(RALS.find(r=>r[0]===String(c))||RALS[4])[2];
 const ralName=(c)=>{const r=RALS.find(r=>r[0]===String(c))||RALS[4];return `RAL ${r[0]} — ${r[1]}`;};
 const GLASSES=['6','6/12/6','6/16/6','8/12/8','10','12'];
+const GCOLS=[
+ {id:'clear',n:'شفاف',en:'clear',f2:'#dcecee',h3:0x8cc8ee,op:.30,met:0,skin:0xaec9d3},
+ {id:'green',n:'أخضر',en:'green-tinted',f2:'#b7d8c0',h3:0x4f9a73,op:.42,met:0,skin:0x8fb9a0},
+ {id:'bronze',n:'برونزي',en:'bronze-tinted',f2:'#d8c2a2',h3:0x9a6a3a,op:.45,met:0,skin:0xb89a76},
+ {id:'grey',n:'رمادي',en:'grey-tinted',f2:'#b7bec5',h3:0x5d646b,op:.45,met:0,skin:0x8d959c},
+ {id:'blue',n:'أزرق',en:'blue-tinted',f2:'#b0cde8',h3:0x2f6fb0,op:.42,met:0,skin:0x7fa6cc},
+ {id:'refl',n:'عاكس (ريفلكتيف)',en:'silver reflective mirror-like',f2:'#cdd5db',h3:0xc4ccd4,op:.6,met:.85,skin:0xc6ced6}
+];
+const gcolOf=()=>GCOLS.find(x=>x.id===META.gcol)||GCOLS[0];
 const glassTotal=(g)=>String(g).split('/').reduce((s,x)=>s+(+x||0),0);
-const META={project:'',client:'',system:'',ral:'7016',glass:'6/12/6',qty:1,sill:0};
+const META={project:'',client:'',system:'',ral:'7016',glass:'6/12/6',gcol:'clear',qty:1,sill:0};
 const MKEY='rukn-draw:meta';
 try{Object.assign(META,JSON.parse(localStorage.getItem(MKEY)||'{}'));}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem(MKEY,JSON.stringify(META));}catch(e){}};
@@ -985,7 +995,7 @@ function drawPos2D(pm,u,mode){
   const sheet=mode==='sheet';
   const W=pm.W,H=pm.H,ral=ralHex(META.ral),lw=(sheet?0.22:0.2)*u,b=[];
   const fs=(sheet?2.5:3.4)*u, fl=1.75*u;
-  const glassFill='#dcecee',panelFill='#9aa7b2';
+  const glassFill=gcolOf().f2,panelFill='#9aa7b2';
   const isLight=(()=>{const h=ral.replace('#','');const v=parseInt(h,16);const r=(v>>16)&255,g=(v>>8)&255,bb=v&255;return (r*299+g*587+bb*114)/1000>150;})();
   // خلفية الجدار (للشاشة فقط)
   const bb={x:-20*u,y:-19*u,w:W+28*u,h:H+27*u};
@@ -1132,7 +1142,7 @@ function withState(it,fn){
 }
 function curItem(){
   return {type:S.type,sz:{...curSize()},opts:JSON.parse(JSON.stringify(S.opts[S.type]||{})),cells:S.cells?JSON.parse(JSON.stringify(S.cells)):null,
-    meta:{system:META.system,ral:META.ral,glass:META.glass,qty:META.qty,sill:META.sill},at:todayStr()};
+    meta:{system:META.system,ral:META.ral,glass:META.glass,gcol:META.gcol,qty:META.qty,sill:META.sill},at:todayStr()};
 }
 function itemInfo(it){
   return withState(it,()=>{
@@ -1163,7 +1173,7 @@ function sheetSVG(it,snap,pg,total,project,client){
     row(R1,'الوصف:',t.name,'المحيط:',per.toFixed(1)+' م');
     row(R2,'الكمية:',(+META.qty||1)+' قطعة','المساحة:',area.toFixed(2)+' م²');
     row(R3,'النظام:',META.system||(pm?pm.sysText:'—'),'المقاس:',fmt(sz.w)+' × '+fmt(sz.h)+' مم');
-    row(R4,'اللون:',ralName(META.ral),'الزجاج:',META.glass+' مم');
+    row(R4,'اللون:',ralName(META.ral),'الزجاج:',META.glass+' مم — '+gcolOf().n);
     s.push(`<path d="M10 61H200" stroke="#111" stroke-width="0.2"/>`);
     // الرسم
     const ax=10,ay=62,aw=190,ah=134;
@@ -1280,7 +1290,7 @@ function buildSceneReal(pm){
   const ralc=new THREE.Color(ralHex(META.ral));
   const alu=new THREE.MeshStandardMaterial({color:ralc,roughness:.42,metalness:.45,envMapIntensity:.8});
   const gasket=new THREE.MeshStandardMaterial({color:0x0b0b0c,roughness:.9});
-  const glass=new THREE.MeshPhysicalMaterial({color:0x8cc8ee,metalness:0,roughness:0.02,transparent:true,opacity:.30,envMapIntensity:1.2,clearcoat:1,clearcoatRoughness:0});
+  const GC=gcolOf();const glass=new THREE.MeshPhysicalMaterial({color:GC.h3,metalness:GC.met,roughness:GC.met?0.08:0.02,transparent:true,opacity:GC.op,envMapIntensity:1.2,clearcoat:1,clearcoatRoughness:0});
   const panelM=new THREE.MeshStandardMaterial({color:0x56616c,roughness:.35,metalness:.6});
   const silver=new THREE.MeshStandardMaterial({color:0xd3d8dd,roughness:.25,metalness:1});
   const ox=-W/2,oy=H/2;
@@ -1320,7 +1330,7 @@ function buildSceneReal(pm){
   const gl=Math.min(30,Math.max(8,pm.gl));
   three.hw=[];
   const siliM=new THREE.MeshStandardMaterial({color:0x14171b,roughness:.9,metalness:0});
-  const skinM=new THREE.MeshStandardMaterial({color:0xaec9d3,roughness:.08,metalness:.5,transparent:true,opacity:.92});
+  const skinM=new THREE.MeshStandardMaterial({color:gcolOf().skin,roughness:.08,metalness:.5,transparent:true,opacity:.92});
   if(pm.struct)pm.mulls.forEach(m=>{const v=m.w<m.h;bx(root,v?m.x+15:m.x,v?m.y:m.y+15,v?m.w-30:m.w,v?m.h:m.h-30,D,19,siliM);});
   pm.cells.forEach(c=>{
     const g=c.glass;
@@ -1428,7 +1438,7 @@ function compose(){
   const d=drawPos2D(pm,u,'screen'),b=d.bbox,band=9*u,vbW=b.w,vbH=b.h+band;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${nf(b.x)} ${nf(b.y)} ${nf(vbW)} ${nf(vbH)}" width="${nf(vbW)}" height="${nf(vbH)}" font-family="system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif" direction="ltr"><style>.dtx{font-weight:700}</style><rect x="${nf(b.x)}" y="${nf(b.y)}" width="${nf(vbW)}" height="${nf(vbH)}" fill="#fff"/>${d.body}<text x="${nf(b.x+vbW/2)}" y="${nf(b.y+b.h+5.5*u)}" font-size="${nf(2.3*u)}" text-anchor="middle" fill="#41526a" font-style="italic">منظر من الخارج · خط متقطع = فتح للخارج · خط متصل = فتح للداخل · المقبض من الداخل</text></svg>`;
   const per=2*(sz.w+sz.h)/1000,area=sz.w*sz.h/1e6;
-  const facts=[{l:'المحيط',v:per.toFixed(1)+' م'},{l:'المساحة',v:area.toFixed(2)+' م²'},{l:'الزجاج',v:((pm&&pm.gspec)||META.glass)+' مم'+(pm&&pm.struct?' (دبل)':'')},{l:'اللون',v:'RAL '+META.ral}];
+  const facts=[{l:'المحيط',v:per.toFixed(1)+' م'},{l:'المساحة',v:area.toFixed(2)+' م²'},{l:'الزجاج',v:((pm&&pm.gspec)||META.glass)+' مم'+(pm&&pm.struct?' (دبل)':'')+' — '+gcolOf().n},{l:'اللون',v:'RAL '+META.ral}];
   if(pm.struct)facts.push({l:'الفواصل',v:'سيليكون إنشائي'});
   if(pm.glassArea)facts.push({l:'مساحة الزجاج',v:pm.glassArea.toFixed(2)+' م²'});
   return {svg,facts,notes:[],pm};
@@ -1651,7 +1661,7 @@ function buildScene(){
   scene.background=new THREE.Color(0xe7edf5);
   const g=new THREE.Group();
   const frameMat=new THREE.MeshStandardMaterial({color:0x1d3352,roughness:.55,metalness:.35});
-  const glassMat=new THREE.MeshPhysicalMaterial({color:0xa9d3ea,transparent:true,opacity:.30,roughness:.05,metalness:0,side:THREE.DoubleSide});
+  const glassMat=new THREE.MeshPhysicalMaterial({color:gcolOf().h3,transparent:true,opacity:gcolOf().op,roughness:.05,metalness:0,side:THREE.DoubleSide});
   const panelMat=new THREE.MeshStandardMaterial({color:0xb9c3cf,roughness:.8,metalness:.1});
   boxes.forEach(b=>{
     const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(b.color||'#d9e0e9'),roughness:.65,metalness:.2});
@@ -1752,9 +1762,11 @@ function dl(blob,name){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
 }
 const fileName=(ext)=>`${curType().name}-${curSize().w}x${curSize().h}.${ext}`;
-async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png'){
+async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png',front=false){
   if(!THREE)return null;
   const was3d=viewMode==='3d';
+  const sv={t:orb.theta,p:orb.phi,ot:three.openT,of:three.openF};
+  if(front){orb.theta=0;orb.phi=1.42;three.openT=0;three.openF=0;}
   start3D();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const cv0=$('#three'),ow=cv0.clientWidth||360,oh=cv0.clientHeight||320;
@@ -1763,6 +1775,7 @@ async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png'){
   three.renderer.render(three.scene,three.camera);
   const url=cv0.toDataURL(mime,0.9);
   orb.dist=od;
+  if(front){orb.theta=sv.t;orb.phi=sv.p;three.openT=sv.ot;}
   three.renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));three.renderer.setSize(ow,oh,false);three.camera.aspect=ow/oh;placeCamera();
   if(!was3d)stop3D();
   return url;
@@ -1776,7 +1789,7 @@ async function snapFor(it){
     url=await withState(it,async()=>{
       const out=compose();
       lastModel={boxes:MB.slice(),panes:MP.slice(),W:curSize().w,H:curSize().h,pm:out.pm};
-      return await snapshot3D(1500,out.pm?442:800,'image/jpeg');
+      return await snapshot3D(1500,out.pm?442:800,'image/jpeg',true);
     });
   }catch(e){console.warn(e);}
   if(SNAPC.size>30)SNAPC.clear();
@@ -1878,7 +1891,7 @@ $('#savedList').addEventListener('click',e=>{
 });
 
 /* ============ الرابط والحالة ============ */
-function stateObj(){return {t:S.type,sz:{...curSize()},o:S.opts[S.type]||{},c:S.cells||null,m:{system:META.system,ral:META.ral,glass:META.glass,qty:META.qty,sill:META.sill}};}
+function stateObj(){return {t:S.type,sz:{...curSize()},o:S.opts[S.type]||{},c:S.cells||null,m:{system:META.system,ral:META.ral,glass:META.glass,gcol:META.gcol,qty:META.qty,sill:META.sill}};}
 function syncHash(){
   try{history.replaceState(null,'','#s='+encodeURIComponent(JSON.stringify(stateObj())));}catch(e){}
 }
@@ -1890,7 +1903,7 @@ function restoreFromHash(){
     if(d.sz&&d.sz.w&&d.sz.h)S.size[S.type]={w:+d.sz.w,h:+d.sz.h};
     if(d.o)S.opts[S.type]=d.o;
     if(d.c)S.cells=d.c;
-    if(d.m){['system','ral','glass','qty','sill'].forEach(k=>{if(d.m[k]!==undefined)META[k]=d.m[k];});}
+    if(d.m){['system','ral','glass','gcol','qty','sill'].forEach(k=>{if(d.m[k]!==undefined)META[k]=d.m[k];});}
     return true;
   }catch(e){return false;}
 }
@@ -1904,11 +1917,12 @@ window.addEventListener('resize',()=>{
 /* ============ تشغيل ============ */
 function syncMetaUI(){
   $('#mProject').value=META.project||'';$('#mClient').value=META.client||'';$('#mSystem').value=META.system||'';
-  $('#mRal').value=String(META.ral);$('#mGlass').value=META.glass;$('#mQty').value=META.qty;$('#mSill').value=META.sill||0;
+  $('#mRal').value=String(META.ral);$('#mGlass').value=META.glass;$('#mGcol').value=META.gcol||'clear';$('#mQty').value=META.qty;$('#mSill').value=META.sill||0;
 }
 $('#mRal').innerHTML=RALS.map(r=>`<option value="${r[0]}">RAL ${r[0]} — ${r[1]}</option>`).join('');
 $('#mGlass').innerHTML=GLASSES.map(g=>`<option value="${g}">${g}</option>`).join('');
-[['mProject','project'],['mClient','client'],['mSystem','system'],['mRal','ral'],['mGlass','glass'],['mQty','qty'],['mSill','sill']].forEach(([id,k])=>{
+$('#mGcol').innerHTML=GCOLS.map(g=>`<option value="${g.id}">${g.n}</option>`).join('');
+[['mProject','project'],['mClient','client'],['mSystem','system'],['mRal','ral'],['mGlass','glass'],['mGcol','gcol'],['mQty','qty'],['mSill','sill']].forEach(([id,k])=>{
   $('#'+id).addEventListener('input',()=>{
     let v=$('#'+id).value;
     if(k==='qty')v=Math.max(1,Math.min(999,parseInt(v)||1));
@@ -2069,7 +2083,7 @@ $('#qCalc').addEventListener('click',()=>{
     H.push(`<table class="qt"><tr><th colspan="3">${PN[code]} — ${pl.bars.length} عمود (${f1(r.bar/1000)} م)، فاقد ${f1(pl.waste*100)}%</th></tr><tr><td><b>الطول (مم)</b></td><td><b>العدد</b></td><td><b>ملاحظة</b></td></tr>`+rows.map(([l,n])=>`<tr><td>${l}</td><td>${n}</td><td>${+l>r.bar?'<span style="color:#b00020">أطول من العمود الخام!</span>':(code==='F'?'قص 45°':'')}</td></tr>`).join('')+`</table>`);
     if(pl.over.length)H.push('<p class="hint" style="color:#b00020">يوجد قطع أطول من طول العمود الخام ولم تدخل في الخطة.</p>');
   }
-  H.push('<table class="qt"><tr><th colspan="2">قص الزجاج (المقاس = الرؤية + 24 مم، افتراض)</th></tr><tr><td><b>العرض×الارتفاع (مم)</b></td><td><b>العدد</b></td></tr>'+Object.entries(r.glass).map(([k,n])=>`<tr><td>${k}</td><td>${n}</td></tr>`).join('')+'</table>');
+  H.push('<table class="qt"><tr><th colspan="2">قص الزجاج (المقاس = الرؤية + 24 مم، افتراض) — لون الزجاج: '+[...new Set(r.items.map(it=>(GCOLS.find(x=>x.id===(it.meta&&it.meta.gcol))||GCOLS[0]).n))].join('، ')+'</th></tr><tr><td><b>العرض×الارتفاع (مم)</b></td><td><b>العدد</b></td></tr>'+Object.entries(r.glass).map(([k,n])=>`<tr><td>${k}</td><td>${n}</td></tr>`).join('')+'</table>');
   H.push(`<table class="qt"><tr><th colspan="2">الإكسسوارات والمواد (تقديري)</th></tr><tr><td>مقابض</td><td>${r.acc.handle}</td></tr><tr><td>مفصلات</td><td>${r.acc.hinge}</td></tr><tr><td>ذراع قلاب (زوج)</td><td>${r.acc.arm}</td></tr><tr><td>بكرات سحاب</td><td>${r.acc.roller}</td></tr><tr><td>أقفال</td><td>${r.acc.lock}</td></tr><tr><td>زوايا ربط</td><td>${r.acc.cleat}</td></tr><tr><td>جوان (م)</td><td>${f1(r.gasket)}</td></tr><tr><td>سيليكون (م)</td><td>${f1(r.sil)}</td></tr>${r.siliS?`<tr><td>منه: سيليكون إنشائي لتثبيت الزجاج (م) — تقديري</td><td>${f1(r.siliS)}</td></tr><tr><td>منه: سيليكون عزل الفواصل (م) — تقديري</td><td>${f1(r.siliW)}</td></tr>`:''}${r.panelA?`<tr><td>ألواح سبندر (م²)</td><td>${f1(r.panelA)}</td></tr>`:''}</table>`);
   if(r.calcs.some(c=>c.simple))H.push('<p class="hint" style="color:#9a6b00">السقف الزجاجي والدرابزين والشاور والزجاج محسوبة بشكل مبسط (لوح زجاج بالمقاس الكلي + إطار تقريبي). تقديري.</p>');
   $('#qOut').innerHTML=H.join('');
@@ -2178,7 +2192,7 @@ $('#b3AI').addEventListener('click',async()=>{
   let cv;try{cv=shot();}catch(e){msg.textContent='افتح معاينة 3D أولًا.';return;}
   busy=true;$('#b3AI').disabled=true;$('#aiAct').style.display='none';msg.textContent='جاري التوليد... قد يستغرق 10 إلى 30 ثانية.';
   const t=curType(),ral=(RALS.find(r=>String(r[0])===String(META.ral))||RALS[0]);
-  const prompt='Photorealistic architectural photo of this exact aluminium '+(t.id||'window')+' installed in a modern white villa wall. Keep the same frame color ('+ral[2]+'), the same number of sashes and glass panes, the same proportions and the same geometry as the input image. Natural daylight, realistic glass reflections, sharp architectural photography. Do not add or remove any panes, bars or handles.';
+  const prompt='Photorealistic architectural photo of this exact aluminium '+(t.id||'window')+' installed in a modern white villa wall. Keep the same frame color ('+ral[2]+'), the same number of sashes and glass panes, the same proportions and the same geometry as the input image. The glass is '+gcolOf().en+' glass, keep exactly this glass color. Natural daylight, realistic glass reflections, sharp architectural photography. Do not add or remove any panes, bars or handles.';
   try{
     const dataUrl=cv.toDataURL('image/png');
     const r=await fetch(AIU,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:dataUrl,prompt:prompt,width:cv.width,height:cv.height})});
