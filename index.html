@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0f2a4d"/>
+<title>رسم — ركن الجزيرة للألمنيوم والزجاج</title>
+<style>
+:root{--navy:#0f2a4d;--navy2:#1b4477;--gold:#c9a227;--bg:#eef2f7;--card:#fff;--ink:#152238;--muted:#66748a;--line:#e2e8f0;--ok:#0f7a45}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{padding-bottom:30px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0f2a4d,#12325a);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(15,42,77,.18)}
+.logo{width:38px;height:38px;border-radius:11px;background:#fff;color:#0f2a4d;display:grid;place-items:center;font-weight:800;font-size:19px;border:2px solid var(--gold);flex:0 0 auto}
+header b{font-size:17px;display:block}
+header small{display:block;font-size:11px;opacity:.78;font-weight:400}
+main{max-width:640px;margin:0 auto;padding:10px 12px}
+.card{background:var(--card);border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 1px 2px rgba(16,32,56,.06),0 10px 22px -16px rgba(16,32,56,.45)}
+h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spacing:.2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:700;font-family:inherit}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 6px 14px -8px rgba(15,42,77,.8)}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.f input{width:100%;margin-top:6px;padding:11px 8px;border:1px solid var(--line);border-radius:12px;font-size:20px;font-weight:800;color:var(--ink);background:#fbfcfe;text-align:center;direction:ltr;font-family:inherit}
+.f input:focus{outline:2px solid #b9cbe6;border-color:#9db6d6}
+.tools{display:flex;gap:8px;margin-top:10px}
+.tools button{flex:1;border:1px solid var(--line);background:#fbfcfe;border-radius:12px;padding:10px;font-size:13px;font-weight:700;color:var(--navy);font-family:inherit}
+.field{margin-top:12px}
+.flabel{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:700;font-family:inherit;min-width:46px}
+.seg button.on{background:#e8f0fb;border-color:#9db6d6;color:var(--navy);box-shadow:inset 0 0 0 1px #9db6d6}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--navy);font-family:inherit}
+.stepper span{font-size:18px;font-weight:800;min-width:26px;text-align:center}
+.sheetWrap{padding:2px}
+#sheet svg{width:100%;height:auto;display:block;border-radius:10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fact{background:#f4f7fb;border:1px solid #e4ebf4;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;color:var(--navy)}
+.fact b{color:var(--ink);font-size:13.5px;margin-inline-start:4px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 4px}
+.acts button{border:0;border-radius:14px;padding:14px 10px;font-size:14.5px;font-weight:800;font-family:inherit;background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(16,32,56,.08)}
+.acts button.primary{background:var(--navy);color:#fff}
+.acts button.gold{background:linear-gradient(180deg,#d9b23a,#c9a227);color:#20293a}
+.acts button:active{transform:translateY(1px)}
+.viewtabs{display:flex;gap:6px;margin-bottom:8px}
+.viewtabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;font-size:13.5px;font-weight:800;color:var(--navy);font-family:inherit}
+.viewtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#three{width:100%;height:320px;border-radius:12px;background:#e9eef5;display:block;touch-action:none}
+.hint{font-size:11.5px;color:var(--muted);margin:8px 2px 0;line-height:1.6}
+.savedRow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef2f7;font-size:13px}
+.savedRow:last-child{border-bottom:0}
+.savedRow b{font-weight:800}
+.savedRow .meta{color:var(--muted);font-size:11.5px}
+.savedRow button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;font-family:inherit;color:var(--navy)}
+.savedRow .del{color:#a33}
+.empty{font-size:12.5px;color:var(--muted)}
+#toast{position:fixed;inset-inline:0;bottom:22px;display:flex;justify-content:center;pointer-events:none;z-index:50}
+#toast div{background:#152238;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;transform:translateY(8px);transition:.25s}
+#toast div.show{opacity:1;transform:none}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+@media print{
+  header,.acts,.card:not(.printable),.hint,.viewtabs,#toast{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;margin:0;padding:0}
+  main{max-width:none;padding:0}
+  #sheet svg{width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ر</div>
+  <div><b>رسم</b><small>مؤسسة ركن الجزيرة للألمنيوم والزجاج</small></div>
+</header>
+<main>
+  <section class="card">
+    <h2>نوع الشغل</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="card">
+    <div class="sizes">
+      <label class="f">العرض (مم)<input id="inW" type="number" inputmode="numeric" step="5" min="100" max="30000" value="1200"></label>
+      <label class="f">الارتفاع (مم)<input id="inH" type="number" inputmode="numeric" step="5" min="100" max="30000" value="1500"></label>
+    </div>
+    <div class="tools">
+      <button id="btnSwap" type="button">تبديل العرض والارتفاع</button>
+      <button id="btnUnit" type="button">سم</button>
+    </div>
+    <div id="controls"></div>
+  </section>
+
+  <section class="card printable">
+    <div class="viewtabs">
+      <button data-view="2d" class="on" type="button">الرسم الفني</button>
+      <button data-view="3d" type="button">معاينة 3D</button>
+    </div>
+    <div id="view2d" class="sheetWrap"><div id="sheet"></div><div class="facts" id="facts"></div></div>
+    <div id="view3d" style="display:none"><canvas id="three"></canvas><p class="hint">اسحب بإصبعك لتدوير المجسم، وبإصبعين للتكبير.</p></div>
+  </section>
+
+  <div class="acts">
+    <button class="primary" id="btnClient" type="button">صورة للعميل</button>
+    <button class="gold" id="btnPng" type="button">تحميل الرسم PNG</button>
+    <button id="btnPrint" type="button">طباعة / PDF</button>
+    <button id="btnShare" type="button">مشاركة</button>
+    <button id="btnSave" type="button">حفظ الرسم</button>
+    <button id="btnLink" type="button">نسخ رابط الرسم</button>
+  </div>
+
+  <section class="card">
+    <h2>الرسومات المحفوظة</h2>
+    <div id="savedList"><p class="empty">لا يوجد رسومات محفوظة بعد.</p></div>
+  </section>
+</main>
+<div id="toast"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+/* ============ ثوابت وهوية ============ */
+const FIRM={name:'مؤسسة ركن الجزيرة للألمنيوم والزجاج',short:'ركن الجزيرة للألمنيوم والزجاج',cr:'4031296665',vat:'311260034300003',tel:'0561793707'};
+let THREE=null;
+try{ THREE=await import('three'); }catch(e){ console.warn('3D غير متاح',e); }
+
+const $=(s)=>document.querySelector(s);
+const nf=(v)=>Math.round(v*100)/100;
+const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(v)=>String(nf(v));
+
+/* ============ مقاسات الرسم ============ */
+let SWF=6,SWM=3,SWT=1.8,SWD=2.2,FS=40;
+function setScale(W,H){const U=Math.max(W,H);SWF=U*0.0064;SWM=U*0.0034;SWT=U*0.0019;SWD=U*0.0023;FS=U*0.036;}
+function svgStyle(){return `<style>
+.ln{fill:none;stroke:#12305a;stroke-linejoin:miter;stroke-linecap:butt}
+.fillw{fill:#ffffff;stroke:#12305a}
+.glass{fill:#e6f1fa;stroke:#12305a}
+.panelfill{fill:#dde3ea;stroke:#12305a}
+.hatch{fill:none;stroke:#93a1b3}
+.dim{stroke:#5b6b82;fill:none}
+.tx{fill:#12305a;font-weight:700}
+.dimtx{fill:#41526a;font-weight:600}
+.note{fill:#41526a}
+.dsh{fill:none;stroke:#12305a;stroke-dasharray:${nf(FS*0.55)} ${nf(FS*0.38)}}
+.dsh2{fill:none;stroke:#12305a;stroke-dasharray:${nf(FS*0.22)} ${nf(FS*0.18)}}
+.filln{fill:#12305a}
+</style>`;}
+
+/* ============ تجميع مجسم 3D ============ */
+let MB=[],MP=[];
+const box=(x,y,w,h,d,z,color)=>MB.push({x,y,w,h,d,z:z||0,color:color||'#cfd8e3'});
+const pane=(x,y,w,h,t,z)=>MP.push({x,y,w,h,t:t||18,z:z||0});
+
+/* ============ عناصر SVG ============ */
+function L(x1,y1,x2,y2,sw,cls,extra){return `<line x1="${nf(x1)}" y1="${nf(y1)}" x2="${nf(x2)}" y2="${nf(y2)}" stroke-width="${nf(sw)}" class="${cls||'ln'}" ${extra||''}/>`;}
+function R(x,y,w,h,sw,cls,extra){return `<rect x="${nf(x)}" y="${nf(y)}" width="${nf(w)}" height="${nf(h)}" stroke-width="${nf(sw)}" class="${cls||'fillw'}" ${extra||''}/>`;}
+function T(x,y,s,size,cls,anchor,extra){return `<text x="${nf(x)}" y="${nf(y)}" font-size="${nf(size)}" class="${cls||'tx'}" text-anchor="${anchor||'middle'}" ${extra||''}>${esc(s)}</text>`;}
+function P(d,sw,cls){return `<path d="${d}" stroke-width="${nf(sw)}" class="${cls||'ln'}"/>`;}
+
+/* خطوط مقاسات */
+function dimH(x1,x2,y,label,o={}){
+  const t=FS*0.42,s=[];
+  s.push(L(x1,y,x2,y,SWD*0.85,'dim'));
+  s.push(L(x1-t,y+t,x1+t,y-t,SWD*0.85,'dim'));
+  s.push(L(x2-t,y+t,x2+t,y-t,SWD*0.85,'dim'));
+  const fs=o.fs||FS*0.9, txt=String(label), w=txt.length*fs*0.62+fs*0.6;
+  s.push(`<rect x="${nf((x1+x2)/2-w/2)}" y="${nf(y-fs*1.02)}" width="${nf(w)}" height="${nf(fs*1.3)}" fill="#fff" opacity="0.95"/>`);
+  s.push(T((x1+x2)/2,y-fs*0.1,txt,fs,'dimtx'));
+  return s.join('');
+}
+function dimV(y1,y2,x,label,o={}){
+  const t=FS*0.42,s=[];
+  s.push(L(x,y1,x,y2,SWD*0.85,'dim'));
+  s.push(L(x-t,y1+t,x+t,y1-t,SWD*0.85,'dim'));
+  s.push(L(x-t,y2+t,x+t,y2-t,SWD*0.85,'dim'));
+  const fs=o.fs||FS*0.9, txt=String(label), w=txt.length*fs*0.62+fs*0.6;
+  const side=(o.side==='right')?1:-1;
+  s.push(`<rect x="${nf(x+side*(fs*0.6)-w/2)}" y="${nf((y1+y2)/2-fs*0.65)}" width="${nf(w)}" height="${nf(fs*1.3)}" fill="#fff" opacity="0.95"/>`);
+  s.push(T(x+side*(fs*0.6),(y1+y2)/2+fs*0.3,txt,fs,'dimtx'));
+  return s.join('');
+}
+function ext(x1,y1,x2,y2){return L(x1,y1,x2,y2,SWD*0.7,'dim');}
+
+/* رمز اتجاه الفتح: مثلث متقطع رأسه عند المفصلة */
+function openSym(c,x,y,w,h,hinge){
+  const m=FS*0.55, d='dsh';
+  if(hinge==='left')  return P(`M ${nf(x+m)} ${nf(y+h/2)} L ${nf(x+w-m)} ${nf(y+m)} L ${nf(x+w-m)} ${nf(y+h-m)} Z`,SWD,d);
+  if(hinge==='right') return P(`M ${nf(x+w-m)} ${nf(y+h/2)} L ${nf(x+m)} ${nf(y+m)} L ${nf(x+m)} ${nf(y+h-m)} Z`,SWD,d);
+  return P(`M ${nf(x+w/2)} ${nf(y+m)} L ${nf(x+m)} ${nf(y+h-m)} L ${nf(x+w-m)} ${nf(y+h-m)} Z`,SWD,d);
+}
+function handleMark(x,y,len,vertical){
+  return vertical
+    ? `<rect x="${nf(x-FS*0.13)}" y="${nf(y-len/2)}" width="${nf(FS*0.26)}" height="${nf(len)}" rx="${nf(FS*0.11)}" fill="#12305a"/>`
+    : `<rect x="${nf(x-len/2)}" y="${nf(y-FS*0.13)}" width="${nf(len)}" height="${nf(FS*0.26)}" rx="${nf(FS*0.11)}" fill="#12305a"/>`;
+}
+function arrow(x1,y1,x2,y2){
+  const a=Math.atan2(y2-y1,x2-x1), s=FS*0.55;
+  return L(x1,y1,x2,y2,SWM*1.1,'ln')
+    + P(`M ${nf(x2)} ${nf(y2)} L ${nf(x2-s*Math.cos(a-0.42))} ${nf(y2-s*Math.sin(a-0.42))} L ${nf(x2-s*Math.cos(a+0.42))} ${nf(y2-s*Math.sin(a+0.42))} Z`,SWT*0.6,'ln filln');
+}
+
+/* ============ سجل الأنواع (لإضافة نوع جديد: أضف عنصر هنا + دالة draw) ============ */
+const TYPES=[
+ {id:'casement',name:'شباك مفصلي',def:{w:1200,h:1500},params:[
+   {k:'leaves',t:'seg',label:'عدد الدرف',opts:[[1,'1'],[2,'2'],[3,'3'],[4,'4']],def:2},
+   {k:'mode',t:'seg',label:'الدرف',opts:[['all','كلها تفتح'],['one','درفة + ثابت']],def:'all'},
+   {k:'hinge',t:'seg',label:'المفصلات',opts:[['right','يمين'],['left','شمال']],def:'right'},
+   {k:'open',t:'seg',label:'الفتح',opts:[['out','للخارج'],['in','لداخل']],def:'out'},
+   {k:'frame',t:'seg',label:'الحلق',opts:[[40,'4 سم'],[100,'10 سم']],def:40},
+   {k:'glass',t:'seg',label:'الزجاج',opts:[['dbl','دبل 18 مم'],['sgl','مفرد 6 مم']],def:'dbl'}
+ ],draw:drawCasement},
+ {id:'awning',name:'شباك قلاب',def:{w:1200,h:900},params:[
+   {k:'leaves',t:'seg',label:'عدد الدرف',opts:[[1,'1'],[2,'2'],[3,'3']],def:1},
+   {k:'open',t:'seg',label:'الفتح',opts:[['out','للخارج'],['in','لداخل']],def:'out'},
+   {k:'frame',t:'seg',label:'الحلق',opts:[[40,'4 سم'],[100,'10 سم']],def:40}
+ ],draw:drawAwning},
+ {id:'slider',name:'شباك سحاب',def:{w:1800,h:1200},params:[
+   {k:'panels',t:'seg',label:'عدد الدرف',opts:[[2,'2'],[3,'3'],[4,'4']],def:2},
+   {k:'openSide',t:'seg',label:'الدرفة المتحركة',opts:[['right','يمين'],['left','شمال'],['both','الاثنين']],def:'right'},
+   {k:'track',t:'seg',label:'المجرى',opts:[[2,'مجريين'],[3,'3 مجاري']],def:2},
+   {k:'frame',t:'seg',label:'الحلق',opts:[[100,'10 سم'],[40,'4 سم']],def:100}
+ ],draw:drawSlider},
+ {id:'fixed',name:'شباك ثابت',def:{w:1500,h:1500},params:[
+   {k:'bars',t:'seg',label:'عدد الشرائح',opts:[[0,'بدون'],[1,'1'],[2,'2'],[3,'3']],def:0},
+   {k:'frame',t:'seg',label:'الحلق',opts:[[40,'4 سم'],[100,'10 سم']],def:40},
+   {k:'glass',t:'seg',label:'الزجاج',opts:[['dbl','دبل 18 مم'],['sgl','مفرد 6 مم']],def:'dbl'}
+ ],draw:drawFixed},
+ {id:'doorHinged',name:'باب مفصلي',def:{w:1000,h:2200},params:[
+   {k:'leaves',t:'seg',label:'عدد الدرف',opts:[[1,'1'],[2,'2']],def:1},
+   {k:'hinge',t:'seg',label:'المفصلات',opts:[['right','يمين'],['left','شمال']],def:'right'},
+   {k:'open',t:'seg',label:'الفتح',opts:[['out','للخارج'],['in','لداخل']],def:'out'},
+   {k:'glass',t:'seg',label:'الزجاج',opts:[['dbl','دبل 18 مم'],['sgl','مفرد 6 مم']],def:'dbl'}
+ ],draw:drawDoorHinged},
+ {id:'doorSliding',name:'باب سحاب',def:{w:1800,h:2400},params:[
+   {k:'panels',t:'seg',label:'عدد الدرف',opts:[[2,'2'],[3,'3']],def:2},
+   {k:'openSide',t:'seg',label:'الدرفة المتحركة',opts:[['right','يمين'],['left','شمال'],['both','الاثنين']],def:'right'}
+ ],draw:drawDoorSliding},
+ {id:'facade',name:'واجهة استركشر',def:{w:4000,h:3000},params:[
+   {k:'cols',t:'step',label:'عدد الأعمدة',min:1,max:10,def:4},
+   {k:'rows',t:'step',label:'عدد الصفوف',min:1,max:8,def:3},
+   {k:'mull',t:'seg',label:'قطاع الميليون',opts:[[100,'10 سم'],[135,'13.5 سم'],[150,'15 سم']],def:135}
+ ],draw:drawFacade},
+ {id:'skylight',name:'سكاي لايت',def:{w:1200,h:3000},params:[
+   {k:'panels',t:'seg',label:'عدد الألواح',opts:[[1,'1'],[2,'2'],[3,'3'],[4,'4']],def:3},
+   {k:'slope',t:'seg',label:'الميل',opts:[[5,'5%'],[10,'10%'],[15,'15%'],[20,'20%']],def:10}
+ ],draw:drawSkylight},
+ {id:'handrail',name:'درابزين زجاج',def:{w:3000,h:1100},params:[
+   {k:'fix',t:'seg',label:'التثبيت',opts:[['u','كوبستة U'],['stand','بونتات']],def:'u'},
+   {k:'thick',t:'seg',label:'سماكة الزجاج',opts:[[10,'10 مم'],[12,'12 مم']],def:12}
+ ],draw:drawHandrail},
+ {id:'shower',name:'شاور زجاج',def:{w:1200,h:2000},params:[
+   {k:'layout',t:'seg',label:'الشكل',opts:[['straight','مستقيم'],['corner','زاوية L']],def:'straight'},
+   {k:'door',t:'seg',label:'الباب',opts:[['right','يمين'],['left','شمال']],def:'right'},
+   {k:'thick',t:'seg',label:'السماكة',opts:[[8,'8 مم'],[10,'10 مم']],def:10}
+ ],draw:drawShower},
+ {id:'glass',name:'لوح زجاج سيكوريت',def:{w:1200,h:2200},params:[
+   {k:'thick',t:'seg',label:'السماكة',opts:[[8,'8 مم'],[10,'10 مم'],[12,'12 مم']],def:12},
+   {k:'edge',t:'seg',label:'الحواف',opts:[['polish','مصقولة'],['bevel','شطف']],def:'polish'}
+ ],draw:drawGlassPanel}
+];
+
+/* ============ الحالة ============ */
+const S={type:'casement',size:{},opts:{},cells:null};
+const curType=()=>TYPES.find(t=>t.id===S.type);
+function curOpts(){
+  const t=curType();
+  if(!S.opts[S.type])S.opts[S.type]={};
+  const o=S.opts[S.type];
+  t.params.forEach(p=>{ if(o[p.k]===undefined)o[p.k]=p.def; });
+  return o;
+}
+
+/* ============ أدوات الرسم المشتركة ============ */
+function overallDims(W,H){
+  const b=[], yb=H+FS*2.1, xl=-FS*2.1;
+  b.push(ext(0,H,0,yb+FS*0.6), ext(W,H,W,yb+FS*0.6));
+  b.push(dimH(0,W,yb,fmt(W)));
+  b.push(ext(0,0,xl-FS*0.6,0), ext(0,H,xl-FS*0.6,H));
+  b.push(dimV(0,H,xl,fmt(H)));
+  return b.join('');
+}
+const BBOX=(W,H)=>({x:-FS*3.8,y:-FS*1.3,w:W+FS*3.8+FS*1.7,h:H+FS*1.3+FS*4.4});
+function framedLayout(W,H,F,Sf,n){
+  const innerX=F,innerY=F,innerW=W-2*F,innerH=H-2*F, div=Sf;
+  const cw=(innerW-(n-1)*div)/n, cells=[];
+  for(let i=0;i<n;i++)cells.push({x:innerX+i*(cw+div),y:innerY,w:cw,h:innerH,i});
+  return {F,Sf,n,div,cells,innerX,innerY,innerW,innerH};
+}
+function frame2d3d(b,W,H,F){
+  b.push(R(0,0,W,H,SWF,'fillw'));
+  b.push(R(F,F,W-2*F,H-2*F,SWM,'ln'));
+  box(0,0,W,F,70,0,'#d9e0e9'); box(0,H-F,W,F,70,0,'#d9e0e9');
+  box(0,0,F,H,70,0,'#d9e0e9'); box(W-F,0,F,H,70,0,'#d9e0e9');
+}
+function sash2d3d(b,c,Sf,glassT,z){
+  b.push(R(c.x,c.y,c.w,c.h,SWM,'fillw'));
+  b.push(R(c.x+Sf,c.y+Sf,c.w-2*Sf,c.h-2*Sf,SWT,'glass'));
+  box(c.x,c.y,c.w,Sf,55,z||8,'#e7ecf3'); box(c.x,c.y+c.h-Sf,c.w,Sf,55,z||8,'#e7ecf3');
+  box(c.x,c.y,Sf,c.h,55,z||8,'#e7ecf3'); box(c.x+c.w-Sf,c.y,Sf,c.h,55,z||8,'#e7ecf3');
+  pane(c.x+Sf,c.y+Sf,c.w-2*Sf,c.h-2*Sf,glassT||18,(z||8)+22);
+}
+
+/* ============ 1) شباك مفصلي ============ */
+function drawCasement(st){
+  const W=st.w,H=st.h,o=st.opts.casement;
+  const F=+o.frame||40, n=+o.leaves||2, glassT=(o.glass==='sgl')?6:18;
+  const g=framedLayout(W,H,F,60,n), b=[];
+  frame2d3d(b,W,H,F);
+  g.cells.forEach((c,i)=>{
+    if(i>0){ b.push(R(c.x-g.div,g.F,g.div,H-2*g.F,SWT,'fillw')); box(c.x-g.div,g.F,g.div,H-2*g.F,55,4,'#e9edf3'); }
+    const moving=(o.mode==='all')||(i===((o.hinge==='left')?0:n-1));
+    let hinge='';
+    if(moving){ hinge=(n===1||o.mode!=='all')?o.hinge:((i<n/2)?'left':'right'); }
+    sash2d3d(b,c,g.Sf,glassT,8);
+    if(moving){
+      b.push(openSym(c,c.x+g.Sf,c.y+g.Sf,c.w-2*g.Sf,c.h-2*g.Sf,hinge));
+      const hx=(hinge==='left')?c.x+c.w-g.Sf*1.15:c.x+g.Sf*1.15;
+      b.push(handleMark(hx,c.y+c.h*0.5,FS*1.2,true));
+      box((hinge==='left')?c.x+c.w-g.Sf*0.9:c.x+g.Sf*0.35,c.y+c.h*0.5-FS*0.3,FS*0.55,FS*0.6,25,60,'#8d99a8');
+    } else { b.push(T(c.x+c.w/2,c.y+c.h/2,'ثابت',FS*0.72,'note')); }
+  });
+  const glassArea=g.cells.reduce((s2,c)=>s2+Math.max(0,c.w-2*g.Sf)*Math.max(0,c.h-2*g.Sf),0)/1e6;
+  return {
+    body:b.join('')+overallDims(W,H), bbox:BBOX(W,H),
+    facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'عدد الدرف',v:String(n)},{l:'مساحة الزجاج',v:fmt(glassArea)+' م²'}],
+    notes:[`حلق ${F/10} سم — درفة 6 سم`,`زجاج ${o.glass==='sgl'?'مفرد 6 مم':'دبل 18 مم'}`,`المفصلات ${o.hinge==='right'?'يمين':'شمال'} — الفتح ${o.open==='in'?'للداخل':'للخارج'} (منظر من الخارج)`]
+  };
+}
+
+/* ============ 2) شباك قلاب ============ */
+function drawAwning(st){
+  const W=st.w,H=st.h,o=st.opts.awning;
+  const F=+o.frame||40, n=+o.leaves||1;
+  const g=framedLayout(W,H,F,60,n), b=[];
+  frame2d3d(b,W,H,F);
+  g.cells.forEach((c,i)=>{
+    if(i>0){ b.push(R(c.x-g.div,g.F,g.div,H-2*g.F,SWT,'fillw')); }
+    sash2d3d(b,c,g.Sf,18,8);
+    b.push(openSym(c,c.x+g.Sf,c.y+g.Sf,c.w-2*g.Sf,c.h-2*g.Sf,'top'));
+    b.push(handleMark(c.x+c.w/2,c.y+c.h-g.Sf*1.15,FS*1.2,false));
+  });
+  return {
+    body:b.join('')+overallDims(W,H), bbox:BBOX(W,H),
+    facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'عدد الدرف',v:String(n)},{l:'الفتح',v:o.open==='in'?'للداخل':'للخارج'}],
+    notes:[`قلاب: المفصلة من أعلى — الفتح من أسفل ${o.open==='in'?'للداخل':'للخارج'}`,`حلق ${F/10} سم — درفة 6 سم`,'زجاج دبل 18 مم']
+  };
+}
+
+/* ============ 3) شباك سحاب ============ */
+function drawSlider(st){
+  const W=st.w,H=st.h,o=st.opts.slider;
+  const F=+o.frame||100, n=+o.panels||2, ov=45;
+  const b=[], innerY=F, innerH=H-2*F;
+  frame2d3d(b,W,H,F);
+  b.push(L(F,F+FS*0.3,W-F,F+FS*0.3,SWT*0.8,'ln'));
+  b.push(L(F,H-F-FS*0.3,W-F,H-F-FS*0.3,SWT*0.8,'ln'));
+  const pw=(W-2*F+(n-1)*ov)/n;
+  for(let i=0;i<n;i++){
+    const c={x:F+i*(pw-ov),y:innerY,w:pw,h:innerH,i};
+    sash2d3d(b,c,45,18,4+i*3);
+  }
+  // أسهم اتجاه السحب
+  const midY=innerY+innerH*0.5;
+  const moving=[];
+  if(n===2) moving.push(o.openSide==='left'?0:1);
+  else if(o.openSide==='both'){ moving.push(0,n-1); }
+  else moving.push(o.openSide==='left'?0:n-1);
+  moving.forEach(i=>{
+    const x0=F+i*(pw-ov), x1=x0+pw;
+    const dir=(n===2)?(i===0?1:-1):(i===0?1:-1);
+    const cx=(x0+x1)/2, len=pw*0.28;
+    b.push(arrow(cx-dir*len*0.5,midY,cx+dir*len*0.5,midY));
+  });
+  return {
+    body:b.join('')+overallDims(W,H), bbox:BBOX(W,H),
+    facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'عدد الدرف',v:String(n)},{l:'المجرى',v:o.track==='3'?'3 مجاري':'مجريين'}],
+    notes:[`سحاب حلق ${F/10} سم — ${o.track==='3'?'3 مجاري':'مجريين'}`,`الفتح ${o.openSide==='both'?'من الجانبين':(o.openSide==='left'?'شمال':'يمين')}`,'زجاج دبل 18 مم']
+  };
+}
+
+/* ============ 4) شباك ثابت ============ */
+function drawFixed(st){
+  const W=st.w,H=st.h,o=st.opts.fixed;
+  const F=+o.frame||40, bars=+o.bars||0, glassT=(o.glass==='sgl')?6:18;
+  const b=[];
+  frame2d3d(b,W,H,F);
+  const innerW=W-2*F, segW=(innerW-bars*45)/(bars+1);
+  for(let i=0;i<=bars;i++){
+    const x=F+i*(segW+45);
+    if(i>0){ b.push(R(x-45,F,45,H-2*F,SWT,'fillw')); box(x-45,F,45,H-2*F,55,4,'#e9edf3'); }
+    b.push(R(x,F,segW,H-2*F,SWT,'glass'));
+    pane(x,F,segW,H-2*F,glassT,20);
+  }
+  return {
+    body:b.join('')+overallDims(W,H), bbox:BBOX(W,H),
+    facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'عدد الألواح',v:String(bars+1)},{l:'الزجاج',v:o.glass==='sgl'?'مفرد 6 مم':'دبل 18 مم'}],
+    notes:[`حلق ${F/10} سم`,`زجاج ${o.glass==='sgl'?'مفرد 6 مم':'دبل 18 مم'}`]
+  };
+}
+
+/* ============ 5) باب مفصلي ============ */
+function drawDoorHinged(st){
+  const W=st.w,H=st.h,o=st.opts.doorHinged;
+  const F=100, n=+o.leaves||1, glassT=(o.glass==='sgl')?6:18;
+  const g=framedLayout(W,H,F,70,n), b=[];
+  frame2d3d(b,W,H,F);
+  const railH=Math.min(H*0.12,180);
+  g.cells.forEach((c,i)=>{
+    if(i>0){ b.push(R(c.x-g.div,g.F,g.div,H-2*g.F,SWT,'fillw')); }
+    const hinge=(n===1)?o.hinge:((i<n/2)?'left':'right');
+    b.push(R(c.x,c.y,c.w,c.h,SWM,'fillw'));
+    b.push(R(c.x+70,c.y+70,c.w-140,c.h-70-railH,SWT,'glass'));
+    b.push(L(c.x,c.y+c.h-railH,c.x+c.w,c.y+c.h-railH,SWM,'ln'));
+    box(c.x,c.y,c.w,70,55,8,'#e7ecf3'); box(c.x,c.y+c.h-railH,c.w,railH,55,8,'#e7ecf3');
+    box(c.x,c.y,70,c.h,55,8,'#e7ecf3'); box(c.x+c.w-70,c.y,70,c.h,55,8,'#e7ecf3');
+    pane(c.x+70,c.y+70,c.w-140,c.h-70-railH,glassT,30);
+    b.push(openSym(c,c.x+70,c.y+70,c.w-140,c.h-70-railH,hinge));
+    const hy=c.y+c.h-1000;
+    const hx=(hinge==='left')?c.x+c.w-70-FS*0.4:c.x+70+FS*0.4;
+    const dir=(hinge==='left')?-1:1;
+    b.push(L(hx,hy,hx+dir*FS*1.5,hy,SWM*1.9,'ln'));
+    b.push(`<circle cx="${nf(hx)}" cy="${nf(hy)}" r="${nf(FS*0.22)}" stroke-width="${nf(SWT)}" class="fillw"/>`);
+    box(hx-10,hy-15,Math.abs(dir*FS*1.5),30,30,62,'#9aa5b3');
+  });
+  b.push(L(0,H,W,H,SWM*1.4,'ln'));
+  return {
+    body:b.join('')+overallDims(W,H), bbox:BBOX(W,H),
+    facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'عدد الدرف',v:String(n)},{l:'الارتفاع الصافي',v:fmt(H-40)+' مم'}],
+    notes:['باب مفصلي — حلق 10 سم','المفصلة والكالون حسب اتجاه الفتح (منظر من الخارج)',`زجاج ${o.glass==='sgl'?'مفرد 6 مم':'دبل 18 مم'}`]
+  };
+}
+
+/* ============ 6) باب سحاب ============ */
+function drawDoorSliding(st){
+  const W=st.w,H=st.h,o=st.opts.doorSliding;
+  const F=100, n=+o.panels||2, ov=50;
+  const b=[], innerH=H-2*F, pw=(W-2*F+(n-1)*ov)/n;
+  frame2d3d(b,W,H,F);
+  b.push(L(F,F+FS*0.35,W-F,F+FS*0.35,SWT*0.8,'ln'));
+  b.push(L(F,H-F-FS*0.35,W-F,H-F-FS*0.35,SWT*0.8,'ln'));
+  for(let i=0;i<n;i++){
+    const c={x:F+i*(pw-ov),y:F,w:pw,h:innerH};
+    sash2d3d(b,c,70,18,4+i*4);
+    if(i===n-1){
+      const hx=c.x+70+FS*0.4;
+      b.push(L(hx,H/2,hx+FS*1.4,H/2,SWM*1.9,'ln'));
+    }
+  }
+  const midY=H*0.5;
+  const idx=(o.openSide==='left')?0:n-1;
+  const x0=F+idx*(pw-ov), cx=x0+pw/2, dir=(idx===0?1:-1);
+  b.push(arrow(cx-dir*pw*0.14,midY+FS*2.2,cx+dir*pw*0.14,midY+FS*2.2));
+  b.push(L(0,H,W,H,SWM*1.4,'ln'));
+  return {
+    body:b.join('')+overallDims(W,H), bbox:BBOX(W,H),
+    facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'عدد الدرف',v:String(n)},{l:'الارتفاع الصافي',v:fmt(H-40)+' مم'}],
+    notes:['باب سحاب — حلق 10 سم','زجاج دبل 18 مم']
+  };
+}
+
+/* ============ 7) واجهة استركشر ============ */
+function facadeCells(cols,rows){
+  if(!S.cells||S.cells.cols!==cols||S.cells.rows!==rows){
+    const old=(S.cells&&S.cells.arr)||[];
+    const arr=[];
+    for(let i=0;i<cols*rows;i++)arr.push(old[i]||'fixed');
+    S.cells={cols,rows,arr};
+  }
+  return S.cells.arr;
+}
+const CELLTYPES=['fixed','win','panel','door'];
+const CELLNAME={fixed:'ثابت',win:'شباك',panel:'سبندر',door:'باب'};
+function drawFacade(st){
+  const W=st.w,H=st.h,o=st.opts.facade;
+  const cols=+o.cols||4, rows=+o.rows||3, M=+o.mull||135;
+  const arr=facadeCells(cols,rows), b=[];
+  b.push(R(0,0,W,H,SWF,'fillw'));
+  b.push(R(M,M,W-2*M,H-2*M,SWM,'ln'));
+  box(0,0,W,M,120,0,'#d9e0e9'); box(0,H-M,W,M,120,0,'#d9e0e9');
+  box(0,0,M,H,120,0,'#d9e0e9'); box(W-M,0,M,H,120,0,'#d9e0e9');
+  const innerW=W-2*M, innerH=H-2*M;
+  const bw=(innerW-(cols-1)*M)/cols, rh=(innerH-(rows-1)*M)/rows;
+  for(let c=0;c<cols-1;c++){ const x=M+c*(bw+M)+bw; b.push(R(x,M,M,innerH,SWT,'fillw')); box(x,M,M,innerH,110,5,'#e2e8f0'); }
+  for(let r=0;r<rows-1;r++){ const y=M+r*(rh+M)+rh; b.push(R(M,y,innerW,M,SWT,'fillw')); box(M,y,innerW,M,110,5,'#e2e8f0'); }
+  const facts={fixed:0,win:0,panel:0,door:0};
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const i=r*cols+c, t=arr[i], x=M+c*(bw+M), y=M+r*(rh+M);
+    facts[t]=(facts[t]||0)+1;
+    let cell='';
+    if(t==='fixed'){
+      cell=R(x+12,y+12,bw-24,rh-24,SWT,'glass');
+      pane(x+12,y+12,bw-24,rh-24,18,30);
+    } else if(t==='win'){
+      cell=R(x+60,y+60,bw-120,rh-120,SWT,'glass');
+      cell+=openSym({x,y,w:bw,h:rh},x+60,y+60,bw-120,rh-120,'top');
+      cell+=handleMark(x+bw/2,y+rh-60-FS*0.4,FS*0.9,false);
+      box(x+50,y+50,bw-100,45,50,20,'#e7ecf3'); box(x+50,y+rh-95,bw-100,45,50,20,'#e7ecf3');
+      box(x+50,y+50,45,rh-100,50,20,'#e7ecf3'); box(x+bw-95,y+50,45,rh-100,50,20,'#e7ecf3');
+      pane(x+95,y+95,bw-190,rh-190,18,50);
+    } else if(t==='panel'){
+      cell=R(x+12,y+12,bw-24,rh-24,SWT,'panelfill');
+      const nL=4;
+      for(let k=1;k<nL;k++){
+        const yy=y+12+(rh-24)*k/nL;
+        cell+=L(x+12,yy,x+bw-12,yy,SWT*0.7,'hatch');
+      }
+      box(x+10,y+10,bw-20,rh-20,30,30,'#c9d1dc');
+    } else {
+      cell=R(x+60,y+70,bw-120,rh-70-30,SWT,'glass');
+      cell+=L(x+60,y+rh-190,x+bw-60,y+rh-190,SWT,'ln');
+      const hy=Math.min(y+rh-1000,y+rh*0.62);
+      cell+=L(x+bw-60-FS*0.4,hy,x+bw-60-FS*0.4-FS*1.3,hy,SWM*1.8,'ln');
+      box(x+50,y+50,45,rh-80,50,20,'#e7ecf3'); box(x+bw-95,y+50,45,rh-80,50,20,'#e7ecf3');
+      pane(x+95,y+95,bw-190,rh-70-30,18,50);
+    }
+    b.push(`<g class="cell" data-cell="${i}">${cell}<rect x="${nf(x)}" y="${nf(y)}" width="${nf(bw)}" height="${nf(rh)}" fill="transparent" stroke="none"/></g>`);
+  }
+  // مقاسات المسافات
+  let top='';
+  for(let c=0;c<cols;c++){ const x=M+c*(bw+M); top+=dimH(x,x+bw,-FS*1.1,fmt(bw),{fs:FS*0.6}); }
+  let side='';
+  for(let r=0;r<rows;r++){ const y=M+r*(rh+M); side+=dimV(y,y+rh,W+FS*1.1,fmt(rh),{fs:FS*0.6,side:'right'}); }
+  return {
+    body:b.join('')+top+side+overallDims(W,H),
+    bbox:{x:-FS*3.8,y:-FS*2.4,w:W+FS*3.8+FS*3.2,h:H+FS*2.4+FS*4.4},
+    facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'خانات',v:String(cols*rows)},{l:'فتحات',v:String(facts.win||0)},{l:'أبواب',v:String(facts.door||0)}],
+    notes:[`ميليون ${M/10} سم — ${cols} عمود × ${rows} صف`,'اضغط على أي خانة في الرسم لتغييرها: ثابت ← شباك ← سبندر ← باب']
+  };
+}
+
+/* ============ 8) سكاي لايت ============ */
+function drawSkylight(st){
+  const W=st.w, L=st.h, o=st.opts.skylight;
+  const panels=+o.panels||3, slope=+o.slope||10, F=60;
+  const b=[];
+  // مسقط
+  b.push(R(0,0,W,L,SWF,'fillw'));
+  b.push(R(F,F,W-2*F,L-2*F,SWM,'ln'));
+  const pl=(L-2*F-(panels-1)*F)/panels;
+  for(let i=0;i<panels;i++){
+    const y=F+i*(pl+F);
+    if(i>0) b.push(R(0,y-F,W,F,SWT,'fillw'));
+    b.push(R(F,y,W-2*F,pl,SWT,'glass'));
+    pane(F,y,W-2*F,pl,18,25);
+  }
+  b.push(T(W/2,-FS*0.9,'مسقط',FS*0.75,'note'));
+  b.push(ext(0,L,0,L+FS*1.4),ext(W,L,W,L+FS*1.4));
+  b.push(dimH(0,W,L+FS*1.0,fmt(W)));
+  b.push(ext(0,0,-FS*1.6,0),ext(0,L,-FS*1.6,L));
+  b.push(dimV(0,L,-FS*1.1,fmt(L)));
+  // مقطع
+  const ys=L+FS*5.2, rise=L*slope/100;
+  b.push(L(0,ys,L,ys,SWD,'dim'));
+  b.push(P(`M 0 ${nf(ys)} L ${nf(L)} ${nf(ys-rise)}`,SWM*1.4,'ln'));
+  b.push(P(`M 0 ${nf(ys-F)} L ${nf(L)} ${nf(ys-rise-F)}`,SWT,'ln'));
+  b.push(L(0,ys,0,ys-F-SWT,SWM,'ln'));
+  b.push(L(L,ys-rise,L,ys-rise-F-SWT,SWM,'ln'));
+  b.push(L(L,ys,L,ys-rise,SWD*0.7,'dim'));
+  b.push(T(W/2,ys+FS*1.15,'مقطع',FS*0.75,'note'));
+  b.push(dimH(0,L,ys+FS*2.2,fmt(L)));
+  b.push(T(L/2,ys-rise/2-FS*0.5,`ميل ${slope}%`,FS*0.62,'note'));
+  return {
+    body:b.join(''),
+    bbox:{x:-FS*4.2,y:-FS*2.2,w:W+FS*6.4,h:ys+FS*3.6+FS*1.2},
+    facts:[{l:'المساحة',v:fmt(W*L/1e6)+' م²'},{l:'عدد الألواح',v:String(panels)},{l:'الميل',v:slope+'%'}],
+    notes:['سكاي لايت — زجاج سيكوريت دبل','إطار ألمنيوم وحواف محكمة ضد التسريب']
+  };
+}
+
+/* ============ 9) درابزين زجاجي ============ */
+function drawHandrail(st){
+  const W=st.w,H=st.h,o=st.opts.handrail;
+  const thick=+o.thick||12, tube=50, gap=25, baseH=120;
+  const b=[];
+  const n=Math.max(1,Math.ceil(W/1500)), pw=(W-(n-1)*gap)/n;
+  b.push(R(0,0,W,tube,SWT,'panelfill'));
+  box(0,0,W,tube,60,0,'#c9d1dc');
+  for(let i=0;i<n;i++){
+    const x=i*(pw+gap);
+    b.push(R(x,tube,pw,H-tube-baseH,SWT,'glass'));
+    pane(x,tube,pw,H-tube-baseH,thick,0);
+    if(o.fix==='stand'){
+      [0.12,0.88].forEach(f=>{
+        b.push(`<circle cx="${nf(x+pw*0.5)}" cy="${nf(tube+(H-tube-baseH)*f)}" r="${nf(FS*0.32)}" stroke-width="${nf(SWT)}" class="fillw"/>`);
+      });
+    }
+    b.push(dimH(x,x+pw,H+FS*1.9,fmt(pw),{fs:FS*0.58}));
+  }
+  b.push(R(0,H-baseH,W,baseH,SWT,o.fix==='u'?'panelfill':'fillw'));
+  if(o.fix==='u'){ b.push(L(0,H-baseH*0.5,W,H-baseH*0.5,SWT,'ln')); }
+  b.push(ext(0,H,0,H+FS*2.6),ext(W,H,W,H+FS*2.6));
+  b.push(dimH(0,W,H+FS*3.6,fmt(W)));
+  b.push(ext(0,0,-FS*1.6,0),ext(0,H,-FS*1.6,H));
+  b.push(dimV(0,H,-FS*1.1,fmt(H)));
+  return {
+    body:b.join(''),
+    bbox:{x:-FS*4.2,y:-FS*1.4,w:W+FS*4.2+FS*1.6,h:H+FS*1.4+FS*5.4},
+    facts:[{l:'الطول',v:fmt(W/1000)+' م'},{l:'عدد الألواح',v:String(n)},{l:'الزجاج',v:thick+' مم سيكوريت'}],
+    notes:[`درابزين زجاج ${thick} مم — ارتفاع ${H} مم`,o.fix==='u'?'تثبيت بكوبستة U في الأرضية':'تثبيت ببونتات على الجدار']
+  };
+}
+
+/* ============ 10) شاور زجاج ============ */
+function drawShower(st){
+  const W=st.w,H=st.h,o=st.opts.shower;
+  const D=900, doorW=Math.min(600,W*0.55), thick=+o.thick||10;
+  const b=[];
+  // مخطط
+  b.push(R(0,0,W,D,SWM,'ln'));
+  b.push(L(0,0,W,0,SWM*3,'ln'));
+  b.push(L(0,0,0,D,SWM*3,'ln'));
+  for(let i=0;i<9;i++){ const t=i/8; b.push(L(W*t,-FS*0.5,W*t+FS*0.5,0,SWT*0.7,'hatch')); b.push(L(-FS*0.5,D*t,0,D*t+FS*0.5,SWT*0.7,'hatch')); }
+  b.push(L(W,0,W,D,SWT,'glass'));
+  const dx=o.door==='left'?0:W-doorW;
+  b.push(L(dx,D,dx+doorW,D,SWT,'glass'));
+  b.push(L(W,D,W,D,SWM,'ln'));
+  const r=doorW;
+  b.push(P(`M ${nf(dx)} ${nf(D)} L ${nf(dx)} ${nf(D-r)}`,SWD*0.8,'dsh'));
+  b.push(P(`M ${nf(dx)} ${nf(D-r)} A ${nf(r)} ${nf(r)} 0 0 ${o.door==='left'?1:0} ${nf(dx+r)} ${nf(D)}`,SWD*0.8,'dsh'));
+  b.push(T(W/2,-FS*1.1,'مخطط',FS*0.72,'note'));
+  b.push(dimH(0,W,D+FS*1.6,fmt(W)));
+  b.push(ext(0,D,0,D+FS*1.1),ext(W,D,W,D+FS*1.1));
+  b.push(dimV(0,D,-FS*1.1,fmt(D)));
+  b.push(ext(0,0,-FS*1.6,0),ext(0,D,-FS*1.6,D));
+  // منظر أمامي
+  const y0=D+FS*4.2;
+  b.push(R(0,y0,W,H,SWM,'fillw'));
+  b.push(R(0,y0,W,H,SWT,'glass'));
+  const ex=o.door==='left'?0:W-doorW;
+  b.push(L(ex,y0,ex,y0+H,SWM,'ln'));
+  b.push(L(ex,y0+H-1000,ex+ (o.door==='left'?1:-1)*FS*1.3,y0+H-1000,SWM*1.8,'ln'));
+  pane(0,y0,W,H,thick,0);
+  b.push(T(W/2,y0-FS*0.8,'منظر أمامي',FS*0.72,'note'));
+  b.push(dimH(0,W,y0+H+FS*1.9,fmt(W)));
+  b.push(ext(0,y0+H,0,y0+H+FS*1.4),ext(W,y0+H,W,y0+H+FS*1.4));
+  b.push(dimV(y0,y0+H,-FS*1.1,fmt(H)));
+  b.push(ext(0,y0,-FS*1.6,y0));
+  return {
+    body:b.join(''),
+    bbox:{x:-FS*4.2,y:-FS*1.6,w:W+FS*4.2+FS*1.6,h:y0+H+FS*1.6+FS*3.2},
+    facts:[{l:'العرض',v:fmt(W)+' مم'},{l:'العمق',v:fmt(D)+' مم'},{l:'الزجاج',v:thick+' مم سيكوريت'}],
+    notes:[`شاور زجاج ${thick} مم سيكوريت — باب ${fmt(doorW)} مم`,o.layout==='corner'?'تركيب زاوية':'تركيب مستقيم']
+  };
+}
+
+/* ============ 11) لوح زجاج سيكوريت ============ */
+function drawGlassPanel(st){
+  const W=st.w,H=st.h,o=st.opts.glass;
+  const thick=+o.thick||12, b=[];
+  b.push(R(0,0,W,H,SWM,'glass'));
+  b.push(R(0,0,W,H,SWT,'ln'));
+  b.push(T(W/2,H/2,`زجاج سيكوريت ${thick} مم`,FS*0.85,'note'));
+  b.push(T(W/2,H/2+FS*1.4,o.edge==='bevel'?'حواف مشطوفة':'حواف مصقولة',FS*0.6,'note'));
+  pane(0,0,W,H,thick,0);
+  return {
+    body:b.join('')+overallDims(W,H), bbox:BBOX(W,H),
+    facts:[{l:'المساحة',v:fmt(W*H/1e6)+' م²'},{l:'الوزن التقديري',v:fmt(W*H/1e6*thick*2.5)+' كجم'},{l:'السماكة',v:thick+' مم'}],
+    notes:[`لوح زجاج سيكوريت ${thick} مم`,o.edge==='bevel'?'حواف مشطوفة':'حواف مصقولة']
+  };
+}
+
+/* ============ تجميع الورقة ============ */
+let lastModel={boxes:[],panes:[],W:0,H:0};
+function todayStr(){const d=new Date();const p=(x)=>String(x).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;}
+function wrapText(s,maxChars){
+  const words=String(s).split(' '),out=[];let cur='';
+  words.forEach(w=>{ if((cur?cur+' ':'')+w.length>maxChars&&cur){out.push(cur);cur=w;} else cur=cur?cur+' '+w:w; });
+  if(cur)out.push(cur);return out;
+}
+function compose(){
+  MB=[];MP=[];
+  const t=curType(),sz=curSize();
+  setScale(sz.w,sz.h);
+  const r=t.draw({w:sz.w,h:sz.h,opts:S.opts,type:S.type});
+  const bb=r.bbox,pad=FS*1.4;
+  const vbX=bb.x-pad,vbY=bb.y-pad,vbW=bb.w+pad*2;
+  const maxChars=Math.max(28,Math.floor(vbW/(FS*0.36)));
+  const notes=[];(r.notes||[]).forEach(n=>notes.push(...wrapText(n,maxChars)));
+  const notesH=notes.length*FS*1.18+FS*0.6;
+  const titleH=FS*5.3;
+  const vbH=bb.h+pad*2+notesH+titleH;
+  const ox=-vbX,oy=-vbY,cx=vbW/2;
+  const contentBottom=bb.y+bb.h;
+  const notesTop=contentBottom+pad*0.9;
+  const titleTop=notesTop+notesH;
+  let tb='';
+  notes.forEach((line,i)=>{tb+=T(cx,notesTop+FS*(0.95+i*1.18),line,FS*0.62,'note');});
+  tb+=`<line x1="${nf(pad)}" y1="${nf(titleTop)}" x2="${nf(vbW-pad)}" y2="${nf(titleTop)}" stroke="#c9a227" stroke-width="${nf(FS*0.26)}"/>`;
+  tb+=T(cx,titleTop+FS*1.55,FIRM.name,FS*1.12,'tx');
+  tb+=T(cx,titleTop+FS*2.9,t.name+' — '+fmt(sz.w)+' × '+fmt(sz.h)+' مم',FS*0.86,'tx');
+  tb+=T(cx,titleTop+FS*4.15,`س.ت ${FIRM.cr} · الرقم الضريبي ${FIRM.vat} · ${FIRM.tel} · ${todayStr()}`,FS*0.6,'note');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${nf(vbW)} ${nf(vbH)}" width="${nf(vbW)}" height="${nf(vbH)}" font-family="system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif" direction="rtl">
+  <rect x="0" y="0" width="${nf(vbW)}" height="${nf(vbH)}" fill="#ffffff"/>
+  ${svgStyle()}
+  <g transform="translate(${nf(ox)},${nf(oy)})">${r.body}</g><g transform="translate(0,${nf(oy)})">${tb}</g>
+  </svg>`;
+  return {svg,facts:r.facts||[],notes};
+}
+
+/* ============ حالة المقاسات ============ */
+function curSize(){
+  if(!S.size[S.type]){const d=curType().def;S.size[S.type]={w:d.w,h:d.h};}
+  return S.size[S.type];
+}
+
+/* ============ الرسم ============ */
+function render(){
+  const out=compose();
+  $('#sheet').innerHTML=out.svg;
+  lastModel={boxes:MB.slice(),panes:MP.slice(),W:curSize().w,H:curSize().h};
+  $('#facts').innerHTML=(out.facts||[]).map(f=>`<div class="fact">${esc(f.l)}<b>${esc(f.v)}</b></div>`).join('');
+  const sz=curSize();
+  if(unit==='cm'){ $('#inW').value=nf(sz.w/10); $('#inH').value=nf(sz.h/10); }
+  else { $('#inW').value=nf(sz.w); $('#inH').value=nf(sz.h); }
+  syncHash();
+}
+
+/* ============ عناصر التحكم ============ */
+function buildChips(){
+  $('#chips').innerHTML=TYPES.map(t=>`<button type="button" class="chip ${t.id===S.type?'on':''}" data-t="${t.id}">${esc(t.name)}</button>`).join('');
+}
+function buildControls(){
+  const t=curType(),o=curOpts();
+  $('#controls').innerHTML=t.params.map(p=>{
+    if(p.t==='seg'){
+      return `<div class="field"><span class="flabel">${esc(p.label)}</span><div class="seg" data-k="${p.k}">`+
+        p.opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" class="${String(o[p.k])===String(v)?'on':''}">${esc(l)}</button>`).join('')+
+        `</div></div>`;
+    }
+    return `<div class="field"><span class="flabel">${esc(p.label)}</span><div class="stepper" data-k="${p.k}" data-min="${p.min}" data-max="${p.max}"><button type="button" data-d="-1">−</button><span>${esc(o[p.k])}</span><button type="button" data-d="1">+</button></div></div>`;
+  }).join('');
+}
+let unit='mm';
+let rt=null;
+const softRender=()=>{clearTimeout(rt);rt=setTimeout(render,120);};
+
+/* ============ أحداث ============ */
+$('#chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  S.type=b.dataset.t; S.cells=null;
+  buildChips(); buildControls(); render();
+});
+$('#controls').addEventListener('click',e=>{
+  const seg=e.target.closest('.seg button');
+  if(seg){
+    const k=seg.closest('.seg').dataset.k,o=curOpts();
+    const v=seg.dataset.v;
+    o[k]=/^-?\d+(\.\d+)?$/.test(v)?+v:v;
+    buildControls(); render(); return;
+  }
+  const st=e.target.closest('.stepper button');
+  if(st){
+    const wrap=st.closest('.stepper'),k=wrap.dataset.k,o=curOpts();
+    const min=+wrap.dataset.min,max=+wrap.dataset.max,d=+st.dataset.d;
+    o[k]=Math.min(max,Math.max(min,(+o[k]||min)+d));
+    buildControls(); render();
+  }
+});
+$('#sheet').addEventListener('click',e=>{
+  const g=e.target.closest('[data-cell]'); if(!g||S.type!=='facade')return;
+  const i=+g.dataset.cell,arr=facadeCells(+curOpts().cols,+curOpts().rows);
+  const cur=arr[i]||'fixed';
+  arr[i]=CELLTYPES[(CELLTYPES.indexOf(cur)+1)%CELLTYPES.length];
+  render();
+});
+['inW','inH'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{
+    const v=parseFloat(document.getElementById(id).value);
+    if(!isFinite(v)||v<=0)return;
+    const mm=unit==='cm'?v*10:v;
+    if(id==='inW')curSize().w=Math.min(30000,Math.max(100,Math.round(mm)));
+    else curSize().h=Math.min(30000,Math.max(100,Math.round(mm)));
+    softRender();
+  });
+});
+$('#btnSwap').addEventListener('click',()=>{
+  const sz=curSize();const t=sz.w;sz.w=sz.h;sz.h=t;render();
+});
+$('#btnUnit').addEventListener('click',()=>{
+  unit=unit==='mm'?'cm':'mm';
+  $('#btnUnit').textContent=unit==='mm'?'سم':'مم';
+  document.querySelectorAll('.sizes .f').forEach((el,i)=>{el.firstChild.textContent=(i===0?'العرض':'الارتفاع')+' ('+unit+')';});
+  render();
+});
+document.querySelectorAll('.viewtabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.viewtabs button').forEach(x=>x.classList.toggle('on',x===b));
+    const v=b.dataset.view;
+    $('#view2d').style.display=v==='2d'?'':'none';
+    $('#view3d').style.display=v==='3d'?'':'none';
+    if(v==='3d')start3D(); else stop3D();
+  });
+});
+
+/* ============ معاينة 3D ============ */
+const three={renderer:null,scene:null,camera:null,group:null,raf:null};
+const orb={theta:0.62,phi:1.12,dist:1};
+function placeCamera(){
+  const {W,H}=lastModel,R=Math.max(W,H)||1000;
+  const d=orb.dist*R*2.7/Math.min(1,three.camera.aspect);
+  three.camera.position.set(d*Math.sin(orb.phi)*Math.sin(orb.theta),d*Math.cos(orb.phi),d*Math.sin(orb.phi)*Math.cos(orb.theta));
+  three.camera.lookAt(0,0,0);
+  three.camera.near=Math.max(1,R*0.005);three.camera.far=R*40;three.camera.updateProjectionMatrix();
+}
+function buildScene(){
+  const {boxes,panes,W,H}=lastModel;
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xe7edf5);
+  const g=new THREE.Group();
+  const frameMat=new THREE.MeshStandardMaterial({color:0x1d3352,roughness:.55,metalness:.35});
+  const glassMat=new THREE.MeshPhysicalMaterial({color:0xa9d3ea,transparent:true,opacity:.30,roughness:.05,metalness:0,side:THREE.DoubleSide});
+  const panelMat=new THREE.MeshStandardMaterial({color:0xb9c3cf,roughness:.8,metalness:.1});
+  boxes.forEach(b=>{
+    const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(b.color||'#d9e0e9'),roughness:.65,metalness:.2});
+    const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(1,b.w),Math.max(1,b.h),Math.max(1,b.d)),mat);
+    m.position.set(b.x+b.w/2-W/2,H/2-(b.y+b.h/2),b.z+b.d/2);
+    g.add(m);
+  });
+  panes.forEach(p=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(1,p.w),Math.max(1,p.h),Math.max(2,p.t)),glassMat);
+    m.position.set(p.x+p.w/2-W/2,H/2-(p.y+p.h/2),(p.z||0)+(p.t||18)/2);
+    g.add(m);
+  });
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(W,H)*6,Math.max(W,H)*6),new THREE.MeshStandardMaterial({color:0xd3dbe6,roughness:.95}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-H/2-Math.max(W,H)*0.06;
+  g.add(floor);
+  scene.add(g);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8fa0b5,1.15));
+  const d1=new THREE.DirectionalLight(0xffffff,1.5);d1.position.set(1,1.6,1.2);scene.add(d1);
+  const d2=new THREE.DirectionalLight(0xffffff,.55);d2.position.set(-1.2,.6,-.8);scene.add(d2);
+  three.scene=scene;three.group=g;
+}
+function start3D(){
+  const cv=$('#three');
+  if(!THREE){
+    $('#view3d').innerHTML='<p class="hint" style="padding:18px">المعاينة ثلاثية الأبعاد تحتاج اتصالًا بالإنترنت أول مرة (مكتبة three.js). الرسم الفني يعمل بدون إنترنت.</p>';
+    return;
+  }
+  if(!three.renderer){
+    three.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true,alpha:false});
+    three.renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    three.camera=new THREE.PerspectiveCamera(35,1,1,100000);
+  }
+  buildScene();
+  const w=cv.clientWidth||360,h=cv.clientHeight||320;
+  three.renderer.setSize(w,h,false);
+  three.camera.aspect=w/h;placeCamera();
+  if(!three.raf)three.raf=requestAnimationFrame(loop3D);
+}
+function loop3D(){
+  if(three.renderer&&three.scene){three.renderer.render(three.scene,three.camera);}
+  three.raf=requestAnimationFrame(loop3D);
+}
+function stop3D(){ if(three.raf){cancelAnimationFrame(three.raf);three.raf=null;} }
+(function bindOrbit(){
+  const cv=$('#three');let drag=false,px=0,py=0,pinch=0;
+  cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    orb.theta-=(e.clientX-px)*0.008;orb.phi=Math.min(1.52,Math.max(0.22,orb.phi-(e.clientY-py)*0.006));
+    px=e.clientX;py=e.clientY;placeCamera();
+  });
+  cv.addEventListener('pointerup',e=>{drag=false;});
+  cv.addEventListener('wheel',e=>{e.preventDefault();orb.dist=Math.min(3,Math.max(0.45,orb.dist*(1+e.deltaY*0.0012)));placeCamera();},{passive:false});
+  cv.addEventListener('touchmove',e=>{
+    if(e.touches.length===2){
+      const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      if(pinch)orb.dist=Math.min(3,Math.max(0.45,orb.dist*(pinch/d)));
+      pinch=d;placeCamera();e.preventDefault();
+    }
+  },{passive:false});
+  cv.addEventListener('touchend',()=>{pinch=0;});
+})();
+
+/* ============ تحويل SVG إلى صورة ============ */
+function svgToDataURL(){
+  const svg=$('#sheet svg');
+  const s=new XMLSerializer().serializeToString(svg);
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+function loadImage(src){
+  return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+}
+async function drawingCanvas(scale){
+  const img=await loadImage(svgToDataURL());
+  const c=document.createElement('canvas');
+  c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  x.drawImage(img,0,0,c.width,c.height);
+  return c;
+}
+
+/* ============ تصدير ومشاركة ============ */
+function toast(msg){
+  const w=$('#toast');w.innerHTML=`<div>${esc(msg)}</div>`;
+  const el=w.firstChild;requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>el.classList.remove('show'),2300);
+}
+function dl(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+}
+const fileName=(ext)=>`${curType().name}-${curSize().w}x${curSize().h}.${ext}`;
+async function snapshot3D(){
+  if(!THREE)return null;
+  const was3d=$('#view3d').style.display!=='none';
+  if(!was3d){$('#view2d').style.display='none';$('#view3d').style.display='';}
+  start3D();
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  three.renderer.render(three.scene,three.camera);
+  const url=$('#three').toDataURL('image/png');
+  if(!was3d){stop3D();$('#view3d').style.display='none';$('#view2d').style.display='';}
+  return url;
+}
+async function buildClientCanvas(){
+  const sz=curSize(),t=curType();
+  const img=await loadImage(svgToDataURL());
+  let snap=null;
+  try{snap=await snapshot3D();}catch(e){console.warn(e);}
+  const CW=1600,pad=56;
+  const drawW=CW-pad*2, drawH=Math.round(drawW*img.height/img.width);
+  const snapH=snap?Math.round(drawW*0.58):0;
+  const headH=232,footH=196,gap=40;
+  const CH=headH+drawH+(snap?gap+snapH:0)+footH;
+  const c=document.createElement('canvas');c.width=CW;c.height=CH;
+  const x=c.getContext('2d');
+  x.fillStyle='#ffffff';x.fillRect(0,0,CW,CH);
+  // ترويسة
+  x.fillStyle='#0f2a4d';x.fillRect(0,0,CW,headH);
+  x.fillStyle='#c9a227';x.fillRect(0,headH-9,CW,9);
+  x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';
+  x.fillStyle='#ffffff';x.font='800 62px system-ui,-apple-system,Tahoma,Arial,sans-serif';
+  x.fillText(FIRM.name,CW-pad,100);
+  x.fillStyle='#cfd9e6';x.font='600 40px system-ui,-apple-system,Tahoma,Arial,sans-serif';
+  x.fillText(`${t.name} — ${fmt(sz.w)} × ${fmt(sz.h)} مم`,CW-pad,168);
+  x.font='500 32px system-ui,-apple-system,Tahoma,Arial,sans-serif';
+  x.fillText(`التاريخ ${todayStr()}`,CW-pad,214);
+  // الرسم الفني
+  x.drawImage(img,pad,headH+40,drawW,drawH);
+  // المعاينة 3D
+  if(snap){
+    const iy=headH+40+drawH+gap;
+    x.fillStyle='#eef2f7';x.fillRect(pad,iy,drawW,snapH);
+    const im=await loadImage(snap);
+    const sc=Math.min(drawW/im.width,snapH/im.height);
+    const w=im.width*sc,h=im.height*sc;
+    x.drawImage(im,pad+(drawW-w)/2,iy+(snapH-h)/2,w,h);
+    x.fillStyle='#41526a';x.font='700 28px system-ui,Tahoma,Arial,sans-serif';x.textAlign='left';
+    x.fillText('3D',pad+18,iy+40);x.textAlign='right';
+  }
+  // تذييل
+  const fy=CH-footH;
+  x.fillStyle='#0f2a4d';x.fillRect(0,fy,CW,footH);
+  x.fillStyle='#c9a227';x.fillRect(0,fy,CW,7);
+  x.fillStyle='#ffffff';x.font='600 34px system-ui,Tahoma,Arial,sans-serif';x.textAlign='right';
+  x.fillText(`س.ت ${FIRM.cr}  ·  الرقم الضريبي ${FIRM.vat}`,CW-pad,fy+76);
+  x.fillStyle='#cfd9e6';x.font='500 30px system-ui,-apple-system,Tahoma,Arial,sans-serif';
+  x.fillText(`جوال ${FIRM.tel}  ·  رسم توضيحي — جميع المقاسات بالمليمتر`,CW-pad,fy+128);
+  return c;
+}
+$('#btnPng').addEventListener('click',async()=>{
+  try{const c=await drawingCanvas(2);c.toBlob(b=>dl(b,fileName('png')),'image/png');toast('تم تحميل الرسم');}
+  catch(e){console.error(e);toast('تعذر التحميل');}
+});
+$('#btnClient').addEventListener('click',async()=>{
+  try{
+    toast('جاري تجهيز الصورة…');
+    const c=await buildClientCanvas();
+    c.toBlob(b=>dl(b,`ركن-الجزيرة-${curType().name}-${curSize().w}x${curSize().h}.png`),'image/png');
+  }catch(e){console.error(e);toast('تعذر التجهيز');}
+});
+$('#btnPrint').addEventListener('click',()=>window.print());
+$('#btnShare').addEventListener('click',async()=>{
+  try{
+    const c=await buildClientCanvas();
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],`ركن-الجزيرة-${curType().name}.png`,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:curType().name,text:`${FIRM.name} — ${curType().name} ${curSize().w}×${curSize().h} مم`});
+    }else{
+      dl(blob,`ركن-الجزيرة-${curType().name}.png`);toast('جهازك لا يدعم المشاركة المباشرة — تم التحميل');
+    }
+  }catch(e){console.warn(e);}
+});
+$('#btnLink').addEventListener('click',async()=>{
+  syncHash();
+  const url=location.href;
+  try{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط');}
+  catch(e){toast('انسخ الرابط من شريط العنوان');}
+});
+
+/* ============ الحفظ ============ */
+const LS='rukn-draw:v1';
+function loadSaved(){try{return JSON.parse(localStorage.getItem(LS)||'[]');}catch(e){return[];}}
+function persist(a){try{localStorage.setItem(LS,JSON.stringify(a.slice(0,40)));}catch(e){toast('مساحة الحفظ ممتلئة');}}
+function renderSaved(){
+  const a=loadSaved(),box=$('#savedList');
+  if(!a.length){box.innerHTML='<p class="empty">لا يوجد رسومات محفوظة بعد.</p>';return;}
+  box.innerHTML=a.map((it,i)=>{
+    const t=TYPES.find(x=>x.id===it.type);
+    return `<div class="savedRow"><div style="flex:1"><b>${esc(t?t.name:it.type)}</b> <span class="meta">${fmt(it.sz.w)}×${fmt(it.sz.h)} مم · ${esc(it.at||'')}</span></div>
+      <button type="button" data-open="${i}">فتح</button><button type="button" class="del" data-del="${i}">حذف</button></div>`;
+  }).join('');
+}
+$('#btnSave').addEventListener('click',()=>{
+  const a=loadSaved();
+  a.unshift({type:S.type,sz:{...curSize()},opts:JSON.parse(JSON.stringify(S.opts[S.type]||{})),cells:S.cells?JSON.parse(JSON.stringify(S.cells)):null,at:todayStr()});
+  persist(a);renderSaved();toast('تم الحفظ');
+});
+$('#savedList').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(o){
+    const it=loadSaved()[+o.dataset.open];if(!it)return;
+    S.type=it.type;S.size[S.type]={w:it.sz.w,h:it.sz.h};S.opts[S.type]=it.opts||{};S.cells=it.cells||null;
+    buildChips();buildControls();render();window.scrollTo({top:0,behavior:'smooth'});
+  }
+  if(d){
+    const a=loadSaved();a.splice(+d.dataset.del,1);persist(a);renderSaved();
+  }
+});
+
+/* ============ الرابط والحالة ============ */
+function stateObj(){return {t:S.type,sz:{...curSize()},o:S.opts[S.type]||{},c:S.cells||null};}
+function syncHash(){
+  try{history.replaceState(null,'','#s='+encodeURIComponent(JSON.stringify(stateObj())));}catch(e){}
+}
+function restoreFromHash(){
+  if(!location.hash.startsWith('#s='))return false;
+  try{
+    const d=JSON.parse(decodeURIComponent(location.hash.slice(3)));
+    if(d.t&&TYPES.some(x=>x.id===d.t))S.type=d.t;
+    if(d.sz&&d.sz.w&&d.sz.h)S.size[S.type]={w:+d.sz.w,h:+d.sz.h};
+    if(d.o)S.opts[S.type]=d.o;
+    if(d.c)S.cells=d.c;
+    return true;
+  }catch(e){return false;}
+}
+window.addEventListener('resize',()=>{
+  if($('#view3d').style.display!=='none'&&three.renderer){
+    const cv=$('#three'),w=cv.clientWidth,h=cv.clientHeight;
+    three.renderer.setSize(w,h,false);three.camera.aspect=w/h;three.camera.updateProjectionMatrix();
+  }
+});
+
+/* ============ تشغيل ============ */
+restoreFromHash();
+buildChips();buildControls();render();renderSaved();
+if(location.search.includes('v=3d'))document.querySelector('[data-view="3d"]').click();
+</script>
+</body>
+</html>
