@@ -65,6 +65,10 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
 #printImg{display:none}
 @page{size:A4;margin:0}
+.qt{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.qt th{background:#0f2a4d;color:#fff;padding:7px;text-align:right}.qt td{border-bottom:1px solid #e2e8f0;padding:6px 8px}
+.qt2{width:100%;border-collapse:collapse;font-size:12.5px}.qt2 td,.qt2 th{border:1px solid #cbd5e1;padding:6px 8px;text-align:right}.qt2 th{background:#0f2a4d;color:#fff}
+.f select,.f input{font-family:inherit}
+#printArea .qp{width:210mm;min-height:296mm;padding:12mm;box-sizing:border-box;direction:rtl;font-family:system-ui,Tahoma,Arial,sans-serif;break-after:page;page-break-after:always}
 #printArea{display:none}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .f.s input,.f.s select{font-size:15px;font-weight:700;direction:rtl;text-align:right;padding:10px 8px;margin-top:5px;width:100%;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;font-family:inherit;color:var(--ink)}
@@ -148,6 +152,36 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     <button id="btnPrintAll" type="button" style="grid-column:1/3">طباعة كل البنود المحفوظة + الملخص</button>
   </div>
 
+  <section class="card" id="projCard">
+    <h2>المشروع والعميل</h2>
+    <div class="field" style="margin-top:0"><select id="pSel" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit"></select></div>
+    <div class="tools"><button id="pNew" type="button">+ مشروع جديد</button><button id="pEdit" type="button">تعديل بيانات المشروع</button><button id="pDel" type="button">حذف</button></div>
+    <p class="hint" id="pInfo">لا يوجد مشروع محدد. احفظ البنود داخل مشروع ليسهل حساب الكميات وعرض السعر.</p>
+    <div class="tools"><button id="pBackup" type="button">نسخة احتياطية (تنزيل)</button><button id="pRestore" type="button">استرجاع نسخة</button></div>
+    <input type="file" id="pFile" accept=".json" style="display:none"/>
+  </section>
+  <section class="card" id="qtyCard">
+    <h2>الكميات والتقطيع (قطاعات، زجاج، إكسسوارات)</h2>
+    <p class="hint" style="margin:0 0 8px;color:#9a6b00;font-weight:700">تنبيه: الأوزان والخصومات وأطوال الأعمدة تقديرية، وليست مرجع تصنيع، إلى أن تُدخل أرقام مورّدك في مكتبة القطاعات أدناه.</p>
+    <div class="sizes"><label class="f">النظام (القطاع)<select id="qSys" style="width:100%;margin-top:6px;padding:11px 6px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-family:inherit"></select></label>
+    <label class="f">النطاق<select id="qScope" style="width:100%;margin-top:6px;padding:11px 6px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-family:inherit"><option value="cur">البند الحالي</option><option value="proj">بنود المشروع المحفوظة</option></select></label>
+    <label class="f">طول العمود الخام (مم)<input type="number" id="qBar" value="6000"></label>
+    <label class="f">فاقد القص (مم)<input type="number" id="qKerf" value="5"></label></div>
+    <div class="acts" style="grid-template-columns:1fr"><button class="primary" id="qCalc" type="button">احسب الكميات والتقطيع</button></div>
+    <div id="qOut"></div>
+  </section>
+  <section class="card" id="priceCard">
+    <h2>التسعير وعرض السعر</h2>
+    <p class="hint" style="margin:0 0 8px;color:#9a6b00;font-weight:700">الأسعار الافتراضية أدناه أرقام تقديرية للتجربة فقط وليست من مصدر. اكتب أسعار مورّدك الحقيقية.</p>
+    <div id="prInputs" class="sizes"></div>
+    <div class="acts" style="grid-template-columns:1fr 1fr"><button class="primary" id="prCalc" type="button">احسب السعر</button><button class="gold" id="prQuote" type="button">عرض سعر PDF</button><button id="prWa" type="button" style="grid-column:1/3">إرسال الملخص عبر واتساب</button></div>
+    <div id="prOut"></div>
+  </section>
+  <section class="card" id="libCard">
+    <h2>مكتبة القطاعات (قابلة للتعديل بدون برمجة)</h2>
+    <p class="hint" style="margin:0 0 8px">كل رقم عليه علامة: <b style="color:#0f7a45">منشور</b> (من مصدر مذكور)، <b style="color:#9a6b00">تقديري</b> (لا يوجد مصدر موثوق)، أو <b style="color:#2f80ed">أدخلته أنت</b>. عدّل أي رقم وسيتحول لـ"أدخلته أنت".</p>
+    <div id="libBox"></div>
+  </section>
   <section class="card">
     <h2>الرسومات المحفوظة</h2>
     <div id="savedList"><p class="empty">لا يوجد رسومات محفوظة بعد.</p></div>
@@ -1801,9 +1835,214 @@ $('#mGlass').innerHTML=GLASSES.map(g=>`<option value="${g}">${g}</option>`).join
     META[k]=v;saveMeta();softRender();
   });
 });
+/* ============ مكتبة القطاعات / الكميات / التسعير / المشاريع ============ */
+const SRC={
+  magico:'https://magico-sa.com/blog/guide-to-saraya-aluminum-profiles-10-vs-12/',
+  aluk:'https://aluk.hr/dms/Aluk%20sistemi/Fasade/SG50/Tehnicki%20katalog/SL50-SG50_CAT_v4.C.pdf'};
+const PF=(v,s,u)=>({v,s:s||'est',u:u||''});
+const LIB0={
+ saraya10:{n:'سرايا 10 سم (سحاب)',note:'عرض الإطار وسماكة الجدار: مصنع ماجيكو (دليل سرايا 10 و12). العمق والأوزان تقديرية.',src:[SRC.magico],
+   face:PF(100,'pub','magico'),depth:PF(45),wall:PF(1.5,'pub','magico'),ded:PF(10),kgF:PF(0),kgS:PF(0),kgM:PF(0),kgB:PF(0)},
+ saraya12:{n:'سوبر سرايا 12 سم (سحاب)',note:'عرض 120 مم وسماكة 1.6 إلى 2.0 مم (نستخدم 1.8): ماجيكو. العمق والأوزان تقديرية.',src:[SRC.magico],
+   face:PF(120,'pub','magico'),depth:PF(55),wall:PF(1.8,'pub','magico'),ded:PF(10),kgF:PF(0),kgS:PF(0),kgM:PF(0),kgB:PF(0)},
+ casement:{n:'شباك مفصلي / قلاب (عام)',note:'لا يوجد مصدر منشور لقطاع محدد: كل الأرقام تقديرية.',src:[],
+   face:PF(50),depth:PF(50),wall:PF(1.4),ded:PF(10),kgF:PF(0),kgS:PF(0),kgM:PF(0),kgB:PF(0)},
+ door:{n:'باب مفصلي (عام)',note:'كل الأرقام تقديرية.',src:[],
+   face:PF(60),depth:PF(55),wall:PF(1.8),ded:PF(10),kgF:PF(0),kgS:PF(0),kgM:PF(0),kgB:PF(0)},
+ sl50:{n:'واجهة SL50 (ميليون وعارضة)',note:'عرض الميليون والعارضة 50 مم: كتالوج ALUK SL50-SG50 (2024). العمق والسماكة والأوزان تقديرية (تتغير حسب الحمل).',src:[SRC.aluk],
+   face:PF(50,'pub','aluk'),depth:PF(100),wall:PF(2.0),ded:PF(10),kgF:PF(0),kgS:PF(0),kgM:PF(0),kgB:PF(0)},
+ sg50:{n:'واجهة استركشر SG50',note:'نفس الشبكة الإنشائية لـ SL50 بعرض 50 مم: كتالوج ALUK. العمق والسماكة والأوزان تقديرية.',src:[SRC.aluk],
+   face:PF(50,'pub','aluk'),depth:PF(100),wall:PF(2.0),ded:PF(10),kgF:PF(0),kgS:PF(0),kgM:PF(0),kgB:PF(0)}
+};
+const LIBKEY='rukn-draw:lib',PRKEY='rukn-draw:prices',PJKEY='rukn-draw:proj';
+function loadLib(){const L=JSON.parse(JSON.stringify(LIB0));try{const o=JSON.parse(localStorage.getItem(LIBKEY)||'{}');for(const k in o)for(const f in o[k])if(L[k]&&L[k][f])L[k][f]={v:o[k][f],s:'user',u:''};}catch(e){}return L;}
+function saveLibField(k,f,v){let o={};try{o=JSON.parse(localStorage.getItem(LIBKEY)||'{}');}catch(e){}(o[k]=o[k]||{})[f]=v;localStorage.setItem(LIBKEY,JSON.stringify(o));}
+// وزن المتر: إن لم يُدخل المستخدم رقمًا نحسب تقديرًا = 2.7e-3 × المساحة (مم²)، المساحة ≈ السماكة × محيط المقطع × 1.35
+function kgm(sys,role){
+  const k={F:'kgF',S:'kgS',M:'kgM',T:'kgM',B:'kgB'}[role],f=sys[k];
+  if(f&&f.v>0)return {v:f.v,s:f.s};
+  const w=sys.wall.v,F=sys.face.v,D=sys.depth.v;
+  const dims={F:[F,D],S:[F*0.6,D*0.9],M:[50,sys.depth.v],T:[50,sys.depth.v*0.8],B:[20,12]}[role];
+  return {v:+(2.7e-3*w*2*(dims[0]+dims[1])*1.35).toFixed(3),s:'est'};
+}
+const PN={F:'حلق (إطار)',S:'درفة',M:'ميليون رأسي',T:'عارضة أفقية',B:'زجاج بيد (مثبت)'};
+function autoSys(t,o){return ({slider:'saraya10',doorSliding:'saraya12',doorHinged:'door',facade:'sg50'})[t]||'casement';}
+function itemInfo2(it){return itemInfo(it);}
+function calcItem(it,sysId,LIB){
+  const info=itemInfo(it),pm=info.pm,out={pieces:[],glass:[],acc:{handle:0,hinge:0,roller:0,lock:0,cleat:0},gasket:0,silicone:0,panelA:0,area:info.area,name:info.name,w:info.w,h:info.h,qty:info.qty,est:false,sys:null,wt:{}};
+  const sys=LIB[sysId||it.meta&&it.meta.lib||autoSys(it.type)]||LIB.casement;out.sys=sys;
+  if(!pm){out.legacy=true;return out;}
+  const W=info.w,H=info.h,ded=sys.ded.v,add=(code,len,note)=>out.pieces.push({code,len:Math.round(len),note});
+  add('F',W,'حلق علوي');add('F',W,'حلق سفلي');add('F',H,'حلق جانبي');add('F',H,'حلق جانبي');out.acc.cleat+=4;
+  pm.mulls.forEach(m=>{const v=(m.d?m.d==='v':m.w<m.h);add(v?'M':'T',v?m.h:m.w,v?'ميليون':'عارضة');});
+  pm.cells.forEach(c=>{
+    const op=c.sash>0&&c.kind!=='panel';
+    if(op){const sw=c.w-ded,sh=c.h-ded;add('S',sw,'درفة أفقي');add('S',sw,'درفة أفقي');add('S',sh,'درفة رأسي');add('S',sh,'درفة رأسي');out.acc.cleat+=4;}
+    const g=c.glass;
+    if(c.kind==='panel'){out.panelA+=c.w*c.h/1e6;return;}
+    out.glass.push({w:c.gw,h:c.gh,tag:c.tag,a:c.gw*c.gh/1e6});
+    const gp=2*(g.w+g.h);out.gasket+=gp*2;
+    if(c.kind==='fix'){out.silicone+=gp;}
+    else add('B',g.w,'بيد'),add('B',g.w,'بيد'),add('B',g.h,'بيد'),add('B',g.h,'بيد');
+    if(['cas','top','bot','tt','tb','door'].includes(c.kind)){out.acc.handle++;out.acc.lock++;}
+    if(c.kind==='cas'||c.kind==='door')out.acc.hinge+=c.h>1200?3:2;
+    if(c.kind==='top'||c.kind==='bot')out.acc.hinge+=2;
+    if(c.kind==='tt'||c.kind==='tb')out.acc.hinge+=4;
+    if(c.kind==='slide'&&c.moving){out.acc.roller+=2;out.acc.lock++;out.acc.handle++;}
+  });
+  // الأوزان
+  for(const p of out.pieces){const k=kgm(sys,p.code);p.kg=p.len/1000*k.v;if(k.s==='est')out.est=true;}
+  return out;
+}
+function cutStock(lens,bar,kerf){
+  const L=lens.slice().sort((a,b)=>b-a),over=L.filter(x=>x>bar),ok=L.filter(x=>x<=bar);
+  const run=(best)=>{const bars=[];for(const x of ok){let bi=-1,br=1e9;for(let i=0;i<bars.length;i++){const need=x+(bars[i].n>0?kerf:0),rem=bar-bars[i].used;if(need<=rem){const r=rem-need;if(best?r<br:bi<0){br=r;bi=i;}if(!best&&bi>=0)break;}}
+    if(bi<0)bars.push({used:x,n:1,cuts:[x]});else{const b=bars[bi];b.used+=x+kerf;b.n++;b.cuts.push(x);}}return bars;};
+  const a=run(false),b=run(true),bars=b.length<=a.length?b:a;
+  const used=bars.reduce((s,x)=>s+x.cuts.reduce((p,q)=>p+q,0),0),total=bars.length*bar;
+  return {bars,over,waste:total?(1-used/total):0,total};
+}
+const f1=(x)=>(Math.round(x*100)/100).toLocaleString('en-US');
+const badge=(s)=>s==='pub'?'<b style="color:#0f7a45">منشور</b>':s==='user'?'<b style="color:#2f80ed">أدخلته أنت</b>':'<b style="color:#9a6b00">تقديري</b>';
+// ---- المشاريع ----
+function loadPJ(){try{const o=JSON.parse(localStorage.getItem(PJKEY)||'null');if(o&&o.list)return o;}catch(e){}return {list:[],active:null};}
+function savePJ(o){try{localStorage.setItem(PJKEY,JSON.stringify(o));}catch(e){}}
+function activeProj(){const o=loadPJ();return o.list.find(p=>p.id===o.active)||null;}
+function renderProj(){
+  const o=loadPJ(),sel=$('#pSel');
+  sel.innerHTML='<option value="">— بدون مشروع —</option>'+o.list.map(p=>`<option value="${p.id}"${p.id===o.active?' selected':''}>${esc(p.name)}${p.no?' · '+esc(p.no):''}</option>`).join('');
+  const p=activeProj();
+  $('#pInfo').textContent=p?`العميل: ${p.client||'-'} · رقم المشروع: ${p.no||'-'} · الموقع: ${p.loc||'-'} · النوع: ${p.type||'-'}`:'لا يوجد مشروع محدد. احفظ البنود داخل مشروع ليسهل حساب الكميات وعرض السعر.';
+  if(p){META.project=p.name;META.client=p.client||'';saveMeta();syncMetaUI&&syncMetaUI();}
+  renderSaved();
+}
+function askProj(p){
+  const g=(l,d)=>{const v=prompt(l,d||'');return v===null?null:v.trim();};
+  const name=g('اسم المشروع',p&&p.name);if(!name)return null;
+  const client=g('اسم العميل',p&&p.client);if(client===null)return null;
+  const no=g('رقم المشروع',p&&p.no);const loc=g('الموقع',p&&p.loc);const type=g('نوع المشروع (فيلا، عمارة، ...)',p&&p.type);
+  return Object.assign({},p||{id:'p'+Date.now()},{name,client,no:no||'',loc:loc||'',type:type||''});
+}
+$('#pNew').addEventListener('click',()=>{const p=askProj();if(!p)return;const o=loadPJ();o.list.push(p);o.active=p.id;savePJ(o);renderProj();toast('تم إنشاء المشروع');});
+$('#pEdit').addEventListener('click',()=>{const o=loadPJ(),i=o.list.findIndex(p=>p.id===o.active);if(i<0){toast('اختر مشروعًا');return;}const p=askProj(o.list[i]);if(!p)return;o.list[i]=p;savePJ(o);renderProj();});
+$('#pDel').addEventListener('click',()=>{const o=loadPJ();if(!o.active){toast('اختر مشروعًا');return;}if(!confirm('حذف المشروع؟ البنود المحفوظة تبقى بدون مشروع.'))return;o.list=o.list.filter(p=>p.id!==o.active);o.active=null;savePJ(o);renderProj();});
+$('#pSel').addEventListener('change',e=>{const o=loadPJ();o.active=e.target.value||null;savePJ(o);renderProj();});
+$('#pBackup').addEventListener('click',()=>{const d={v:1,at:new Date().toISOString(),items:loadSaved(),proj:loadPJ(),prices:JSON.parse(localStorage.getItem(PRKEY)||'{}'),lib:JSON.parse(localStorage.getItem(LIBKEY)||'{}')};dl(new Blob([JSON.stringify(d)],{type:'application/json'}),'rukn-draw-backup.json');});
+$('#pRestore').addEventListener('click',()=>$('#pFile').click());
+$('#pFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.items)throw 0;persist(d.items);savePJ(d.proj||{list:[],active:null});localStorage.setItem(PRKEY,JSON.stringify(d.prices||{}));localStorage.setItem(LIBKEY,JSON.stringify(d.lib||{}));renderProj();buildLibUI();buildPriceUI();toast('تم الاسترجاع');}catch(x){toast('ملف غير صالح');}});
+// ربط الحفظ بالمشروع + ملاحظات + نسخ
+const _origSaveBtn=$('#btnSave');
+_origSaveBtn.addEventListener('click',()=>{setTimeout(()=>{const a=loadSaved();if(a[0]&&!a[0].pid){const p=activeProj();if(p){a[0].pid=p.id;a[0].ver=1;persist(a);renderSaved();}}},0);});
+renderSaved=(function(old){return function(){
+  const a=loadSaved(),box=$('#savedList'),pj=loadPJ();
+  if(!a.length){box.innerHTML='<p class="empty">لا يوجد رسومات محفوظة بعد.</p>';return;}
+  box.innerHTML=a.map((it,i)=>{
+    const t=TYPES.find(x=>x.id===it.type),p=pj.list.find(x=>x.id===it.pid);
+    return `<div class="savedRow" style="flex-wrap:wrap"><div style="flex:1;min-width:60%"><b>${esc(t?t.name:it.type)}</b> <span class="meta">${fmt(it.sz.w)}×${fmt(it.sz.h)} مم · ×${(it.meta&&it.meta.qty)||1} · ${esc(it.at||'')}${p?' · '+esc(p.name):''}${it.ver?' · نسخة '+it.ver:''}</span>${it.note?'<div class="meta" style="margin-top:2px">📝 '+esc(it.note)+'</div>':''}</div>
+      <button type="button" data-open="${i}">فتح</button><button type="button" data-note="${i}">ملاحظة</button><button type="button" data-dup="${i}">نسخة</button><button type="button" class="del" data-del="${i}">حذف</button></div>`;
+  }).join('');
+};})(renderSaved);
+$('#savedList').addEventListener('click',e=>{
+  const n=e.target.closest('[data-note]'),d=e.target.closest('[data-dup]');
+  if(n){const a=loadSaved(),it=a[+n.dataset.note];const v=prompt('ملاحظة على البند',it.note||'');if(v!==null){it.note=v;persist(a);renderSaved();}}
+  if(d){const a=loadSaved(),it=JSON.parse(JSON.stringify(a[+d.dataset.dup]));it.ver=(it.ver||1)+1;it.at=todayStr();a.splice(+d.dataset.dup,0,it);persist(a);renderSaved();toast('تم عمل نسخة جديدة (إصدار '+it.ver+')');}
+});
+// ---- الكميات ----
+function scopeItems(){return $('#qScope').value==='proj'?(()=>{const p=activeProj();return loadSaved().filter(x=>p?x.pid===p.id:!x.pid);})():[curItem()];}
+function buildSysSel(){$('#qSys').innerHTML='<option value="">تلقائي حسب النوع</option>'+Object.entries(loadLib()).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');}
+function runCalc(){
+  const LIB=loadLib(),items=scopeItems(),bar=+$('#qBar').value||6000,kerf=+$('#qKerf').value||0,sid=$('#qSys').value||'';
+  if(!items.length)return null;
+  const calcs=items.map(it=>calcItem(it,sid||null,LIB));
+  const byCode={},glass={},acc={handle:0,hinge:0,roller:0,lock:0,cleat:0};let gasket=0,sil=0,panelA=0,area=0,kg=0,est=false;
+  calcs.forEach(c=>{if(c.legacy)return;const q=c.qty;c.pieces.forEach(p=>{(byCode[p.code]=byCode[p.code]||[]);for(let i=0;i<q;i++)byCode[p.code].push(p.len);kg+=p.kg*q;});
+    c.glass.forEach(g=>{const k=g.w+'×'+g.h;glass[k]=(glass[k]||0)+q;});
+    for(const k in acc)acc[k]+=c.acc[k]*q;gasket+=c.gasket*q;sil+=c.silicone*q;panelA+=c.panelA*q;area+=c.area*q;if(c.est)est=true;});
+  const plans={};for(const code in byCode)plans[code]=cutStock(byCode[code],bar,kerf);
+  const glassArea=Object.entries(glass).reduce((s,[k,n])=>{const[w,h]=k.split('×').map(Number);return s+w*h/1e6*n;},0);
+  return {items,calcs,byCode,plans,glass,glassArea,acc,gasket:gasket/1000,sil:sil/1000,panelA,area,kg,est,bar,kerf};
+}
+let LAST=null;
+$('#qCalc').addEventListener('click',()=>{
+  const r=runCalc();if(!r){$('#qOut').innerHTML='<p class="hint">لا توجد بنود في هذا النطاق. احفظ بنودًا داخل المشروع أولًا.</p>';return;}
+  LAST=r;const H=[];
+  H.push(`<div class="facts"><div class="fact">البنود<b>${r.items.length}</b></div><div class="fact">مساحة الفتحات<b>${f1(r.area)} م²</b></div><div class="fact">مساحة الزجاج<b>${f1(r.glassArea)} م²</b></div><div class="fact">وزن الألمنيوم (تقديري)<b>${f1(r.kg)} كجم</b></div></div>`);
+  H.push('<h2 style="margin-top:14px">جدول التقطيع (مرتب بالأطول)</h2>');
+  for(const code in r.byCode){
+    const cnt={};r.byCode[code].forEach(l=>cnt[l]=(cnt[l]||0)+1);const rows=Object.entries(cnt).sort((a,b)=>b[0]-a[0]);
+    const pl=r.plans[code];
+    H.push(`<table class="qt"><tr><th colspan="3">${PN[code]} — ${pl.bars.length} عمود (${f1(r.bar/1000)} م)، فاقد ${f1(pl.waste*100)}%</th></tr><tr><td><b>الطول (مم)</b></td><td><b>العدد</b></td><td><b>ملاحظة</b></td></tr>`+rows.map(([l,n])=>`<tr><td>${l}</td><td>${n}</td><td>${+l>r.bar?'<span style="color:#b00020">أطول من العمود الخام!</span>':(code==='F'?'قص 45°':'')}</td></tr>`).join('')+`</table>`);
+    if(pl.over.length)H.push('<p class="hint" style="color:#b00020">يوجد قطع أطول من طول العمود الخام ولم تدخل في الخطة.</p>');
+  }
+  H.push('<table class="qt"><tr><th colspan="2">قص الزجاج (المقاس = الرؤية + 24 مم، افتراض)</th></tr><tr><td><b>العرض×الارتفاع (مم)</b></td><td><b>العدد</b></td></tr>'+Object.entries(r.glass).map(([k,n])=>`<tr><td>${k}</td><td>${n}</td></tr>`).join('')+'</table>');
+  H.push(`<table class="qt"><tr><th colspan="2">الإكسسوارات والمواد (تقديري)</th></tr><tr><td>مقابض</td><td>${r.acc.handle}</td></tr><tr><td>مفصلات</td><td>${r.acc.hinge}</td></tr><tr><td>بكرات سحاب</td><td>${r.acc.roller}</td></tr><tr><td>أقفال</td><td>${r.acc.lock}</td></tr><tr><td>زوايا ربط</td><td>${r.acc.cleat}</td></tr><tr><td>جوان (م)</td><td>${f1(r.gasket)}</td></tr><tr><td>سيليكون (م)</td><td>${f1(r.sil)}</td></tr>${r.panelA?`<tr><td>ألواح سبندر (م²)</td><td>${f1(r.panelA)}</td></tr>`:''}</table>`);
+  if(r.calcs.some(c=>c.legacy))H.push('<p class="hint" style="color:#b00020">بعض الأنواع (سقف زجاجي، درابزين، شاور، زجاج) لم تُحسب كمياتها بعد.</p>');
+  $('#qOut').innerHTML=H.join('');
+});
+// ---- التسعير ----
+const PR0=[['alu','سعر الألمنيوم (ر.س/كجم) شامل الدهان',24],['g6','زجاج 6 مم (ر.س/م²)',60],['g66','زجاج 6/12/6 دبل (ر.س/م²)',140],['gx','زجاج آخر (ر.س/م²)',150],['panel','سبندر (ر.س/م²)',120],['handle','مقبض',25],['hinge','مفصلة',15],['roller','بكرة سحاب',12],['lock','قفل',20],['cleat','زاوية ربط',3],['gasket','جوان (ر.س/م)',2.5],['sil','سيليكون (ر.س/م)',3],['fab','تصنيع (% من المواد)',20],['inst','تركيب (ر.س/م²)',60],['trans','نقل (مبلغ)',300],['extra','إضافات (مبلغ)',0],['profit','نسبة الربح %',20]];
+function loadPR(){let o={};try{o=JSON.parse(localStorage.getItem(PRKEY)||'{}');}catch(e){}return o;}
+function buildPriceUI(){const o=loadPR();$('#prInputs').innerHTML=PR0.map(([k,l,d])=>`<label class="f">${l}<input type="number" step="any" data-pr="${k}" value="${o[k]!==undefined?o[k]:d}"></label>`).join('');}
+$('#prInputs').addEventListener('change',e=>{const k=e.target.dataset.pr;if(!k)return;const o=loadPR();o[k]=+e.target.value||0;localStorage.setItem(PRKEY,JSON.stringify(o));});
+function prices(){const o=loadPR(),p={};PR0.forEach(([k,l,d])=>p[k]=o[k]!==undefined?+o[k]:d);return p;}
+function glassPriceFor(it,p){const g=(it.meta&&it.meta.glass)||'6/12/6';return g==='6'?p.g6:g==='6/12/6'?p.g66:p.gx;}
+function priceCalc(r){
+  const p=prices(),LIB=loadLib();let alu=0,glass=0,accs=0,mats=0;
+  const rows=r.calcs.map((c,i)=>{
+    if(c.legacy)return {name:c.name,w:c.w,h:c.h,qty:c.qty,total:0,legacy:true};
+    const kg=c.pieces.reduce((s,x)=>s+x.kg,0),ga=c.glass.reduce((s,g)=>s+g.a,0);
+    const a=kg*p.alu,g=ga*glassPriceFor(r.items[i],p)+c.panelA*p.panel,ac=c.acc.handle*p.handle+c.acc.hinge*p.hinge+c.acc.roller*p.roller+c.acc.lock*p.lock+c.acc.cleat*p.cleat+c.gasket/1000*p.gasket+c.silicone/1000*p.sil;
+    const m=a+g+ac,fab=m*p.fab/100,inst=c.area*p.inst,cost=m+fab+inst;
+    alu+=a*c.qty;glass+=g*c.qty;accs+=ac*c.qty;
+    return {name:c.name,w:c.w,h:c.h,qty:c.qty,area:c.area,unitCost:cost,total:cost*c.qty};
+  });
+  const mats2=alu+glass+accs,fab=mats2*p.fab/100,inst=r.area*p.inst,sub=mats2+fab+inst+p.trans+p.extra,profit=sub*p.profit/100,pre=sub+profit,vat=pre*0.15,total=pre+vat;
+  // توزيع الربح والنقل على البنود بنسبة التكلفة
+  const base=rows.reduce((s,x)=>s+x.total,0)||1,k=(pre)/base;rows.forEach(x=>{x.sell=x.total*k;x.unit=x.qty?x.sell/x.qty:0;});
+  return {p,rows,alu,glass,accs,fab,inst,sub,profit,pre,vat,total,perM2:r.area?pre/r.area:0};
+}
+let LASTP=null;
+$('#prCalc').addEventListener('click',()=>{
+  const r=runCalc();if(!r){$('#prOut').innerHTML='<p class="hint">لا توجد بنود في النطاق (اختر "بنود المشروع المحفوظة" في بطاقة الكميات أو احفظ بنودًا).</p>';return;}
+  LAST=r;const q=priceCalc(r);LASTP=q;
+  $('#prOut').innerHTML=`<table class="qt"><tr><td>ألمنيوم</td><td>${f1(q.alu)}</td></tr><tr><td>زجاج وسبندر</td><td>${f1(q.glass)}</td></tr><tr><td>إكسسوارات ومواد</td><td>${f1(q.accs)}</td></tr><tr><td>تصنيع</td><td>${f1(q.fab)}</td></tr><tr><td>تركيب</td><td>${f1(q.inst)}</td></tr><tr><td>نقل + إضافات</td><td>${f1(q.p.trans+q.p.extra)}</td></tr><tr><td>ربح (${q.p.profit}%)</td><td>${f1(q.profit)}</td></tr><tr><td><b>الإجمالي قبل الضريبة</b></td><td><b>${f1(q.pre)}</b></td></tr><tr><td>ضريبة القيمة المضافة 15%</td><td>${f1(q.vat)}</td></tr><tr><td><b>الإجمالي شامل الضريبة (ر.س)</b></td><td><b>${f1(q.total)}</b></td></tr></table><p class="hint">سعر المتر المربع قبل الضريبة: <b>${f1(q.perM2)} ر.س/م²</b>. للمقارنة فقط: مصنع ماجيكو ينشر نطاق 550–850 ر.س/م² مركّبًا لشباك سرايا/قلف مع دبل جلاس (<a href="${SRC.magico}" target="_blank" rel="noopener">المصدر</a>). أسعارك الافتراضية هنا تقديرية.</p>`;
+});
+function quoteHTML(r,q){
+  const p=activeProj(),est=r.est;
+  const rows=q.rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td dir="ltr">${fmt(x.w)}×${fmt(x.h)}</td><td>${x.qty}</td><td>${x.legacy?'لم يُحسب':f1(x.unit)}</td><td>${x.legacy?'-':f1(x.sell)}</td></tr>`).join('');
+  return `<div class="qp"><div style="border-bottom:3px solid #c9a227;padding-bottom:8px;margin-bottom:10px"><div style="background:#0f2a4d;color:#fff;padding:10px 14px;border-radius:8px"><b style="font-size:18px">${esc(FIRM.name)}</b><div style="font-size:11px;opacity:.85">س.ت ${FIRM.cr} · الرقم الضريبي ${FIRM.vat} · جوال ${FIRM.tel}</div></div></div>
+  <h2 style="color:#0f2a4d;margin:6px 0">عرض سعر</h2>
+  <table class="qt2"><tr><td>التاريخ</td><td>${todayStr()}</td><td>المشروع</td><td>${esc(p?p.name:META.project||'-')}</td></tr><tr><td>العميل</td><td>${esc(p?p.client:META.client||'-')}</td><td>الموقع</td><td>${esc(p?p.loc:'-')}</td></tr></table>
+  <table class="qt2 tb"><tr><th>#</th><th>البند</th><th>المقاس (مم)</th><th>العدد</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>${rows}</table>
+  <table class="qt2" style="width:60%;margin-inline-start:0;margin-top:10px"><tr><td>الإجمالي قبل الضريبة</td><td>${f1(q.pre)} ر.س</td></tr><tr><td>ضريبة القيمة المضافة 15%</td><td>${f1(q.vat)} ر.س</td></tr><tr><td><b>الإجمالي شامل الضريبة</b></td><td><b>${f1(q.total)} ر.س</b></td></tr></table>
+  <p style="font-size:11px;color:#555;margin-top:14px">العرض صالح لمدة 15 يومًا من تاريخه. الرسومات في الصفحات التالية تصور للعرض وليست مخططات تصنيع.${est?' الكميات مبنية على أوزان وخصومات تقديرية.':''}</p></div>`;
+}
+$('#prQuote').addEventListener('click',async()=>{
+  if(!LAST||!LASTP)$('#prCalc').click();if(!LAST||!LASTP)return;
+  const items=LAST.items.map(x=>Object.assign({},x)),total=items.length+(items.length>1?1:0),svgs=[];
+  toast('جاري تجهيز عرض السعر…');
+  for(let i=0;i<items.length;i++){const it=items[i];it.no=i+1;const snap=await snapFor(it);svgs.push(sheetSVG(it,snap,i+1,total,META.project,META.client));}
+  $('#printArea').innerHTML=quoteHTML(LAST,LASTP)+svgs.map(s=>`<div class="pp">${s}</div>`).join('');
+  await new Promise(r=>setTimeout(r,300));window.print();setTimeout(()=>render(),400);
+});
+$('#prWa').addEventListener('click',()=>{
+  if(!LASTP)$('#prCalc').click();if(!LASTP)return;
+  const p=activeProj(),q=LASTP;
+  const t=`${FIRM.name}\nعرض سعر ${p?p.name:''}\n${q.rows.map((x,i)=>`${i+1}) ${x.name} ${x.w}×${x.h} مم ×${x.qty}: ${f1(x.sell)} ر.س`).join('\n')}\nالإجمالي قبل الضريبة: ${f1(q.pre)}\nالضريبة 15%: ${f1(q.vat)}\nالإجمالي: ${f1(q.total)} ر.س`;
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+});
+window.__dbg={quoteHTML,get LAST(){return LAST;},get LASTP(){return LASTP;}};
+// ---- واجهة المكتبة ----
+function buildLibUI(){
+  const L=loadLib();
+  $('#libBox').innerHTML=Object.entries(L).map(([k,s])=>`<details style="margin:6px 0"><summary style="font-weight:800;color:#0f2a4d">${s.n}</summary><p class="hint">${esc(s.note)}${s.src.map(u=>` <a href="${u}" target="_blank" rel="noopener">المصدر</a>`).join('')}</p>
+  <table class="qt">${[['face','عرض الوجه (مم)'],['depth','العمق (مم)'],['wall','سماكة الجدار (مم)'],['ded','خصم الدرفة (مم)'],['kgF','وزن الحلق كجم/م (0 = تقدير)'],['kgS','وزن الدرفة كجم/م'],['kgM','وزن الميليون كجم/م'],['kgB','وزن البيد كجم/م']].map(([f,l])=>`<tr><td>${l}</td><td><input type="number" step="any" data-lib="${k}|${f}" value="${s[f].v}" style="width:80px;padding:6px;border:1px solid #cbd5e1;border-radius:8px"></td><td>${f.startsWith('kg')&&!(s[f].v>0)?'<b style="color:#9a6b00">تقدير: '+kgm(s,{kgF:'F',kgS:'S',kgM:'M',kgB:'B'}[f]).v+'</b>':badge(s[f].s)}</td></tr>`).join('')}</table></details>`).join('');
+}
+$('#libBox').addEventListener('change',e=>{const d=e.target.dataset.lib;if(!d)return;const[k,f]=d.split('|');saveLibField(k,f,+e.target.value||0);buildLibUI();toast('تم الحفظ');});
+
 restoreFromHash();
 syncMetaUI();
-buildChips();buildControls();render();renderSaved();
+buildChips();buildControls();render();renderSaved();buildSysSel();buildPriceUI();buildLibUI();renderProj();
 if(location.search.includes('v=3d'))document.querySelector('[data-view="3d"]').click();
 </script>
 </body>
