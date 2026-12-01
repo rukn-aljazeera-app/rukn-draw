@@ -129,13 +129,13 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
   </section>
 
   <section class="card" id="customCard" style="display:none">
-    <h2>التصميم اليدوي — اضغط على أي خانة في الرسم لتحديدها</h2>
-    <div class="tools"><button id="cUndo" type="button">↶ تراجع</button><button id="cAddV" type="button">+ ميليون رأسي</button><button id="cAddH" type="button">+ ميليون أفقي</button></div>
-    <div class="tools"><button id="cDelV" type="button">− ميليون رأسي</button><button id="cDelH" type="button">− ميليون أفقي</button><button id="cReset" type="button">مسح</button></div>
+    <h2>التصميم اليدوي — اضغط على أي خانة لتحديدها، واسحب الميليون لتغيير المقاس</h2>
+    <div class="tools"><button id="cSplitV" type="button">⏐ قسّم رأسي</button><button id="cSplitH" type="button">⎯ قسّم أفقي</button><button id="cDel" type="button">✕ احذف الخانة</button></div>
+    <div class="tools"><button id="cUndo" type="button">↶ تراجع</button><button id="cRedo" type="button">↷ إعادة</button><button id="cCopy" type="button">⧉ نسخ</button><button id="cPaste" type="button">لصق</button></div>
+    <div class="tools"><button id="cZoomOut" type="button">− تصغير</button><button id="cZoomIn" type="button">+ تكبير</button><button id="cZoomFit" type="button">ملء الشاشة</button><button id="cReset" type="button">مسح</button></div>
     <div class="field"><span class="flabel">الخانة المحددة (الأخضر في الرسم)</span><div id="cKinds"></div></div>
-    <div class="field"><span class="flabel">عرض الأعمدة (مم) — اكتب المقاس</span><div id="cCols" class="mgrid"></div></div>
-    <div class="field"><span class="flabel">ارتفاع الصفوف (مم) — من فوق لتحت</span><div id="cRows" class="mgrid"></div></div>
-    <p class="hint">الميليون الرأسي/الأفقي يقسم الخانة المحددة نصفين (يمكنك تعديل المقاسات بالكتابة). المقاس الكلي يتغير تلقائيًا.</p>
+    <div class="field"><span class="flabel">مقاس الخانة المحددة (مم) — اكتب المقاس</span><div class="mgrid"><label class="f s">عرض<input type="number" inputmode="numeric" id="cW"></label><label class="f s">ارتفاع<input type="number" inputmode="numeric" id="cH"></label></div></div>
+    <p class="hint">التقسيم يعمل داخل الخانة المحددة فقط، فيمكن عمل تقسيمات على شكل T. السحب يقرّب المقاس لأقرب 10 مم. المقاس الكلي يبقى ثابتًا.</p>
   </section>
 
   <div class="acts">
@@ -768,13 +768,37 @@ function gridCells(pm,F,cols,rows,mfv,mfh){
 }
 const CK=[['fix','ثابت (Fixed)'],['casL','مفصلي شمال (Left-Hung)'],['casR','مفصلي يمين (Right-Hung)'],['top','قلاب علوي (Top-Hung)'],['bot','قلاب سفلي (Bottom-Hung)'],['ttL','قلاب علوي + مفصلي شمال'],['ttR','قلاب علوي + مفصلي يمين'],['tbL','قلاب سفلي + مفصلي شمال'],['tbR','قلاب سفلي + مفصلي يمين'],['slide','سحاب'],['panel','سبندر'],['door','باب']];
 function fitCust(C,sz){
-  if(!C||!C.cust){C={cust:true,cols:[1],rows:[1],kinds:['fix']};}
-  const F=50,mf=50;
-  const fit=(arr,total)=>{const av=Math.max(arr.length*50,total-2*F-(arr.length-1)*mf);const sm=arr.reduce((a,b)=>a+b,0)||1;let o=arr.map(v=>Math.max(50,Math.round(v*av/sm)));o[o.length-1]+=av-o.reduce((a,b)=>a+b,0);return o;};
-  C.cols=fit(C.cols,sz.w);C.rows=fit(C.rows,sz.h);
-  const n=C.cols.length*C.rows.length;while(C.kinds.length<n)C.kinds.push('fix');C.kinds.length=n;
+  if(!C||!C.cust){C={cust:true,tree:{k:'fix'}};}
+  if(!C.tree){ // ترحيل من النظام القديم (شبكة)
+    const nc=C.cols.length,nr=C.rows.length;
+    const rowsN=C.rows.map((h,j)=>{const kids=C.cols.map((w,i)=>({k:C.kinds[j*nc+i]||'fix'}));return nc===1?kids[0]:{d:'v',s:C.cols.slice(),c:kids};});
+    C={cust:true,tree:nr===1?rowsN[0]:{d:'h',s:C.rows.slice(),c:rowsN}};
+  }
   return C;
 }
+const MF=50,FR=50;
+function layoutTree(C,W,H){
+  const cells=[],mulls=[];
+  (function lay(n,x,y,w,h,path){
+    if(!n.c){cells.push({n,x,y,w,h,path});return;}
+    const k=n.c.length,ax=n.d==='v'?'w':'h',tot=(ax==='w'?w:h)-(k-1)*MF;
+    const sm=n.s.reduce((a,b)=>a+b,0)||1;
+    let sz=n.s.map(v=>Math.max(60,Math.round(v*tot/sm)));
+    sz[k-1]+=tot-sz.reduce((a,b)=>a+b,0);
+    n.s=sz.slice();
+    let pos=ax==='w'?x:y;
+    for(let i=0;i<k;i++){
+      if(ax==='w')lay(n.c[i],pos,y,sz[i],h,path.concat(i));else lay(n.c[i],x,pos,w,sz[i],path.concat(i));
+      pos+=sz[i];
+      if(i<k-1){
+        mulls.push(ax==='w'?{x:pos,y:y,w:MF,h:h,d:'v',node:n,i,path:path.slice()}:{x:x,y:pos,w:w,h:MF,d:'h',node:n,i,path:path.slice()});
+        pos+=MF;
+      }
+    }
+  })(C.tree,FR,FR,W-2*FR,H-2*FR,[]);
+  return {cells,mulls};
+}
+function nodeAt(C,path){let n=C.tree;for(const i of path)n=n.c[i];return n;}
 function buildPos(type,sz,opts,cells){
   if(!FRAMED.includes(type))return null;
   const W=sz.w,H=sz.h,o=Object.assign({},(TYPES.find(t=>t.id===type).params||[]).reduce((a,p)=>{a[p.k]=p.def;return a;},{}),opts[type]||{});
@@ -807,29 +831,28 @@ function buildPos(type,sz,opts,cells){
     pm.cells=gridCells(pm,F,n,1,0,0);pm.sysText='باب ألومنيوم مفصلي';pm.depth=70;
     pm.cells.forEach((c,i)=>{c.kind='door';c.sash=70;c.rail=100;c.hinge=n===1?o.hinge:(i===0?'left':'right');});
   } else if(type==='custom'){
-    const C=fitCust(cells,{w:W,h:H}),F=50,mf=50,nc=C.cols.length,nr=C.rows.length;
-    pm.F=F;pm.sysText='تصميم يدوي';pm.xs=[0];pm.ys=[0];
-    let y=F;
-    for(let j=0;j<nr;j++){
-      let x=F;
-      for(let i=0;i<nc;i++){
-        const kk=String(C.kinds[j*nc+i]||'fix').split('@'),k=kk[0];
-        const c={x,y,w:C.cols[i],h:C.rows[j],ix:i,iy:j,sash:0,rail:0,kind:'fix',idx:j*nc+i,open:kk[1]==='in'?'in':'out'};
-        if(k==='casR'||k==='casL'){c.kind='cas';c.sash=55;c.hinge=k==='casL'?'left':'right';}
-        else if(k==='top'){c.kind='top';c.sash=55;}
-        else if(k==='bot'){c.kind='bot';c.sash=55;}
-        else if(k==='tt'||k==='ttR'||k==='ttL'){c.kind='tt';c.sash=55;c.hinge=k==='ttL'?'left':'right';}
-        else if(k==='tbR'||k==='tbL'){c.kind='tb';c.sash=55;c.hinge=k==='tbL'?'left':'right';}
-        else if(k==='slide'){c.kind='slide';c.sash=55;c.moving=true;c.dir=(i<nc/2)?'right':'left';c.track=i%2;}
-        else if(k==='panel'){c.kind='panel';}
-        else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;c.hinge='right';}
-        pm.cells.push(c);x+=C.cols[i]+mf;
-        if(i<nc-1){pm.mulls.push({x:x-mf,y:F,w:mf,h:H-2*F});if(j===0)pm.xs.push(x-mf/2);}
-      }
-      y+=C.rows[j]+mf;
-      if(j<nr-1){pm.mulls.push({x:F,y:y-mf,w:W-2*F,h:mf});pm.ys.push(y-mf/2);}
-    }
-    pm.xs.push(W);pm.ys.push(H);pm.cols=nc;pm.rows=nr;
+    const C=fitCust(cells,{w:W,h:H}),F=50,mf=50;
+    pm.F=F;pm.sysText='تصميم يدوي';
+    const L=layoutTree(C,W,H);pm.layout=L;
+    const xsA=[...new Set(L.cells.map(c=>c.x))].sort((a,b)=>a-b),ysA=[...new Set(L.cells.map(c=>c.y))].sort((a,b)=>a-b);
+    L.cells.forEach((lc,idx)=>{
+      const kk=String(lc.n.k||'fix').split('@'),k=kk[0];
+      const c={x:lc.x,y:lc.y,w:lc.w,h:lc.h,ix:xsA.indexOf(lc.x),iy:ysA.indexOf(lc.y),sash:0,rail:0,kind:'fix',idx,open:kk[1]==='in'?'in':'out',path:lc.path};
+      if(k==='casR'||k==='casL'){c.kind='cas';c.sash=55;c.hinge=k==='casL'?'left':'right';}
+      else if(k==='top'){c.kind='top';c.sash=55;}
+      else if(k==='bot'){c.kind='bot';c.sash=55;}
+      else if(k==='tt'||k==='ttR'||k==='ttL'){c.kind='tt';c.sash=55;c.hinge=k==='ttL'?'left':'right';}
+      else if(k==='tbR'||k==='tbL'){c.kind='tb';c.sash=55;c.hinge=k==='tbL'?'left':'right';}
+      else if(k==='slide'){c.kind='slide';c.sash=55;c.moving=true;c.dir=(c.x+c.w/2<W/2)?'right':'left';c.track=c.ix%2;}
+      else if(k==='panel'){c.kind='panel';}
+      else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;c.hinge='right';}
+      pm.cells.push(c);
+    });
+    L.mulls.forEach((m,mi)=>pm.mulls.push({x:m.x,y:m.y,w:m.w,h:m.h,mi,d:m.d}));
+    pm.xs=[0];pm.ys=[0];
+    L.mulls.forEach(m=>{if(m.d==='v'&&m.y===F&&m.h===H-2*F)pm.xs.push(m.x+mf/2);if(m.d==='h'&&m.x===F&&m.w===W-2*F)pm.ys.push(m.y+mf/2);});
+    pm.xs.sort((a,b)=>a-b);pm.ys.sort((a,b)=>a-b);
+    pm.xs.push(W);pm.ys.push(H);pm.cols=pm.xs.length-1;pm.rows=pm.ys.length-1;
   } else if(type==='facade'){
     const cols=+o.cols||4,rows=+o.rows||3,F=50,MF=50;
     pm.depth=+o.mull||135;pm.sysText=`واجهة استركشر — ميليون ${pm.depth/10} سم`;
@@ -920,6 +943,7 @@ function drawPos2D(pm,u,mode){
   b.push(mitreRing({x:0,y:0,w:W,h:H},{x:pm.F,y:pm.F,w:W-2*pm.F,h:H-2*pm.F},ral,lw,true));
   // ميليونات
   pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="${ral}" stroke="#111" stroke-width="${nf(lw)}"/>`));
+  if(!sheet&&pm.type==='custom')pm.mulls.forEach(m=>{const pad=m.d==='v'?[40,0]:[0,40];b.push(`<rect data-mi="${m.mi}" x="${nf(m.x-pad[0])}" y="${nf(m.y-pad[1])}" width="${nf(m.w+2*pad[0])}" height="${nf(m.h+2*pad[1])}" fill="rgba(201,162,39,.001)" style="cursor:${m.d==='v'?'col-resize':'row-resize'};touch-action:none"/>`);});
   // الخلايا
   const openDrawn=[];
   pm.cells.forEach(c=>{
@@ -952,6 +976,7 @@ function drawPos2D(pm,u,mode){
       }
     }
     if(!sheet&&pm.type==='custom'&&S.sel===c.idx)b.push(`<rect x="${nf(c.x)}" y="${nf(c.y)}" width="${nf(c.w)}" height="${nf(c.h)}" fill="rgba(26,163,74,.22)" stroke="#1aa34a" stroke-width="${nf(0.8*u)}" pointer-events="none"/>`);
+    if(!sheet&&pm.type==='custom'&&S.sel===c.idx)b.push(`<text x="${nf(c.x+c.w/2)}" y="${nf(c.y+c.h/2)}" text-anchor="middle" font-size="${nf(Math.min(c.w/11,9*u))}" font-weight="800" fill="#0f2a4d" pointer-events="none" direction="ltr">${Math.round(c.w)}×${Math.round(c.h)}</text>`);
     // مقبض
     const hs='#d7dbe0';
     if(c.kind==='cas'||c.kind==='tt'||c.kind==='tb'){
@@ -1316,47 +1341,107 @@ function render(){
   if(unit==='cm'){ $('#inW').value=nf(sz.w/10); $('#inH').value=nf(sz.h/10); }
   else { $('#inW').value=nf(sz.w); $('#inH').value=nf(sz.h); }
   syncHash();
-  buildCustomUI();
+  buildCustomUI();applyZoom();
   if(viewMode==='3d'&&THREE)start3D();
   if(viewMode==='sheet')refreshSheet();
 }
 let viewMode='2d';
-const UNDO=[];
+const UNDO=[],REDO=[];
 function cust(){const C=fitCust(S.cells,curSize());S.cells=C;return C;}
-function pushUndo(){UNDO.push(JSON.stringify({sz:curSize(),c:S.cells,sel:S.sel}));if(UNDO.length>40)UNDO.shift();}
+function pushUndo(){REDO.length=0;UNDO.push(JSON.stringify({sz:curSize(),c:S.cells,sel:S.sel}));if(UNDO.length>40)UNDO.shift();}
 function custSizeFromCols(){const C=S.cells;curSize().w=100+C.cols.reduce((a,b)=>a+b,0)+50*(C.cols.length-1);curSize().h=100+C.rows.reduce((a,b)=>a+b,0)+50*(C.rows.length-1);}
+function selCell(){const pm=buildPos('custom',curSize(),S.opts,S.cells);return pm.cells[S.sel]||pm.cells[0];}
 function buildCustomUI(){
   const on=S.type==='custom';$('#customCard').style.display=on?'':'none';
   if(!on)return;
-  const C=cust(),nc=C.cols.length;
-  if(S.sel===undefined||S.sel>=C.kinds.length)S.sel=0;
-  let cur=String(C.kinds[S.sel]||'fix').split('@');if(cur[0]==='tt')cur[0]='ttR';
+  const C=cust(),pm=buildPos('custom',curSize(),S.opts,S.cells),n=pm.cells.length;
+  if(S.sel===undefined||S.sel>=n)S.sel=0;
+  const cell=pm.cells[S.sel];
+  let cur=String(cell.kindStr||nodeAt(C,cell.path).k||'fix').split('@');if(cur[0]==='tt')cur[0]='ttR';
   const nm=(CK.find(x=>x[0]===cur[0])||['','ثابت'])[1];
   $('#cKinds').innerHTML=`<button type="button" id="cOpen" style="width:100%;border:1px solid #9db6d6;background:#e8f0fb;border-radius:12px;padding:12px;font-size:14px;font-weight:800;color:#0f2a4d;font-family:inherit">${nm} — ${cur[1]==='in'?'للداخل':'للخارج'} ◂ تغيير</button>`;
-  $('#optList').innerHTML=CK.map(([v,l])=>`<button type="button" data-k="${v}" style="text-align:center;border:1px solid ${cur[0]===v?'#2f80ed':'#cbd5e1'};color:${cur[0]===v?'#2f80ed':'#152238'};background:#fff;border-radius:10px;padding:13px;font-size:14.5px;font-weight:700;font-family:inherit">${l}${cur[0]===v?' ✓':''}</button>`).join('');
+  $('#optList').innerHTML=CK.map(([v,l])=>`<button type="button" data-k="${v}" style="text-align:center;border:1px solid ${cur[0]===v?'#2f80ed':'#cbd5e1'};color:${cur[0]===v?'#2f80ed':'#152238'};background:#fff;border-radius:10px;padding:13px;font-size:14.5px;font-weight:700;font-family:inherit">${l}</button>`).join('');
   document.querySelectorAll('#optDir button').forEach(x=>x.classList.toggle('on',x.dataset.d===(cur[1]==='in'?'in':'out')));
-  $('#cCols').innerHTML=C.cols.map((v,i)=>`<label class="f s">عمود ${i+1}<input type="number" inputmode="numeric" data-c="${i}" value="${v}"></label>`).join('');
-  $('#cRows').innerHTML=C.rows.map((v,i)=>`<label class="f s">صف ${i+1}<input type="number" inputmode="numeric" data-r="${i}" value="${v}"></label>`).join('');
+  $('#cW').value=Math.round(cell.w);$('#cH').value=Math.round(cell.h);
 }
-function custAct(fn){pushUndo();const C=cust();fn(C);S.sel=Math.min(S.sel,C.kinds.length-1);render();}
-$('#cUndo').addEventListener('click',()=>{const u=UNDO.pop();if(!u){toast('لا يوجد تراجع');return;}const d=JSON.parse(u);S.size.custom=d.sz;S.cells=d.c;S.sel=d.sel;render();});
-$('#cAddV').addEventListener('click',()=>custAct(C=>{const nc=C.cols.length,nr=C.rows.length,i=S.sel%nc;const a=C.cols[i];if(a<250){toast('الخانة ضيقة');return;}const h=Math.floor((a-50)/2);C.cols.splice(i,1,h,a-50-h);const k=[];for(let j=0;j<nr;j++)for(let x=0;x<nc;x++){k.push(C.kinds[j*nc+x]);if(x===i)k.push(C.kinds[j*nc+x]);}C.kinds=k;}));
-$('#cAddH').addEventListener('click',()=>custAct(C=>{const nc=C.cols.length,nr=C.rows.length,j=Math.floor(S.sel/nc);const a=C.rows[j];if(a<250){toast('الخانة قصيرة');return;}const h=Math.floor((a-50)/2);C.rows.splice(j,1,h,a-50-h);const k=[];for(let y=0;y<nr;y++){for(let x=0;x<nc;x++)k.push(C.kinds[y*nc+x]);if(y===j)for(let x=0;x<nc;x++)k.push(C.kinds[y*nc+x]);}C.kinds=k;}));
-$('#cDelV').addEventListener('click',()=>custAct(C=>{const nc=C.cols.length,nr=C.rows.length;if(nc<2){toast('لا يوجد ميليون رأسي');return;}let i=S.sel%nc;if(i===nc-1)i=nc-2;C.cols.splice(i,2,C.cols[i]+C.cols[i+1]+50);const k=[];for(let j=0;j<nr;j++)for(let x=0;x<nc;x++)if(x!==i+1)k.push(C.kinds[j*nc+x]);C.kinds=k;S.sel=Math.min(S.sel,k.length-1);}));
-$('#cDelH').addEventListener('click',()=>custAct(C=>{const nc=C.cols.length,nr=C.rows.length;if(nr<2){toast('لا يوجد ميليون أفقي');return;}let j=Math.floor(S.sel/nc);if(j===nr-1)j=nr-2;C.rows.splice(j,2,C.rows[j]+C.rows[j+1]+50);const k=[];for(let y=0;y<nr;y++)if(y!==j+1)for(let x=0;x<nc;x++)k.push(C.kinds[y*nc+x]);C.kinds=k;S.sel=Math.min(S.sel,k.length-1);}));
+function snap(v){return Math.round(v/10)*10;}
+function curNode(){const C=cust();const pm=buildPos('custom',curSize(),S.opts,S.cells);const c=pm.cells[S.sel]||pm.cells[0];return {C,pm,c,node:nodeAt(C,c.path)};}
+function custAct(fn){pushUndo();const C=cust();fn(C);render();}
+function doSplit(axis){
+  const {C,c,node}=curNode();const half=Math.floor(((axis==='v'?c.w:c.h)-MF)/2);
+  if(half<80){toast('الخانة صغيرة على التقسيم');return;}
+  pushUndo();
+  const kind=node.k,other=(axis==='v'?c.w:c.h)-MF-half;
+  const par=c.path.length?nodeAt(C,c.path.slice(0,-1)):null,i=c.path[c.path.length-1];
+  if(par&&par.d===axis){par.s.splice(i,1,half,other);par.c.splice(i+1,0,{k:kind});}
+  else{delete node.k;node.d=axis;node.s=[half,other];node.c=[{k:kind},{k:kind}];}
+  render();
+}
+function doDelete(){
+  const {C,c}=curNode();if(!c.path.length){toast('لا يوجد ميليون لحذفه');return;}
+  pushUndo();
+  const pp=c.path.slice(0,-1),par=nodeAt(C,pp),i=c.path[c.path.length-1];
+  const j=i>0?i-1:i+1;par.s[j]+=par.s[i]+MF;par.s.splice(i,1);par.c.splice(i,1);
+  if(par.c.length===1){const only=par.c[0];if(!pp.length)C.tree=only;else{const gp=nodeAt(C,pp.slice(0,-1));gp.c[pp[pp.length-1]]=only;}}
+  S.sel=0;render();
+}
+function snapState(){return JSON.stringify({sz:curSize(),c:S.cells,sel:S.sel});}
+function restore(u){const d=JSON.parse(u);S.size.custom=d.sz;S.cells=d.c;S.sel=d.sel;render();}
+$('#cSplitV').addEventListener('click',()=>doSplit('v'));
+$('#cSplitH').addEventListener('click',()=>doSplit('h'));
+$('#cDel').addEventListener('click',doDelete);
+$('#cUndo').addEventListener('click',()=>{const u=UNDO.pop();if(!u){toast('لا يوجد تراجع');return;}REDO.push(snapState());restore(u);});
+$('#cRedo').addEventListener('click',()=>{const u=REDO.pop();if(!u){toast('لا يوجد إعادة');return;}UNDO.push(snapState());restore(u);});
 $('#cReset').addEventListener('click',()=>{pushUndo();S.cells=null;S.sel=0;render();});
-function setCell(base,dir){pushUndo();const C=cust();C.kinds[S.sel]=dir==='in'?base+'@in':base;render();}
+let CLIP=null;
+$('#cCopy').addEventListener('click',()=>{CLIP=curNode().node.k||'fix';toast('تم نسخ نوع الخانة');});
+$('#cPaste').addEventListener('click',()=>{if(!CLIP){toast('انسخ خانة أولًا');return;}pushUndo();curNode().node.k=CLIP;render();});
+function setCell(base,dir){pushUndo();curNode().node.k=dir==='in'?base+'@in':base;render();}
 $('#cKinds').addEventListener('click',()=>{$('#optSheet').style.display='';});
 $('#optDone').addEventListener('click',()=>{$('#optSheet').style.display='none';});
 $('#optSheet').addEventListener('click',e=>{if(e.target.id==='optSheet')$('#optSheet').style.display='none';});
-$('#optList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const C=cust();const cur=String(C.kinds[S.sel]||'fix').split('@');setCell(b.dataset.k,cur[1]==='in'?'in':'out');});
-$('#optDir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const C=cust();const cur=String(C.kinds[S.sel]||'fix').split('@');setCell(cur[0],b.dataset.d);});
-$('#customCard').addEventListener('change',e=>{
-  const t=e.target;if(!t.matches('input[data-c],input[data-r]'))return;
-  const v=Math.max(100,Math.min(6000,parseInt(t.value)||100));pushUndo();const C=cust();
-  if(t.dataset.c!==undefined)C.cols[+t.dataset.c]=v;else C.rows[+t.dataset.r]=v;
-  custSizeFromCols();render();
+$('#optList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cur=String(curNode().node.k||'fix').split('@');setCell(b.dataset.k,cur[1]==='in'?'in':'out');});
+$('#optDir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cur=String(curNode().node.k||'fix').split('@');setCell(cur[0],b.dataset.d);});
+// مقاس الخانة بالكتابة
+function resizeCell(axis,target){
+  const {C,c}=curNode();let path=c.path.slice();
+  for(let l=path.length;l>0;l--){
+    const par=nodeAt(C,path.slice(0,l-1)),i=path[l-1];
+    if(par.d===axis){
+      const j=i<par.c.length-1?i+1:i-1,cur=par.s[i],d=Math.max(80,Math.min(target,par.s[i]+par.s[j]-80))-cur;
+      pushUndo();par.s[i]+=d;par.s[j]-=d;render();return;
+    }
+  }
+  toast('الخانة تمتد على كامل المقاس، غيّر المقاس الكلي');
+}
+$('#cW').addEventListener('change',e=>resizeCell('v',parseInt(e.target.value)||100));
+$('#cH').addEventListener('change',e=>resizeCell('h',parseInt(e.target.value)||100));
+// سحب الميليون
+let DRAG=null;
+$('#sheet').addEventListener('pointerdown',e=>{
+  const r=e.target.closest('[data-mi]');if(!r||S.type!=='custom')return;
+  e.preventDefault();
+  const C=cust(),pm=buildPos('custom',curSize(),S.opts,S.cells),m=pm.layout.mulls[+r.dataset.mi];
+  const ctm=r.getScreenCTM();if(!ctm)return;
+  pushUndo();
+  DRAG={node:m.node,i:m.i,d:m.d,s0:m.node.s.slice(),x0:e.clientX,y0:e.clientY,k:m.d==='v'?ctm.a:ctm.d,raf:0};
 });
+window.addEventListener('pointermove',e=>{
+  if(!DRAG)return;e.preventDefault();
+  const px=DRAG.d==='v'?e.clientX-DRAG.x0:e.clientY-DRAG.y0;
+  let d=snap(px/DRAG.k);const {node,i,s0}=DRAG;
+  d=Math.max(80-s0[i],Math.min(s0[i+1]-80,d));
+  node.s[i]=s0[i]+d;node.s[i+1]=s0[i+1]-d;
+  if(!DRAG.raf)DRAG.raf=requestAnimationFrame(()=>{if(DRAG){DRAG.raf=0;render();}});
+},{passive:false});
+function endDrag(){if(DRAG){DRAG=null;render();}}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+// تكبير
+let ZOOM=1;
+function applyZoom(){const w=$('#sheet');w.style.overflow='auto';const sv=w.querySelector('svg');if(sv)sv.style.width=(ZOOM*100)+'%';}
+$('#cZoomIn').addEventListener('click',()=>{ZOOM=Math.min(4,ZOOM*1.25);applyZoom();});
+$('#cZoomOut').addEventListener('click',()=>{ZOOM=Math.max(1,ZOOM/1.25);applyZoom();});
+$('#cZoomFit').addEventListener('click',()=>{ZOOM=1;applyZoom();});
 
 /* ============ عناصر التحكم ============ */
 function buildChips(){
