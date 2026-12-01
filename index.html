@@ -137,7 +137,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     </div>
     <div id="view2d" class="sheetWrap"><div id="sheet"></div><div class="facts" id="facts"></div></div>
     <div id="viewSheet" style="display:none"><div id="sheetPage"></div><p class="hint">ورقة A4 بنفس تقسيم رسم البند: بيانات البند، الرسم بالمقياس، سلاسل المقاسات، جدول العناصر، منظور 3D.</p></div>
-    <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير.</p></div>
+    <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button><button id="b3Img" type="button">صورة 3D هندسية PNG</button></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير.</p></div>
   </section>
 
   <section class="card" id="customCard" style="display:none">
@@ -1632,6 +1632,7 @@ function loop3D(){
 function stop3D(){ if(three.raf){cancelAnimationFrame(three.raf);three.raf=null;} }
 $('#b3Open').addEventListener('click',()=>{three.openT=three.openT>0.5?0:1;});
 $('#b3Side').addEventListener('click',()=>{orb.theta=(Math.abs(Math.cos(orb.theta))>=0&&Math.cos(orb.theta)>0)?orb.theta+Math.PI:orb.theta-Math.PI;placeCamera();});
+$('#b3Img').addEventListener('click',()=>{try{start3D();three.renderer.render(three.scene,three.camera);three.renderer.domElement.toBlob(b=>dl(b,'ركن-الجزيرة-3D-'+curType().name+'.png'),'image/png');toast('تم تنزيل الصورة (هندسية دقيقة، بدون ذكاء اصطناعي)');}catch(e){toast('افتح معاينة 3D أولًا');}});
 (function bindOrbit(){
   const cv=$('#three');let drag=false,px=0,py=0,pinch=0;
   cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);});
