@@ -114,6 +114,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     <div class="tools">
       <button id="btnSwap" type="button">تبديل العرض والارتفاع</button>
       <button id="btnUnit" type="button">سم</button>
+      <button id="btnUndo" type="button">↶ تراجع</button><button id="btnRedo" type="button">↷ إعادة</button>
     </div>
     <div id="controls"></div>
     <div id="divUI"></div>
@@ -962,7 +963,7 @@ function buildPos(type,sz,opts,cells){
       const k=arr[c.idx]||'fixed';
       if(k==='win'){c.kind='top';c.sash=30;c.struct=true;}
       else if(k==='panel'){c.kind='panel';}
-      else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;c.hinge=o.dHinge==='left'?'left':'right';c.open=o.dOpen==='in'?'in':'out';}
+      else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;{const pr=(cells&&cells.props&&cells.props[c.idx])||{};c.hinge=(pr.h||o.dHinge)==='left'?'left':'right';c.open=(pr.o||o.dOpen)==='in'?'in':'out';}}
     });
   }
   if(type==='tempered'){
@@ -972,7 +973,7 @@ function buildPos(type,sz,opts,cells){
     pm.cells=gridCells(pm,0,cols,rows,12,12);pm.F=0;
     pm.sysText=`واجهة زجاج سيكوريت ${pm.gl} مم بدون إطار — ${pm.fixing==='patch'?'باتشات وكلامبس':'قناة أرضية U'} — فواصل سيليكون`;
     const arr=(cells&&cells.cols===cols&&cells.rows===rows)?cells.arr:[];
-    pm.cells.forEach(c=>{const k=arr[c.idx]||'fixed';if(k==='door'){c.kind='tdoor';c.hinge=o.hinge==='left'?'left':'right';}else if(k==='win'){c.kind='twin';c.hinge=o.hinge==='left'?'left':'right';}});
+    pm.cells.forEach(c=>{const k=arr[c.idx]||'fixed';if(k==='door'){const pr=(cells&&cells.props&&cells.props[c.idx])||{};c.kind='tdoor';c.hinge=(pr.h||o.hinge)==='left'?'left':'right';}else if(k==='win'){c.kind='twin';c.hinge=o.hinge==='left'?'left':'right';}});
   }
   if(pm.struct){pm.gspec=String(META.glass).includes('/')?META.glass:'6/12/6';pm.gl=glassTotal(pm.gspec);}
   pm.cells.forEach(c=>{if(!c.open)c.open=pm.open;});
@@ -1565,6 +1566,7 @@ function render(){
   $('#sheet').innerHTML=out.svg;
   lastModel={boxes:MB.slice(),panes:MP.slice(),W:curSize().w,H:curSize().h,pm:out.pm};
   try{buildDivUI();}catch(e){console.warn(e);}
+  try{histPush();}catch(e){console.warn(e);}
   try{$('#secBox').innerHTML=sectionSVG(out.pm);}catch(e){$('#secBox').innerHTML='';}
   $('#facts').innerHTML=(out.facts||[]).map(f=>`<div class="fact">${esc(f.l)}<b>${esc(f.v)}</b></div>`).join('');
   const sz=curSize();
@@ -1707,6 +1709,53 @@ document.getElementById('divUI').addEventListener('click',e=>{
   const b=e.target.closest('#tapSeg button');if(!b)return;S.tapK=b.dataset.v;
   document.querySelectorAll('#tapSeg button').forEach(x=>x.classList.toggle('on',x===b));
 });
+
+/* ===== خصائص الباب (لكل باب على حدة) ===== */
+let DOORI=-1;
+function openDoorDlg(i){
+  DOORI=i;const c=S.cells;c.props=c.props||{};const p=c.props[i]||{},o=curOpts();
+  const h=p.h||o.dHinge||o.hinge||'right',w=p.o||o.dOpen||'out';
+  const dl=document.getElementById('doorDlg');
+  dl.querySelectorAll('[data-g=h] button').forEach(b=>b.classList.toggle('on',b.dataset.v===h));
+  dl.querySelectorAll('[data-g=o] button').forEach(b=>b.classList.toggle('on',b.dataset.v===w));
+  dl.querySelector('[data-g=o]').style.display=S.type==='facade'?'':'none';
+  dl.querySelector('#doorTtl').textContent='خصائص الباب في الخانة '+(i+1);
+  dl.style.display='';
+}
+(function(){
+  const d=document.createElement('div');d.id='doorDlg';d.style.cssText='display:none;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4)';
+  d.innerHTML='<div style="position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;max-height:80vh;overflow:auto"><h2 id="doorTtl" style="margin:0 0 10px">خصائص الباب</h2><div class="field"><span class="flabel">جهة المفصلات</span><div class="seg" data-g="h"><button type="button" data-v="right">يمين</button><button type="button" data-v="left">شمال</button></div></div><div class="field"><span class="flabel">اتجاه الفتح</span><div class="seg" data-g="o"><button type="button" data-v="out">للخارج</button><button type="button" data-v="in">للداخل</button></div></div><p class="hint">المقبض والقفل يظهران من الداخل فقط.</p><div class="acts" style="grid-template-columns:1fr 1fr"><button type="button" id="doorFix">تحويل إلى ثابت</button><button class="primary" type="button" id="doorOk">تم</button></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',e=>{
+    if(e.target===d){d.style.display='none';return;}
+    const b=e.target.closest('[data-g] button');
+    if(b){const g=b.parentElement.dataset.g,c=S.cells;c.props=c.props||{};const p=c.props[DOORI]=c.props[DOORI]||{};p[g]=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render();return;}
+    if(e.target.id==='doorOk'){d.style.display='none';}
+    if(e.target.id==='doorFix'){S.cells.arr[DOORI]='fixed';d.style.display='none';render();}
+  });
+})();
+/* ===== تراجع / إعادة عام + حفظ تلقائي ===== */
+const HIST=[],REDOH=[];let HLAST='',HSKIP=false;const AUTOK='rukn-draw:auto';
+function applyState(d){
+  if(d.t&&TYPES.some(x=>x.id===d.t))S.type=d.t;
+  if(d.sz&&d.sz.w&&d.sz.h)S.size[S.type]={w:+d.sz.w,h:+d.sz.h};
+  S.opts[S.type]=d.o||{};S.cells=d.c||null;
+  if(d.m){['system','ral','glass','gcol','qty','sill'].forEach(k=>{if(d.m[k]!==undefined)META[k]=d.m[k];});}
+}
+function histPush(){
+  if(HSKIP){HSKIP=false;return;}
+  const j=JSON.stringify(stateObj());if(j===HLAST)return;
+  if(HLAST){HIST.push(HLAST);if(HIST.length>60)HIST.shift();REDOH.length=0;}
+  HLAST=j;try{localStorage.setItem(AUTOK,j);}catch(e){}
+}
+function histGo(from,to){
+  if(!from.length){toast('لا يوجد');return;}
+  to.push(HLAST);HLAST=from.pop();HSKIP=true;
+  applyState(JSON.parse(HLAST));buildChips();buildControls();syncMetaUI();render();
+  try{localStorage.setItem(AUTOK,HLAST);}catch(e){}
+}
+document.getElementById('btnUndo').addEventListener('click',()=>histGo(HIST,REDOH));
+document.getElementById('btnRedo').addEventListener('click',()=>histGo(REDOH,HIST));
 /* ============ عناصر التحكم ============ */
 function buildChips(){
   $('#chips').innerHTML=TYPES.map(t=>`<button type="button" class="chip ${t.id===S.type?'on':''}" data-t="${t.id}">${esc(t.name)}</button>`).join('');
@@ -1754,7 +1803,7 @@ $('#sheet').addEventListener('click',e=>{
   if(S.type!=='facade'&&S.type!=='tempered')return;
   const i=+g.dataset.cell,arr=facadeCells(+curOpts().cols,+curOpts().rows);
   const cur=arr[i]||'fixed',CT=S.type==='tempered'?['fixed','door','win']:CELLTYPES;
-  if(S.tapK&&S.tapK!=='cycle'){let k=S.tapK;if(CT.indexOf(k)<0)k='fixed';arr[i]=(arr[i]===k&&k!=='fixed')?'fixed':k;}else arr[i]=CT[(CT.indexOf(cur)+1)%CT.length];
+  if(S.tapK&&S.tapK!=='cycle'){let k=S.tapK;if(CT.indexOf(k)<0)k='fixed';if(arr[i]==='door'&&k==='door'){openDoorDlg(i);return;}arr[i]=k;}else arr[i]=CT[(CT.indexOf(cur)+1)%CT.length];
   render();
 });
 ['inW','inH'].forEach(id=>{
@@ -2319,7 +2368,7 @@ $('#libBox').addEventListener('change',e=>{const d=e.target.dataset.lib;if(!d)re
   m.classList.add('wide');m.appendChild(wrap);
 })();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const n=r.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)toast('يوجد تحديث للبرنامج، أعد فتح الصفحة لتفعيله');});});}).catch(()=>{});}
-restoreFromHash();
+if(!restoreFromHash()){try{const a=localStorage.getItem('rukn-draw:auto');if(a)applyState(JSON.parse(a));}catch(e){}}
 syncMetaUI();
 buildChips();buildControls();render();renderSaved();buildSysSel();buildPriceUI();buildLibUI();renderProj();
 if(location.search.includes('v=3d'))document.querySelector('[data-view="3d"]').click();
