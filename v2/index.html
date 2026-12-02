@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RUKN DRAW PRO | محرر الشبابيك</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><title>RUKN DRAW PRO | محرر الشبابيك</title>
 <style>
 :root{--n:#0f2a4d;--g:#c9a227;--ok:#1fa35a;--bg:#f3f5f9}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -40,18 +40,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 input[type=number],input[type=text]{width:100%;height:50px;font-size:22px;text-align:center;border:2px solid var(--n);border-radius:10px}
 input[type=color]{width:60px;height:46px;border:0;padding:0;background:none}
 .note{font-size:12px;color:#778;margin:4px 0}
-#toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;display:none;z-index:30}
+#v3{position:absolute;inset:0;background:#dfe7f0;z-index:15;display:none;flex-direction:column}#v3 .bar{display:flex;gap:6px;padding:6px 8px;background:var(--n);align-items:center}#v3 .bar b{flex:1;color:var(--g);font-size:15px}#v3c{flex:1;position:relative}#v3c canvas{touch-action:none}#v3p{background:#fff;padding:8px;border-top:1px solid #dde}#v3p .sw{margin:4px 0}#toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;display:none;z-index:30}
 </style></head><body><div id="app">
 <div id="top"><b>RUKN DRAW PRO</b>
 <button class="ib" id="bUndo" title="تراجع">↶</button><button class="ib" id="bRedo" title="إعادة">↷</button>
-<button class="ib" id="bNew">جديد</button><button class="ib" id="bCol">الألوان</button><button class="ib" id="b3d" disabled>3D</button><button class="ib" id="bShare">مشاركة</button></div>
+<button class="ib" id="bNew">جديد</button><button class="ib" id="bCol">الألوان</button><button class="ib" id="b3d">3D</button><button class="ib" id="bShare">مشاركة</button></div>
 <div id="unit">الوحدة: مم &nbsp;·&nbsp; منظر من الداخل</div>
 <div id="cv"><canvas id="c"></canvas><div id="hint">اختر «مستطيل» ثم اسحب على الشاشة لرسم الإطار</div></div>
 <div id="selbar"></div>
 <details id="info"><summary>بيانات الشباك</summary><div class="kv" id="kv"></div></details>
 <div id="tools"></div>
 <div id="tabs"></div>
-<div id="modal"><div id="sheet"></div></div><div id="toast"></div>
+<div id="v3"><div class="bar"><button class="ib" id="v3x">رجوع</button><b>معاينة 3D</b><button class="ib" id="v3i">من الداخل</button><button class="ib" id="v3o">من الخارج</button></div><div id="v3c"></div><div id="v3p"></div></div><div id="modal"><div id="sheet"></div></div><div id="toast"></div>
 </div>
 <script>
 'use strict';
@@ -244,9 +244,9 @@ function refresh(){save();doLay();buildUI();kvUpdate();draw()}
 const FC=[['#f4f4f2','أبيض RAL 9016'],['#3f4a55','فحمي RAL 7016'],['#1a1a1a','أسود RAL 9005'],['#8a6a4a','بني تقديري'],['#c9a227','ذهبي تقديري'],['#b8bcc2','فضي ألمنيوم'],['#6b4a32','خشبي غامق تقديري'],['#d9c7a3','كريمي تقديري']];
 const GC=[['#cfe7ee','شفاف'],['#a9c9cf','أخضر فاتح تقديري'],['#7f96a3','رمادي (Grey) تقديري'],['#4a6070','برونز/داكن تقديري'],['#e8eef2','مصنفر تقديري']];
 function colorSheet(){const s=$('#sheet');
- s.innerHTML='<h3>لون الإطار</h3><div class="sw" id="fcs"></div><div class="row"><span>لون حر</span><input type="color" id="fcc" value="'+S.fc+'"></div><h3>لون الزجاج</h3><div class="sw" id="gcs"></div><div class="row"><span>لون حر</span><input type="color" id="gcc" value="'+S.gc+'"></div><p class="note">الألوان التقديرية ليست مطابقة لكتالوج المصنع.</p><button class="btn on" id="done" style="width:100%">تم</button>';
+ s.innerHTML='<h3>لون الإطار</h3><div class="sw" id="fcs"></div><div class="row"><span>لون حر</span><input type="color" id="fcc" value="'+S.fc+'"></div><h3>لون الزجاج</h3><div class="sw" id="gcs"></div><div class="row"><span>لون حر</span><input type="color" id="gcc" value="'+S.gc+'"></div><h3>لون الوجه الخارجي (3D)</h3><div class="sw" id="fos"></div><button class="btn" id="fosame" style="width:100%;margin-bottom:8px">نفس لون الداخل</button><p class="note">الألوان التقديرية ليست مطابقة لكتالوج المصنع.</p><button class="btn on" id="done" style="width:100%">تم</button>';
  const mk=(id,arr,key,nk)=>{arr.forEach(a=>{const b=document.createElement('button');b.style.background=a[0];b.textContent=a[1];if(S[key]===a[0])b.className='on';b.onclick=()=>{snap();S[key]=a[0];S[nk]=a[1];colorSheet();refresh()};$(id).appendChild(b)})};
- mk('#fcs',FC,'fc','fn');mk('#gcs',GC,'gc','gn');
+ mk('#fcs',FC,'fc','fn');FC.forEach(a=>{const b=document.createElement('button');b.style.background=a[0];b.textContent=a[1];if(S.fo===a[0])b.className='on';b.onclick=()=>{snap();S.fo=a[0];colorSheet();refresh()};$('#fos').appendChild(b)});$('#fosame').onclick=()=>{snap();delete S.fo;colorSheet();refresh()};mk('#gcs',GC,'gc','gn');
  $('#fcc').oninput=e=>{S.fc=e.target.value;S.fn='لون مخصص '+S.fc;draw()};$('#fcc').onchange=()=>{refresh()};
  $('#gcc').oninput=e=>{S.gc=e.target.value;S.gn='لون مخصص';draw()};$('#gcc').onchange=()=>{refresh()};
  $('#done').onclick=()=>$('#modal').style.display='none';$('#modal').style.display='flex'}
@@ -264,7 +264,56 @@ function shareSheet(){if(!S.w){toast('ارسم شباكًا أولًا');return}
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redoF;$('#bCol').onclick=colorSheet;$('#bShare').onclick=shareSheet;
 $('#bNew').onclick=()=>{if(S.w&&!confirm('بدء رسم جديد؟ (يمكن التراجع)'))return;snap();S=Object.assign(fresh(),{fc:S.fc,fn:S.fn,gc:S.gc,gn:S.gn});sel=null;tool={t:'rect'};tab='frame';refresh()};
 $('#modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')$('#modal').style.display='none'});
-$('#b3d').onclick=()=>toast('3D قريبًا');
+$('#b3d').onclick=open3d;
+
+// ---------- 3D
+let T3=null,OC=null,R3=null,SC3=null,CAM=null,CTL=null;
+async function open3d(){if(!S.w){toast('ارسم شباكًا أولًا');return}
+ $('#v3').style.display='flex';$('#v3p').textContent='جاري تحميل 3D...';
+ if(!T3){try{T3=await import('three');OC=(await import('three/addons/controls/OrbitControls.js')).OrbitControls}catch(e){$('#v3p').textContent='تعذر تحميل مكتبة 3D (يلزم إنترنت)';return}}
+ if(!R3){R3=new T3.WebGLRenderer({antialias:true});R3.setPixelRatio(Math.min(2,devicePixelRatio));$('#v3c').appendChild(R3.domElement);R3.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%'}
+ build3();v3Panel();view3('in')}
+function v3Panel(){const p=$('#v3p');p.innerHTML='<div class="note">لون الوجه:</div><div class="sw" id="s3"></div><div class="row"><button class="btn on" id="p3i" style="flex:1">تلوين الداخل</button><button class="btn" id="p3o" style="flex:1">تلوين الخارج</button></div><div class="note">اسحب للتدوير، بإصبعين للتكبير. الإكسسوار يظهر من الداخل فقط.</div>';
+ let which='i';const fill=()=>{$('#s3').innerHTML='';FC.forEach(a=>{const b=document.createElement('button');b.style.background=a[0];b.textContent=a[1];b.onclick=()=>{snap();if(which==='i'){S.fc=a[0];S.fn=a[1]}else S.fo=a[0];save();build3();kvUpdate();draw()};$('#s3').appendChild(b)})};fill();
+ $('#p3i').onclick=()=>{which='i';$('#p3i').className='btn on';$('#p3o').className='btn'};$('#p3o').onclick=()=>{which='o';$('#p3o').className='btn on';$('#p3i').className='btn'}}
+function view3(side){const W=S.w*.001,H=S.h*.001,d=Math.max(W,H)*1.9+.6;CAM.position.set(W*.25,H*.1,side==='in'?d:-d);CTL.target.set(0,0,0);CTL.update();rend3()}
+function rend3(){const r=$('#v3c').getBoundingClientRect();R3.setSize(r.width,r.height,false);CAM.aspect=r.width/r.height;CAM.updateProjectionMatrix();R3.render(SC3,CAM)}
+function build3(){const T=T3,M=.001;
+ if(!SC3){SC3=new T.Scene();SC3.background=new T.Color('#dfe7f0');CAM=new T.PerspectiveCamera(40,1,.05,60);CTL=new OC(CAM,R3.domElement);CTL.enableDamping=false;CTL.addEventListener('change',rend3);
+  SC3.add(new T.HemisphereLight('#ffffff','#9aa7b5',1.15));const dl=new T.DirectionalLight('#ffffff',1.4);dl.position.set(2,4,5);SC3.add(dl);const dl2=new T.DirectionalLight('#ffffff',.6);dl2.position.set(-3,2,-5);SC3.add(dl2);addEventListener('resize',()=>{if($('#v3').style.display==='flex')rend3()})}
+ SC3.children.filter(o=>o.userData.rd).forEach(o=>SC3.remove(o));
+ const root=new T.Group();root.userData.rd=1;SC3.add(root);
+ const W=S.w,H=S.h,ci=new T.MeshStandardMaterial({color:S.fc,roughness:.45,metalness:.35}),co=new T.MeshStandardMaterial({color:S.fo||S.fc,roughness:.45,metalness:.35});
+ const gm=new T.MeshStandardMaterial({color:S.gc,transparent:true,opacity:.38,roughness:.05,metalness:.1,side:T.DoubleSide}),dk=new T.MeshStandardMaterial({color:'#222',roughness:.5,metalness:.5}),hm=new T.MeshStandardMaterial({color:'#c9ccd1',roughness:.25,metalness:.9});
+ function box(x,y,w,h,z0,z1,mat){if(w<=0||h<=0)return;const m=new T.Mesh(new T.BoxGeometry(w*M,h*M,(z1-z0)*M),mat);m.position.set((x+w/2-W/2)*M,(H/2-(y+h/2))*M,(z0+z1)/2*M);root.add(m);return m}
+ function mem(x,y,w,h,z0,z1,tag){const z=(z0+z1)/2;box(x,y,w,h,z0,z,co);box(x,y,w,h,z,z1,ci)}
+ // frame
+ const D0=-36,D1=36;mem(0,0,W,FW,D0,D1);mem(0,H-FW,W,FW,D0,D1);mem(0,FW,FW,H-2*FW,D0,D1);mem(W-FW,FW,FW,H-2*FW,D0,D1);
+ // mullions
+ (function w(n,x,y,wd,h){if(!n.s)return;if(n.s==='v'){mem(x+n.p-MW/2,y+(y<1?FW:MW/2),MW,h-(y<1?FW:MW/2)-(y+h>H-1?FW:MW/2),D0,D1);w(n.a,x,y,n.p,h);w(n.b,x+n.p,y,wd-n.p,h)}else{mem(x+(x<1?FW:MW/2),y+n.p-MW/2,wd-(x<1?FW:MW/2)-(x+wd>W-1?FW:MW/2),MW,D0,D1);w(n.a,x,y,wd,n.p);w(n.b,x,y+n.p,wd,h-n.p)}})(S.root,0,0,W,H);
+ doLay();
+ leaves.forEach(l=>{const g=glassRect(l),k=l.n.k;let ix=g.x,iy=g.y,iw=g.w,ih=g.h;
+  if(OPENS.has(k)){const s=SW,z0=-26,z1=26;mem(g.x,g.y,g.w,s,z0,z1);mem(g.x,g.y+g.h-s,g.w,s,z0,z1);mem(g.x,g.y+s,s,g.h-2*s,z0,z1);mem(g.x+g.w-s,g.y+s,s,g.h-2*s,z0,z1);ix+=s;iy+=s;iw-=2*s;ih-=2*s;
+   // handle: inside only (z>0)
+   if(k!=='slide'&&k!=='fold'){const dd=l.n.d||'L';const hs=k==='dsash'?[[g.x+g.w/2-s/2-20,0],[g.x+g.w/2+s/2+20,0]]:(dd==='L'?[[g.x+g.w-s/2,1]]:dd==='R'?[[g.x+s/2,1]]:[]);hs.forEach(h=>{const m=new T.Mesh(new T.BoxGeometry(22*M,120*M,18*M),hm);m.position.set((h[0]-W/2)*M,(H/2-(g.y+g.h/2))*M,38*M);root.add(m);const b=new T.Mesh(new T.BoxGeometry(40*M,40*M,10*M),hm);b.position.set((h[0]-W/2)*M,(H/2-(g.y+g.h/2))*M,30*M);root.add(b)})}
+  }
+  if(k==='panel'){box(g.x,g.y,g.w,g.h,-14,14,ci);box(g.x+25,g.y+25,g.w-50,g.h-50,14,18,ci);box(g.x+25,g.y+25,g.w-50,g.h-50,-18,-14,co);return}
+  // glass pane
+  if(k!=='fsecu')box(ix,iy,iw,ih,-3,3,gm);
+  if(k==='glass'||k==='fscreen'||k==='flouver'||k==='fsecu'||k==='rack'||k==='rail'){mem(ix-10,iy-10,iw+20,10,-14,14);}
+  if(k==='screen'||k==='fscreen'){const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d');q.strokeStyle='#444';q.lineWidth=2;q.strokeRect(0,0,64,64);const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(iw/14,ih/14);const m=new T.Mesh(new T.PlaneGeometry(iw*M,ih*M),new T.MeshBasicMaterial({map:tx,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false}));m.position.set((ix+iw/2-W/2)*M,(H/2-(iy+ih/2))*M,-12*M);root.add(m)}
+  if(k==='louver'||k==='flouver'){const n=Math.max(3,Math.floor(ih/55));for(let i=0;i<n;i++){const m=new T.Mesh(new T.BoxGeometry(iw*M,50*M,4*M),i%2?co:ci);m.position.set((ix+iw/2-W/2)*M,(H/2-(iy+(i+.5)*ih/n))*M,0);m.rotation.x=.55;root.add(m)}}
+  if(k==='secu'||k==='fsecu'){const n=Math.max(2,Math.floor(iw/110));for(let i=0;i<n;i++){const m=new T.Mesh(new T.CylinderGeometry(5*M,5*M,ih*M,8),dk);m.position.set((ix+(i+.5)*iw/n-W/2)*M,(H/2-(iy+ih/2))*M,-18*M);root.add(m)}box(ix,iy+ih/2-5,iw,10,-23,-13,dk)}
+  if(k==='rack'){for(let i=1;i<4;i++)box(ix,iy+ih*i/4-4,iw,8,-8,8,dk)}
+  if(k==='rail'){box(ix,iy,iw,30,-18,18,hm)}
+  if(k==='slide'){box(ix+iw/2-20,iy,40,ih,-22,22,ci)}
+  if(k==='fold'){for(let i=1;i<4;i++)box(ix+iw*i/4-8,iy,16,ih,-20,20,ci)}
+  const g2=l.n.g;if(g2){const vs=g2===1?[.5]:[1/3,2/3],hs=g2===1?[.5]:g2===2?[]:[.5];vs.forEach(f=>box(ix+iw*f-10,iy,20,ih,-12,12,ci));hs.forEach(f=>box(ix,iy+ih*f-10,iw,20,-12,12,ci))}
+ });
+ // floor + back wall hint
+ const fl=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshStandardMaterial({color:'#c7ced8',roughness:.9}));fl.rotation.x=-Math.PI/2;fl.position.y=-H/2*M-.3;root.add(fl);
+ if(R3)rend3()}
+$('#v3x').onclick=()=>$('#v3').style.display='none';$('#v3i').onclick=()=>view3('in');$('#v3o').onclick=()=>view3('out');
 addEventListener('resize',resize);
 if(!S.w)tool={t:'rect'};
 buildUI();kvUpdate();setTimeout(()=>{resize();refresh()},0);
