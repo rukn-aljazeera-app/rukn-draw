@@ -244,17 +244,30 @@ function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=(n>>16)+a,g=(n>>8&
 function draw(){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,CW,CH);dimHits=[];
  if(drag&&drag.mode==='frame'){drawGhost();return}
  render(cx,{sel:true,hits:dimHits,grid:!S.w});
+ if(S.w)drawRS();
  $('#hint').style.display=S.w?'none':'block'}
 function drawGhost(){cx.strokeStyle='#eef1f6';const d=drag;const w=Math.abs(d.x1-d.x0)*GHOST,h=Math.abs(d.y1-d.y0)*GHOST;
  const x=Math.min(d.x0,d.x1),y=Math.min(d.y0,d.y1);cx.fillStyle='rgba(15,42,77,.08)';cx.fillRect(x,y,Math.abs(d.x1-d.x0),Math.abs(d.y1-d.y0));cx.strokeStyle='#0f2a4d';cx.lineWidth=3;cx.strokeRect(x,y,Math.abs(d.x1-d.x0),Math.abs(d.y1-d.y0));
  cx.fillStyle='#0f2a4d';cx.font='700 22px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(snap10(w)+' × '+snap10(h),x+Math.abs(d.x1-d.x0)/2,y+Math.abs(d.y1-d.y0)/2)}
 const GHOST=4;function snap10(v){return Math.max(0,Math.round(v/10)*10)}
+
+// ---------- frame resize handles
+function rsH(){const r=[{id:'r',x:X(S.w)+14,y:Y(S.h/2)},{id:'b',x:X(S.w/2),y:Y(S.h)+14},{id:'c',x:X(S.w)+14,y:Y(S.h)+14}];return r}
+function drawRS(){if(drag&&drag.mode==='rs'&&drag.tip==null&&false)return;
+ rsH().forEach(h=>{cx.beginPath();cx.arc(h.x,h.y,9,0,7);cx.fillStyle='#c9a227';cx.fill();cx.strokeStyle='#0f2a4d';cx.lineWidth=2;cx.stroke()});
+ if(drag&&drag.mode==='rs'){const t=S.w+' × '+S.h+' مم';cx.font='700 15px system-ui';const w=cx.measureText(t).width+20;const x=Math.min(CW-w-4,Math.max(4,X(S.w)-w)),y=Math.max(4,Y(0)-38);cx.fillStyle='#0f2a4d';cx.fillRect(x,y,w,28);cx.fillStyle='#c9a227';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,x+w/2,y+14)}}
+function scaleTree(n,ow,oh,nw,nh){if(n.s==='v'){const np=Math.round(n.p*nw/ow/10)*10;const ob=ow-n.p;scaleTree(n.a,n.p,oh,np,nh);scaleTree(n.b,ob,oh,nw-np,nh);n.p=np}else if(n.s==='h'){const np=Math.round(n.p*nh/oh/10)*10;const ob=oh-n.p;scaleTree(n.a,ow,n.p,nw,np);scaleTree(n.b,ow,ob,nw,nh-np);n.p=np}}
+function rsApply(nw,nh){const b=JSON.parse(drag.base);nw=Math.max(300,Math.round(nw/10)*10);nh=Math.max(300,Math.round(nh/10)*10);if(S.shape==='round'){const m=Math.max(nw,nh);nw=m;nh=m}
+ scaleTree(b.root,b.w,b.h,nw,nh);b.w=nw;b.h=nh;S=b;_sp=null}
+let _raf=0;function drawSoon(){if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;draw()})}
 // ---------- input
 function pt(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,moved:false,mode:null};
+ if(S.w){const h=rsH().find(h=>Math.hypot(h.x-p.x,h.y-p.y)<20);if(h){drag.mode='rs';drag.ax=h.id;drag.base=JSON.stringify(S);drag.w0=S.w;drag.h0=S.h;return}}
  if(tool.t==='rect'&&(!S.w||true)&&!dimAt(p))drag.mode='frame'});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);drag.x1=p.x;drag.y1=p.y;if(Math.hypot(p.x-drag.x0,p.y-drag.y0)>7)drag.moved=true;if(drag.mode==='frame'&&drag.moved)draw()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);drag.x1=p.x;drag.y1=p.y;if(Math.hypot(p.x-drag.x0,p.y-drag.y0)>7)drag.moved=true;if(drag.mode==='frame'&&drag.moved)draw();if(drag.mode==='rs'){drag.moved=true;const dx=(p.x-drag.x0)/view.sc,dy=(p.y-drag.y0)/view.sc;rsApply(drag.w0+(drag.ax!=='b'?dx:0),drag.h0+(drag.ax!=='r'?dy:0));drawSoon()}});
 cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const p=pt(e);
+ if(d.mode==='rs'){if(d.moved){const fin=JSON.stringify(S);S=JSON.parse(d.base);snap();S=JSON.parse(fin);_sp=null;fit();toast('الحجم '+S.w+' × '+S.h+' مم');refresh()}return}
  if(d.mode==='frame'&&d.moved){let w=snap10(Math.abs(d.x1-d.x0)*GHOST),h=snap10(Math.abs(d.y1-d.y0)*GHOST);if(w<300||h<300){toast('الحجم صغير جدًا، اسحب أكثر');draw();return}
   if(tool.shape==='round'){const m=Math.max(w,h);h=m;w=m}
   snap();S.shape=tool.shape||'rect';if(S.shape==='semi'||S.shape==='arch'){}S.w=w;S.h=h;S.root={k:'glass'};S.ann=[];sel=null;fit();toast('الإطار '+w+' × '+h+' مم');tool={t:'sel'};refresh();return}
