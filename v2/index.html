@@ -115,7 +115,7 @@ function hit(mx,my){return leaves.find(l=>mx>=l.x&&mx<=l.x+l.w&&my>=l.y&&my<=l.y
 // ---------- view
 let cv=$('#c'),cx=cv.getContext('2d'),CW=0,CH=0,DPR=1;
 function resize(){const r=$('#cv').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);CW=r.width;CH=r.height;cv.width=CW*DPR;cv.height=CH*DPR;fit();draw()}
-function fit(){if(!S.w)return;const mx=84,mt=96,mb=70;view.sc=Math.max(.02,Math.min((CW-mx-24)/S.w,(CH-mt-mb)/S.h));view.ox=mx+((CW-mx-24)-S.w*view.sc)/2;view.oy=mt+((CH-mt-mb)-S.h*view.sc)/2}
+function fit(){if(!S.w)return;const mx=84,mt=96,mb=70,wt=S.wall?S.wall.t:0,ew=S.w+2*wt,eh=S.h+2*wt;view.sc=Math.max(.02,Math.min((CW-mx-24)/ew,(CH-mt-mb)/eh));view.ox=mx+((CW-mx-24)-ew*view.sc)/2+wt*view.sc;view.oy=mt+((CH-mt-mb)-eh*view.sc)/2+wt*view.sc}
 const X=v=>view.ox+v*view.sc,Y=v=>view.oy+v*view.sc,SC=v=>v*view.sc;
 function dimLine(c,x1,y1,x2,y2,txt,vert,fs,hits,cb){
  c.strokeStyle='#111';c.fillStyle='#111';c.lineWidth=1.2;c.font=fs+'px system-ui,Arial';c.textAlign='center';c.textBaseline='middle';
@@ -131,6 +131,7 @@ function render(c,o){ // o:{sel,hits}
  if(o.grid){c.strokeStyle='#eef1f6';c.lineWidth=1;for(let x=0;x<CW;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,CH);c.stroke()}for(let y=0;y<CH;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(CW,y);c.stroke()}}
  if(!S.w)return;
  const W=S.w,H=S.h;
+ drawWall(c,W,H);
  // frame body
  const SH=shaped(),PP=SH?polys():null;
  const pth=(P)=>{c.beginPath();P.forEach((q,i)=>i?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.closePath()};
@@ -251,6 +252,21 @@ function drawGhost(){cx.strokeStyle='#eef1f6';const d=drag;const w=Math.abs(d.x1
  cx.fillStyle='#0f2a4d';cx.font='700 22px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(snap10(w)+' × '+snap10(h),x+Math.abs(d.x1-d.x0)/2,y+Math.abs(d.y1-d.y0)/2)}
 const GHOST=4;function snap10(v){return Math.max(0,Math.round(v/10)*10)}
 
+
+function drawWall(c,W,H){const w=S.wall;if(!w||!w.sides)return;const t=w.t,sd=w.sides,T=sd.includes('t')?t:0,B=sd.includes('b')?t:0,L=sd.includes('l')?t:0,R=sd.includes('r')?t:0;
+ const rs=[];if(L)rs.push([-L,-T,L,H+T+B]);if(R)rs.push([W,-T,R,H+T+B]);if(T)rs.push([-L,-T,W+L+R,T]);if(B)rs.push([-L,H,W+L+R,B]);
+ if(shaped())rs.push([0,0,W,H]);
+ c.save();c.beginPath();rs.forEach(r=>c.rect(X(r[0]),Y(r[1]),SC(r[2]),SC(r[3])));c.clip();
+ c.fillStyle='#e4dfd3';c.fillRect(X(-t),Y(-t),SC(W+2*t),SC(H+2*t));
+ c.strokeStyle='rgba(90,80,60,.45)';c.lineWidth=1;c.beginPath();const st=Math.max(8,SC(60));for(let k=-SC(H+2*t);k<SC(W+2*t);k+=st){c.moveTo(X(-t)+k,Y(-t)+SC(H+2*t));c.lineTo(X(-t)+k+SC(H+2*t),Y(-t))}c.stroke();
+ c.restore();
+ c.strokeStyle='#6d6450';c.lineWidth=1.5;c.beginPath();
+ if(L){c.moveTo(X(-L),Y(-T));c.lineTo(X(-L),Y(H+B))}if(R){c.moveTo(X(W+R),Y(-T));c.lineTo(X(W+R),Y(H+B))}if(T){c.moveTo(X(-L),Y(-T));c.lineTo(X(W+R),Y(-T))}if(B){c.moveTo(X(-L),Y(H+B));c.lineTo(X(W+R),Y(H+B))}c.stroke()}
+function wallSet(f){if(!S.w){toast('ارسم الإطار أولًا');return}snap();f();fit();refresh()}
+function wallSide(k){wallSet(()=>{const w=S.wall||(S.wall={sides:'',t:200});w.sides=w.sides.includes(k)?w.sides.replace(k,''):w.sides+k;if(!w.sides)S.wall=null})}
+function wallAll(){wallSet(()=>{S.wall={sides:'tblr',t:(S.wall&&S.wall.t)||200}})}
+function wallCorner(){wallSet(()=>{S.wall={sides:'lb',t:(S.wall&&S.wall.t)||200}})}
+function wallT(t){wallSet(()=>{if(!S.wall)S.wall={sides:'tblr',t};S.wall.t=t})}
 // ---------- frame resize handles
 function rsH(){const r=[{id:'r',x:X(S.w)+14,y:Y(S.h/2)},{id:'b',x:X(S.w/2),y:Y(S.h)+14},{id:'c',x:X(S.w)+14,y:Y(S.h)+14}];return r}
 function drawRS(){if(drag&&drag.mode==='rs'&&drag.tip==null&&false)return;
@@ -304,13 +320,14 @@ function askLeaf(l,a){ask(a==='w'?'عرض الخانة (مم)':'ارتفاع ا�
 function askText(mx,my){const s=$('#sheet');s.innerHTML='<h3>نص توضيحي</h3><input id="inp" type="text" value=""><div class="row"><button class="btn on" id="ok" style="flex:1">إضافة</button><button class="btn" id="no" style="flex:1">إلغاء</button></div>';$('#modal').style.display='flex';const i=$('#inp');setTimeout(()=>i.focus(),50);
  $('#ok').onclick=()=>{const t=i.value.trim();$('#modal').style.display='none';if(t){snap();S.ann.push({x:mx,y:my,t});refresh()}};$('#no').onclick=()=>$('#modal').style.display='none'}
 // ---------- UI
-const TABS=[['frame','الإطار'],['mull','القواطع'],['sash','الدرف'],['fill','التعبئة'],['grille','الشبك'],['note','تعليق']];
+const TABS=[['frame','الإطار'],['mull','القواطع'],['sash','الدرف'],['fill','التعبئة'],['grille','الشبك'],['wall','الجدار'],['note','تعليق']];
 const TOOLS={
  frame:Object.keys(SHAPES).map(k=>['sh_'+k,SHAPES[k],()=>tool={t:'rect',shape:k}]),
  mull:[['mull','قاطع رأسي',()=>tool={t:'mull'}],['mullh','قاطع أفقي',()=>tool={t:'mullh'}],['eq2','تقسيم 2 رأسي',()=>tool={t:'eq',n:2,o:'v'}],['eq3','تقسيم 3 رأسي',()=>tool={t:'eq',n:3,o:'v'}],['eq4','تقسيم 4 رأسي',()=>tool={t:'eq',n:4,o:'v'}],['eqh2','تقسيم 2 أفقي',()=>tool={t:'eq',n:2,o:'h'}],['del','حذف قاطع',()=>tool={t:'del'}]],
  sash:['sash','dsash','screen','secu','louver','slide','fold'].map(k=>['k_'+k,KIND[k],()=>tool={t:'kind',k}]),
  fill:['glass','fscreen','flouver','fsecu','panel','rack','rail'].map(k=>['k_'+k,KIND[k],()=>tool={t:'kind',k}]),
  grille:[[1,'شبك 1 (صليب)'],[2,'شبك 2 (أعمدة)'],[3,'شبك 3 (شبكة)'],[0,'بدون شبك']].map(a=>['g'+a[0],a[1],()=>tool={t:'grille',g:a[0]}]),
+ wall:[['wa','جدار كامل',()=>wallAll()],['wc','جدار ركن (يسار + أسفل)',()=>wallCorner()],['wl','يسار',()=>wallSide('l')],['wr','يمين',()=>wallSide('r')],['wt','أعلى',()=>wallSide('t')],['wb','أسفل',()=>wallSide('b')],['w10','سماكة 100',()=>wallT(100)],['w20','سماكة 200',()=>wallT(200)],['w30','سماكة 300',()=>wallT(300)],['wx','إزالة الجدار',()=>wallSet(()=>{S.wall=null})]],
  note:[['text','نص توضيحي',()=>tool={t:'text'}],['clr','مسح التعليقات',()=>{if(S.ann.length){snap();S.ann=[];refresh()}}]]
 };
 function toolId(){return tool.t==='rect'?'sh_'+(tool.shape||'rect'):tool.t==='kind'?'k_'+tool.k:tool.t==='grille'?'g'+tool.g:tool.t==='eq'?'eq'+(tool.o==='h'?'h':'')+tool.n:tool.t}
