@@ -140,7 +140,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
       <button data-view="sheet" type="button">ورقة البند</button>
     </div>
     <div id="view2d" class="sheetWrap"><div id="sheet"></div><div class="facts" id="facts"></div><div id="secBox"></div></div>
-    <div id="viewSheet" style="display:none"><div id="sheetPage"></div><p class="hint">ورقة A4 بنفس تقسيم رسم البند: بيانات البند، الرسم بالمقياس، سلاسل المقاسات، جدول العناصر، منظور 3D.</p></div>
+    <div id="viewSheet" style="display:none"><div id="sheetPage"></div><p class="hint">ورقة A4 بنفس تقسيم رسم البند: بيانات البند، الرسم بالمقياس، سلاسل المقاسات، أربع مناظير 3D، دليل الإكسسوارات.</p></div>
     <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button><button id="b3Img" type="button">صورة 3D هندسية PNG</button><button id="b3AI" type="button" style="grid-column:1/-1">صورة واقعية بالذكاء الاصطناعي (تقريبية)</button></div><div id="aiBox" style="display:none;margin-top:8px"><p class="hint" id="aiMsg"></p><div id="aiImgs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div class="tools" id="aiAct" style="display:none;margin-top:6px"><button id="aiDl" type="button">تنزيل الصورة الواقعية</button></div></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير.</p></div>
   </section>
 
@@ -799,7 +799,7 @@ function composeLegacy(bare){
   tb+=T(cx,titleTop+FS*1.55,FIRM.name,FS*1.12,'tx');
   tb+=T(cx,titleTop+FS*2.9,t.name+' — '+fmt(sz.w)+' × '+fmt(sz.h)+' مم',FS*0.86,'tx');
   tb+=T(cx,titleTop+FS*4.15,`س.ت ${FIRM.cr} · الرقم الضريبي ${FIRM.vat} · ${FIRM.tel} · ${todayStr()}`,FS*0.6,'note');
-  tb+=T(cx,titleTop+FS*5.25,'رسم توضيحي لأغراض العرض والتسعير — ليس رسم تصنيع',FS*0.6,'note');
+  tb+=T(cx,titleTop+FS*5.25,'رسم توضيحي لأغراض العرض — ليس رسم تصنيع',FS*0.6,'note');
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${nf(vbW)} ${nf(vbH)}" width="${nf(vbW)}" height="${nf(vbH)}" font-family="system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif" direction="rtl">
   <rect x="0" y="0" width="${nf(vbW)}" height="${nf(vbH)}" fill="#ffffff"/>
   ${svgStyle()}
@@ -1205,7 +1205,7 @@ function sheetSVG(it,snap,pg,total,project,client){
     s.push(T_(10,21,'العميل: '+(client||'—'),2.9,{a:'start'}));
     s.push(`<path d="M10 25.5H200" stroke="#0f2a4d" stroke-width="0.4"/>`);
     // مربع البند
-    s.push(`<rect x="10" y="28" width="190" height="169" fill="none" stroke="#111" stroke-width="0.3"/><rect x="10" y="28" width="190" height="6.5" fill="#eef1f5" stroke="#111" stroke-width="0.3"/>`);
+    s.push(`<rect x="10" y="28" width="190" height="132" fill="none" stroke="#111" stroke-width="0.3"/><rect x="10" y="28" width="190" height="6.5" fill="#eef1f5" stroke="#111" stroke-width="0.3"/>`);
     const no=String((it.no||1)).padStart(3,'0');
     s.push(T_(198,32.6,'البند: '+no,3.4,{w:800}));
     const R1=40.5,R2=46.2,R3=51.9,R4=57.6,lb='#555';
@@ -1216,7 +1216,7 @@ function sheetSVG(it,snap,pg,total,project,client){
     row(R4,'اللون:',ralName(META.ral),'الزجاج:',((pm&&pm.gspec)||META.glass)+' مم — '+gcolOf().n);
     s.push(`<path d="M10 61H200" stroke="#111" stroke-width="0.2"/>`);
     // الرسم
-    const ax=10,ay=62,aw=190,ah=134;
+    const ax=10,ay=62,aw=190,ah=98;
     if(pm){
       const fwMax=aw-18-40,fhMax=ah-5-20;
       const N=chooseScale(sz.w,sz.h,fwMax,fhMax);
@@ -1224,42 +1224,40 @@ function sheetSVG(it,snap,pg,total,project,client){
       const x0=ax+16+(fwMax-pw)/2,y0=ay+5+(fhMax-ph)/2;
       const d=drawPos2D(pm,N,'sheet');
       s.push(`<g transform="translate(${nf(x0)},${nf(y0)}) scale(${(1/N).toFixed(6)})" font-family="system-ui,Tahoma,Arial,sans-serif" direction="ltr">${d.body}</g>`);
-      s.push(T_(198,188.5,'المقياس: 1:'+N,2.9));
-      s.push(T_(12,193,'خط متقطع = فتح للخارج · خط متصل = فتح للداخل · المقبض دائمًا من الداخل',2.3,{a:'start',c:'#555'}));
-      s.push(T_(198,193,'المنظر: من الخارج',2.9));
+      s.push(T_(198,153.5,'المقياس: 1:'+N,2.9));
+      s.push(T_(12,158,'خط متقطع = فتح للخارج · خط متصل = فتح للداخل · المقبض دائمًا من الداخل',2.3,{a:'start',c:'#555'}));
+      s.push(T_(198,158,'المنظر: من الخارج',2.9));
     } else {
       const lg=composeLegacy(true);
       const [vw,vh]=lg.vb,sc=Math.min((aw-8)/vw,(ah-8)/vh);
       const w=vw*sc,h=vh*sc,x0=ax+(aw-w)/2,y0=ay+(ah-h)/2;
       s.push(`<svg x="${nf(x0)}" y="${nf(y0)}" width="${nf(w)}" height="${nf(h)}" viewBox="0 0 ${nf(vw)} ${nf(vh)}">${lg.inner}</svg>`);
-      s.push(T_(198,193,'المنظر: من الخارج',2.9));
+      s.push(T_(198,158,'المنظر: من الخارج',2.9));
     }
-    // جدول العناصر
-    const ty=199;
-    const rows=pm?groupRows(pm.rows_ins):[];
-    const maxR=3,shown=rows.slice(0,maxR);
-    const rh=5.2;
-    const tH=6+Math.max(1,shown.length+(rows.length>maxR?1:0))*rh;
-    s.push(`<rect x="10" y="${ty}" width="190" height="${nf(tH)}" fill="none" stroke="#111" stroke-width="0.3"/><rect x="10" y="${ty}" width="190" height="6" fill="#eef1f5" stroke="#111" stroke-width="0.3"/>`);
-    s.push(T_(198,ty+4.2,'رقم',2.8,{w:800}),T_(186,ty+4.2,'الوصف',2.8,{w:800}),T_(78,ty+4.2,'العرض [مم]',2.8,{w:800}),T_(48,ty+4.2,'الارتفاع [مم]',2.8,{w:800}));
-    if(!rows.length)s.push(T_(186,ty+6+3.8,pm?'لا توجد عناصر قابلة للفتح — زجاج ثابت':'—',2.8));
-    shown.forEach((r,i)=>{
-      const y=ty+6+3.8+i*rh;
-      const ids=r.ids.length>3?r.ids[0]+'–'+r.ids[r.ids.length-1]:r.ids.join('،');
-      s.push(T_(198,y,ids,2.8),T_(186,y,r.desc+(r.ids.length>1?'  ×'+r.ids.length:''),2.8),T_(78,y,fmt(r.w),2.8),T_(48,y,fmt(r.h),2.8));
-    });
-    if(rows.length>maxR)s.push(T_(186,ty+6+3.8+maxR*rh,'… و '+(rows.length-maxR)+' بند آخر',2.6,{c:'#555'}));
-    // 3D
-    const iy=229,ih=56;
-    s.push(`<rect x="10" y="${iy}" width="190" height="${ih}" fill="#e9eef5" stroke="#111" stroke-width="0.3"/>`);
-    if(snap&&snap.length){const LB=['من الخارج — مقفول','من الخارج — مفتوح','من الداخل — مقفول','من الداخل — مفتوح'];
-      snap.forEach((im,i)=>{const x0=10+i*47.5;if(!im)return;s.push(`<image href="${im}" x="${x0}" y="${iy}" width="47.5" height="${ih}" preserveAspectRatio="xMidYMid slice"/>`);s.push(`<rect x="${x0}" y="${iy+ih-4.6}" width="47.5" height="4.6" fill="#fff" fill-opacity=".85"/>`);s.push(T_(x0+23.75,iy+ih-1.4,LB[i],2.5,{a:'middle',w:700}));if(i)s.push(`<line x1="${x0}" y1="${iy}" x2="${x0}" y2="${iy+ih}" stroke="#111" stroke-width="0.2"/>`);});}
-    else s.push(T_(105,iy+ih/2,'معاينة 3D',3,{a:'middle',c:'#8a96a8'}));
-    s.push(T_(198,iy+4.5,'منظور 3D',2.6,{c:'#fff',w:700}));
+    // منظور 3D: أربع صور كبيرة 2x2
+    const iy=162,cw=95,ch=52,LB=['من الخارج — مقفول','من الخارج — مفتوح','من الداخل — مقفول','من الداخل — مفتوح'];
+    s.push(`<rect x="10" y="${iy}" width="190" height="${ch*2+1}" fill="#0f2a4d"/>`);
+    for(let i=0;i<4;i++){const x0=10+(i%2)*cw,y0=iy+Math.floor(i/2)*(ch+1),im=snap&&snap[i];
+      s.push(`<rect x="${x0+0.5}" y="${y0+0.5}" width="${cw-1}" height="${ch-0.5}" fill="#e9eef5"/>`);
+      if(im)s.push(`<image href="${im}" x="${x0+0.5}" y="${y0+0.5}" width="${cw-1}" height="${ch-0.5}" preserveAspectRatio="xMidYMid slice"/>`);
+      else s.push(T_(x0+cw/2,y0+ch/2,'معاينة 3D',3,{a:'middle',c:'#8a96a8'}));
+      s.push(`<rect x="${x0+0.5}" y="${y0+ch-5}" width="${cw-1}" height="4.5" fill="#0f2a4d" fill-opacity=".82"/>`);
+      s.push(T_(x0+cw/2,y0+ch-1.8,LB[i],2.7,{a:'middle',c:'#fff',w:700}));}
+    // دليل الإكسسوارات (الحديد يظهر من الداخل فقط)
+    let acc=null;try{acc=calcItem(it,null,loadLib()).acc;}catch(e){}
+    const AN=[['handle','مقبض'],['hinge','مفصلة'],['arm','ذراع قلاب (زوج)'],['roller','بكرة سحاب'],['lock','قفل'],['cleat','زوايا ربط'],['patch','باتش فيتينج'],['tclamp','كلامبس زجاج'],['gh','مفصلة زجاج'],['spring','سبرنج أرضي'],['tlock','قفل سيكوريت'],['th','مسكة سيكوريت']];
+    const ly=iy+ch*2+3;
+    s.push(`<rect x="10" y="${ly}" width="190" height="18" fill="#f6f8fb" stroke="#111" stroke-width="0.3"/><rect x="10" y="${ly}" width="190" height="5" fill="#eef1f5" stroke="#111" stroke-width="0.3"/>`);
+    s.push(T_(198,ly+3.6,'دليل الإكسسوارات (تظهر من الداخل فقط) — الأعداد تقديرية',2.8,{w:800}));
+    const used=acc?AN.filter(a=>acc[a[0]]>0):[];
+    if(!used.length)s.push(T_(198,ly+11,pm?'لا إكسسوارات متحركة: زجاج ثابت':'—',2.8));
+    used.slice(0,12).forEach((a,k)=>{const cx=198-(k%4)*47.5,cy=ly+9.5+Math.floor(k/4)*4.8;
+      s.push(`<circle cx="${cx-1.4}" cy="${cy-1}" r="1.2" fill="#c9a227" stroke="#0f2a4d" stroke-width="0.25"/>`);
+      s.push(T_(cx-4,cy,a[1]+' × '+acc[a[0]],2.7));});
     // تذييل
     s.push(`<rect x="0" y="288.2" width="210" height="0.7" fill="#c9a227"/>`);
     s.push(T_(105,292.4,`${FIRM.name} · س.ت ${FIRM.cr} · الرقم الضريبي ${FIRM.vat} · جوال ${FIRM.tel}`,2.5,{a:'middle',c:'#0f2a4d',w:600}));
-    s.push(T_(105,295.7,'رسم توضيحي لأغراض العرض والتسعير — ليس رسم تصنيع · المقاسات بالمليمتر',2.3,{a:'middle',c:'#8a6d00'}));
+    s.push(T_(105,295.7,'رسم توضيحي لأغراض العرض — ليس رسم تصنيع · المقاسات بالمليمتر',2.3,{a:'middle',c:'#8a6d00'}));
     if(total)s.push(T_(10,292.4,`صفحة ${pg} / ${total}`,2.5,{a:'start',c:'#555'}));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" direction="rtl" font-family="system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif">${s.join('')}</svg>`;
   });
@@ -1869,7 +1867,7 @@ async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png',view
   start3D();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const cv0=$('#three'),ow=cv0.clientWidth||360,oh=cv0.clientHeight||320;
-  const od=orb.dist;if(sh/sw<0.5&&lastModel.pm)orb.dist=0.66;
+  const od=orb.dist;if(sh/sw<0.6&&lastModel.pm)orb.dist=0.66;
   three.renderer.setPixelRatio(1);three.renderer.setSize(sw,sh,false);three.camera.aspect=sw/sh;placeCamera();
   three.renderer.render(three.scene,three.camera);
   const url=cv0.toDataURL(mime,0.9);
@@ -1889,7 +1887,7 @@ async function snapFor(it){
       const out=compose();
       lastModel={boxes:MB.slice(),panes:MP.slice(),W:curSize().w,H:curSize().h,pm:out.pm};
       const VS=[{t:0,o:0},{t:0,o:1},{t:Math.PI,o:0},{t:Math.PI,o:1}],arr=[];
-      for(const v of VS)arr.push(await snapshot3D(520,610,'image/jpeg',v));
+      for(const v of VS)arr.push(await snapshot3D(760,424,'image/jpeg',v));
       return arr;
     });
   }catch(e){console.warn(e);}
