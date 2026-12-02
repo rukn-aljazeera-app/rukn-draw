@@ -96,6 +96,8 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}.sw button{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa7b4;padding:0;cursor:pointer}.sw button.gl{border-radius:10px}.sw button.on{box-shadow:0 0 0 3px #c9a227}.swl{font-size:12px;color:var(--muted);margin:6px 0 2px;font-weight:700}
 #warnBox .wn{background:#fff6e0;border:1px solid #e7c872;color:#6b4a00;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.6}
 #present{position:fixed;inset:0;z-index:90;background:#0b1c33;display:none;flex-direction:column}#present .pb{flex:1;overflow:auto;padding:10px;display:grid;place-items:start center}#present .pb svg{width:min(100%,760px);height:auto;background:#fff;border-radius:6px;box-shadow:0 6px 30px rgba(0,0,0,.5)}#present .bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:#0f2a4d}#present .bar button{padding:13px 4px;border-radius:12px;border:0;font-weight:800;font-size:14px;font-family:inherit;background:#fff;color:#0f2a4d}#present .bar button.g{background:#c9a227}
+#chips{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#chips .chip{white-space:normal;text-align:center;line-height:1.3}
+#cSplitV.on,#cSplitH.on{background:#c9a227;color:#0f2a4d}
 </style>
 </head>
 <body>
@@ -107,7 +109,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
   <section class="card">
     <h2>نوع الشغل</h2>
     <div class="chips" id="chips"></div>
-    <div class="field" style="margin-top:8px"><span class="flabel">قوالب سريعة</span><div class="chips" id="presets"></div></div>
+    <div id="legacyA" hidden><div class="chips" id="presets"></div></div>
   </section>
 
   <section class="card">
@@ -131,10 +133,10 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
       <label class="f s">المشروع<input id="mProject" type="text" placeholder="اسم المشروع"></label>
       <label class="f s">العميل<input id="mClient" type="text" placeholder="اسم العميل"></label>
       <label class="f s">النظام / السيري<input id="mSystem" type="text" placeholder="اختياري"></label>
-      <label class="f s">اللون (RAL)<select id="mRal"></select></label>
+      <label class="f s" hidden>اللون (RAL)<select id="mRal"></select></label>
       <label class="f s">الزجاج (مم)<select id="mGlass"></select></label>
       <label class="f s" style="grid-column:1/3">لون الزجاج<select id="mGcol"></select></label>
-      <div id="swatches" style="grid-column:1/3"></div>
+      <div id="swatches" style="grid-column:1/3" hidden></div>
       <label class="f s">الكمية<input id="mQty" type="number" inputmode="numeric" min="1" max="999"></label>
       <label class="f s" style="grid-column:1/3">منسوب أسفل الحلق عن الأرض (مم)<input id="mSill" type="number" inputmode="numeric" min="0" max="50000"></label>
     </div>
@@ -152,8 +154,8 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
   </section>
 
   <section class="card" id="customCard" style="display:none">
-    <h2>التصميم اليدوي — اضغط على أي خانة لتحديدها، واسحب الميليون لتغيير المقاس</h2>
-    <div class="tools"><button id="cSplitV" type="button">⏐ قسّم رأسي</button><button id="cSplitH" type="button">⎯ قسّم أفقي</button><button id="cDel" type="button">✕ احذف الخانة</button></div>
+    <h2>التصميم اليدوي — اضغط فاصل ثم اضغط مكانه في الرسم، واسحب الفاصل أو اكتب المقاس</h2>
+    <div class="tools"><button id="cSplitV" type="button">⏐ فاصل رأسي</button><button id="cSplitH" type="button">⎯ فاصل أفقي</button><button id="cDel" type="button">✕ احذف الخانة</button></div>
     <div class="tools"><button id="cUndo" type="button">↶ تراجع</button><button id="cRedo" type="button">↷ إعادة</button><button id="cCopy" type="button">⧉ نسخ</button><button id="cPaste" type="button">لصق</button></div>
     <div class="tools"><button id="cZoomOut" type="button">− تصغير</button><button id="cZoomIn" type="button">+ تكبير</button><button id="cZoomFit" type="button">ملء الشاشة</button><button id="cReset" type="button">مسح</button></div>
     <div class="field"><span class="flabel">الخانة المحددة (الأخضر في الرسم)</span><div id="cKinds"></div></div>
@@ -169,9 +171,10 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     <button id="btnShare" type="button">مشاركة</button>
     <button id="btnSave" type="button">حفظ الرسم</button>
     <button id="btnLink" type="button">نسخ رابط الرسم</button>
-    <button id="btnPrintAll" type="button" style="grid-column:1/3">طباعة كل البنود المحفوظة (ورقة لكل بند)</button>
+    <button id="btnPrintAll" type="button" hidden style="grid-column:1/3">طباعة كل البنود المحفوظة (ورقة لكل بند)</button>
   </div>
 
+<div id="legacyB" hidden>
   <section class="card" id="projCard">
     <h2>المشروع والعميل</h2>
     <div class="field" style="margin-top:0"><select id="pSel" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit"></select></div>
@@ -209,6 +212,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     <p class="hint" style="margin:0 0 8px">كل رقم عليه علامة: <b style="color:#0f7a45">منشور</b> (من مصدر مذكور)، <b style="color:#9a6b00">تقديري</b> (لا يوجد مصدر موثوق)، أو <b style="color:#2f80ed">أدخلته أنت</b>. عدّل أي رقم وسيتحول لـ"أدخلته أنت".</p>
     <div id="libBox"></div>
   </section>
+</div>
   <section class="card">
     <h2>الرسومات المحفوظة</h2>
     <div id="savedList"><p class="empty">لا يوجد رسومات محفوظة بعد.</p></div>
@@ -306,88 +310,15 @@ function arrow(x1,y1,x2,y2){
 
 /* ============ سجل الأنواع (لإضافة نوع جديد: أضف عنصر هنا + دالة draw) ============ */
 const TYPES=[
- {id:'custom',name:'تصميم يدوي',def:{w:1500,h:1500},params:[
-   {k:'mat',t:'seg',label:'نوع التصميم',opts:[['alu','ألومنيوم'],['tmp','سيكوريت بدون إطار']],def:'alu'},
-   {k:'thick',t:'seg',label:'سماكة السيكوريت',opts:[[10,'10 مم'],[12,'12 مم']],def:12},
-   {k:'fix',t:'seg',label:'تثبيت السيكوريت',opts:[['patch','باتشات وكلامبس'],['channel','قناة أرضية U']],def:'patch'}
- ],draw:()=>({body:'',bbox:{x:0,y:0,w:1,h:1}})},
- {id:'casement',name:'شباك مفصلي',def:{w:1200,h:1500},params:[
-   {k:'leaves',t:'seg',label:'عدد الدرف',opts:[[1,'1'],[2,'2'],[3,'3'],[4,'4']],def:2},
-   {k:'mode',t:'seg',label:'الدرف',opts:[['all','كلها تفتح'],['one','درفة + ثابت']],def:'all'},
-   {k:'hinge',t:'seg',label:'المفصلات',opts:[['right','يمين'],['left','شمال']],def:'right'},
-   {k:'open',t:'seg',label:'الفتح',opts:[['out','للخارج'],['in','لداخل']],def:'out'},
-   {k:'grille',t:'seg',label:'شبك زجاج (مشبك)',opts:[[0,'بدون'],[1,'شبك 2×2'],[2,'شبك 3×3']],def:0},
-   {k:'frame',t:'seg',label:'الحلق',opts:[[40,'4 سم'],[100,'10 سم']],def:40}
- ],draw:drawCasement},
- {id:'awning',name:'شباك قلاب',def:{w:1200,h:900},params:[
-   {k:'leaves',t:'seg',label:'عدد الدرف',opts:[[1,'1'],[2,'2'],[3,'3']],def:1},
-   {k:'sys',t:'seg',label:'نوع القلاب',opts:[['alu','قلاب ألومنيوم'],['str','قلاب واجهة استركشر']],def:'alu'},
-   {k:'open',t:'seg',label:'الفتح',opts:[['out','للخارج'],['in','لداخل']],def:'out'},
-   {k:'grille',t:'seg',label:'شبك زجاج (مشبك)',opts:[[0,'بدون'],[1,'شبك 2×2'],[2,'شبك 3×3']],def:0},
-   {k:'frame',t:'seg',label:'الحلق',opts:[[40,'4 سم'],[100,'10 سم']],def:40}
- ],draw:drawAwning},
- {id:'slider',name:'شباك سحاب',def:{w:1800,h:1200},params:[
-   {k:'panels',t:'seg',label:'عدد الدرف',opts:[[2,'2'],[3,'3'],[4,'4']],def:2},
-   {k:'openSide',t:'seg',label:'الدرفة المتحركة',opts:[['right','يمين'],['left','شمال'],['both','الاثنين']],def:'right'},
-   {k:'track',t:'seg',label:'المجرى',opts:[[2,'مجريين'],[3,'3 مجاري']],def:2},
-   {k:'frame',t:'seg',label:'الحلق',opts:[[100,'10 سم'],[40,'4 سم']],def:100}
- ],draw:drawSlider},
- {id:'fixed',name:'شباك ثابت',def:{w:1500,h:1500},params:[
-   {k:'bars',t:'seg',label:'عدد الشرائح',opts:[[0,'بدون'],[1,'1'],[2,'2'],[3,'3']],def:0},
-   {k:'grille',t:'seg',label:'شبك زجاج (مشبك)',opts:[[0,'بدون'],[1,'شبك 2×2'],[2,'شبك 3×3']],def:0},
-   {k:'frame',t:'seg',label:'الحلق',opts:[[40,'4 سم'],[100,'10 سم']],def:40}
- ],draw:drawFixed},
- {id:'shaped',name:'شباك بشكل خاص',def:{w:1200,h:1800},params:[
-   {k:'kind',t:'seg',label:'الشكل',opts:[['semi','عقد'],['arch','عقد مفلطح'],['round','دائري'],['half','نصف دائرة'],['quarter','ربع دائرة'],['tri','مثلث'],['trap','شبه منحرف']],def:'semi'},
-   {k:'grille',t:'seg',label:'شبك زجاج (مشبك)',opts:[[0,'بدون'],[1,'شبك 2×2'],[2,'شبك 3×3']],def:0},
-   {k:'frame',t:'seg',label:'الحلق',opts:[[50,'5 سم'],[100,'10 سم']],def:50}
- ],draw:drawShaped},
- {id:'doorHinged',name:'باب مفصلي',def:{w:1000,h:2200},params:[
-   {k:'leaves',t:'seg',label:'عدد الدرف',opts:[[1,'1'],[2,'2']],def:1},
-   {k:'hinge',t:'seg',label:'المفصلات',opts:[['right','يمين'],['left','شمال']],def:'right'},
-   {k:'open',t:'seg',label:'الفتح',opts:[['out','للخارج'],['in','لداخل']],def:'out'}
- ],draw:drawDoorHinged},
- {id:'doorSliding',name:'باب سحاب',def:{w:1800,h:2400},params:[
-   {k:'panels',t:'seg',label:'عدد الدرف',opts:[[2,'2'],[3,'3']],def:2},
-   {k:'openSide',t:'seg',label:'الدرفة المتحركة',opts:[['right','يمين'],['left','شمال'],['both','الاثنين']],def:'right'}
- ],draw:drawDoorSliding},
- {id:'facade',name:'واجهة استركشر',def:{w:4000,h:3000},params:[
-   {k:'cols',t:'step',label:'عدد الأعمدة',min:1,max:10,def:4},
-   {k:'rows',t:'step',label:'عدد الصفوف',min:1,max:8,def:3},
-   {k:'open',t:'seg',label:'فتح الشبابيك',opts:[['out','للخارج'],['in','لداخل']],def:'out'},
-   {k:'dHinge',t:'seg',label:'مفصلات الباب',opts:[['right','يمين'],['left','شمال']],def:'right'},
-   {k:'dOpen',t:'seg',label:'فتح الباب',opts:[['out','للخارج'],['in','للداخل']],def:'out'},
-   {k:'mull',t:'seg',label:'قطاع الميليون',opts:[[100,'10 سم'],[135,'13.5 سم'],[150,'15 سم']],def:135}
- ],draw:drawFacade},
- {id:'tempered',name:'واجهة سيكوريت',def:{w:3000,h:2800},params:[
-   {k:'cols',t:'step',label:'عدد الألواح (أعمدة)',min:1,max:8,def:3},
-   {k:'rows',t:'step',label:'عدد الصفوف',min:1,max:4,def:1},
-   {k:'thick',t:'seg',label:'سماكة السيكوريت',opts:[[10,'10 مم'],[12,'12 مم']],def:12},
-   {k:'fix',t:'seg',label:'التثبيت',opts:[['patch','باتشات وكلامبس'],['channel','قناة أرضية U']],def:'patch'},
-   {k:'hinge',t:'seg',label:'مفصلات الباب/الشباك',opts:[['right','يمين'],['left','شمال']],def:'right'},
-   {k:'open',t:'seg',label:'الفتح',opts:[['out','للخارج'],['in','لداخل']],def:'out'}
- ],draw:drawFacade},
- {id:'skylight',name:'سكاي لايت',def:{w:1200,h:3000},params:[
-   {k:'panels',t:'seg',label:'عدد الألواح',opts:[[1,'1'],[2,'2'],[3,'3'],[4,'4']],def:3},
-   {k:'slope',t:'seg',label:'الميل',opts:[[5,'5%'],[10,'10%'],[15,'15%'],[20,'20%']],def:10}
- ],draw:drawSkylight},
- {id:'handrail',name:'درابزين زجاج',def:{w:3000,h:1100},params:[
-   {k:'fix',t:'seg',label:'التثبيت',opts:[['u','كوبستة U'],['stand','بونتات']],def:'u'},
-   {k:'thick',t:'seg',label:'سماكة الزجاج',opts:[[10,'10 مم'],[12,'12 مم']],def:12}
- ],draw:drawHandrail},
- {id:'shower',name:'شاور زجاج',def:{w:1200,h:2000},params:[
-   {k:'layout',t:'seg',label:'الشكل',opts:[['straight','مستقيم'],['corner','زاوية L']],def:'straight'},
-   {k:'door',t:'seg',label:'الباب',opts:[['right','يمين'],['left','شمال']],def:'right'},
-   {k:'thick',t:'seg',label:'السماكة',opts:[[8,'8 مم'],[10,'10 مم']],def:10}
- ],draw:drawShower},
- {id:'glass',name:'لوح زجاج سيكوريت',def:{w:1200,h:2200},params:[
-   {k:'thick',t:'seg',label:'السماكة',opts:[[8,'8 مم'],[10,'10 مم'],[12,'12 مم']],def:12},
-   {k:'edge',t:'seg',label:'الحواف',opts:[['polish','مصقولة'],['bevel','شطف']],def:'polish'}
- ],draw:drawGlassPanel}
+ {id:'custom',name:'واجهة',def:{w:3000,h:3000},params:[
+   {k:'mat',t:'seg',label:'نوع الواجهة',opts:[['str','واجهة استركشر (سيليكون)'],['tmp','واجهة زجاج سيكوريت']],def:'str'},
+   {k:'thick',t:'seg',label:'سماكة السيكوريت',opts:[[10,'10 مم'],[12,'12 مم']],def:12,when:'tmp'},
+   {k:'fix',t:'seg',label:'تثبيت السيكوريت',opts:[['patch','باتشات وكلامبس'],['channel','قناة أرضية U']],def:'patch',when:'tmp'}
+ ],draw:()=>({body:'',bbox:{x:0,y:0,w:1,h:1}})}
 ];
 
 /* ============ الحالة ============ */
-const S={type:'casement',size:{},opts:{},cells:null};
+const S={type:'custom',size:{},opts:{},cells:null};
 const curType=()=>TYPES.find(t=>t.id===S.type);
 function curOpts(){
   const t=curType();
@@ -931,7 +862,7 @@ function gridCells(pm,F,cols,rows,mfv,mfh){
   pm.cols=cols;pm.rows=rows;pm.F=F;
   return out;
 }
-const CK=[['fix','ثابت (Fixed)'],['casL','مفصلي شمال (Left-Hung)'],['casR','مفصلي يمين (Right-Hung)'],['top','قلاب علوي (Top-Hung)'],['bot','قلاب سفلي (Bottom-Hung)'],['ttL','قلاب علوي + مفصلي شمال'],['ttR','قلاب علوي + مفصلي يمين'],['tbL','قلاب سفلي + مفصلي شمال'],['tbR','قلاب سفلي + مفصلي يمين'],['slide','سحاب'],['panel','سبندر'],['door','باب']];
+const CK=[['fix','زجاج ثابت'],['top','شباك قلاب (Top-Hung)'],['doorR','باب مفصلي درفة واحدة (مفصلات يمين)'],['doorL','باب مفصلي درفة واحدة (مفصلات شمال)'],['door2','باب مفصلي درفتين']];
 function fitCust(C,sz){
   if(!C||!C.cust){C={cust:true,tree:{k:'fix'}};}
   if(!C.tree){ // ترحيل من النظام القديم (شبكة)
@@ -1000,23 +931,24 @@ function buildPos(type,sz,opts,cells){
   } else if(type==='custom'){
     const C=fitCust(cells,{w:W,h:H}),F=FR,mf=MF,TMP=(o.mat==='tmp');
     if(TMP){pm.temp=true;pm.depth=40;pm.gl=+o.thick||12;pm.gspec='سيكوريت '+pm.gl;pm.fixing=o.fix==='channel'?'channel':'patch';}
-    pm.F=F;pm.sysText='تصميم يدوي';
+    if(!TMP){pm.struct=true;pm.depth=135;pm.sysText='واجهة استركشر — ميليون 13.5 سم — زجاج دبل + سيليكون إنشائي';}else pm.sysText='واجهة زجاج سيكوريت '+pm.gl+' مم بدون إطار — '+(pm.fixing==='patch'?'باتشات وكلامبس':'قناة أرضية U')+' — فواصل سيليكون';pm.F=F;
     const L=layoutTree(C,W,H);pm.layout=L;
     const xsA=[...new Set(L.cells.map(c=>c.x))].sort((a,b)=>a-b),ysA=[...new Set(L.cells.map(c=>c.y))].sort((a,b)=>a-b);
     L.cells.forEach((lc,idx)=>{
       const kk=String(lc.n.k||'fix').split('@'),k=kk[0];
       const c={x:lc.x,y:lc.y,w:lc.w,h:lc.h,ix:xsA.indexOf(lc.x),iy:ysA.indexOf(lc.y),sash:0,rail:0,kind:'fix',idx,open:kk[1]==='in'?'in':'out',path:lc.path};
       if(k==='casR'||k==='casL'){c.kind='cas';c.sash=55;c.hinge=k==='casL'?'left':'right';}
-      else if(k==='top'){c.kind='top';c.sash=55;}
+      else if(k==='top'){c.kind='top';c.sash=TMP?55:30;if(!TMP)c.struct=true;}
       else if(k==='bot'){c.kind='bot';c.sash=55;}
       else if(k==='tt'||k==='ttR'||k==='ttL'){c.kind='tt';c.sash=55;c.hinge=k==='ttL'?'left':'right';}
       else if(k==='tbR'||k==='tbL'){c.kind='tb';c.sash=55;c.hinge=k==='tbL'?'left':'right';}
       else if(k==='slide'){c.kind='slide';c.sash=55;c.moving=true;c.dir=(c.x+c.w/2<W/2)?'right':'left';c.track=c.ix%2;}
       else if(k==='panel'||k==='louver'){c.kind='panel';c.lv=k==='louver';}
-      else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;c.hinge='right';}
-      if(TMP){const kd=c.kind;if(kd==='cas'||kd==='tt'||kd==='tb'){c.kind='twin';c.sash=0;}else if(kd==='door'){c.kind='tdoor';c.sash=0;c.rail=0;c.hinge=c.hinge||'right';}else if(kd!=='panel'){c.kind='fix';c.sash=0;}}
+      else if(k==='door'||k==='doorR'||k==='doorL'||k==='door2'){c.kind='door';c.sash=70;c.rail=100;c.hinge=k==='doorL'?'left':'right';if(k==='door2')c.dbl=true;}
+      if(TMP){const kd=c.kind;if(kd==='top')c.tilt=true;if(kd==='cas'||kd==='tt'||kd==='tb'||kd==='top'){c.kind='twin';c.sash=0;}else if(kd==='door'){c.kind='tdoor';c.sash=0;c.rail=0;c.hinge=c.hinge||'right';}else if(kd!=='panel'){c.kind='fix';c.sash=0;}}
       pm.cells.push(c);
     });
+    pm.cells.slice().forEach(c=>{if(!c.dbl)return;const w1=Math.round(c.w/2);const e=Object.assign({},c,{x:c.x+w1,w:c.w-w1,hinge:'right',extra:true,ix:c.ix+0.5});c.w=w1;c.hinge='left';pm.cells.push(e);});
     L.mulls.forEach((m,mi)=>pm.mulls.push({x:m.x,y:m.y,w:m.w,h:m.h,mi,d:m.d}));
     pm.xs=[0];pm.ys=[0];
     L.mulls.forEach(m=>{if(m.d==='v'&&m.y===F&&m.h===H-2*F)pm.xs.push(m.x+mf/2);if(m.d==='h'&&m.x===F&&m.w===W-2*F)pm.ys.push(m.y+mf/2);});
@@ -1159,7 +1091,7 @@ function drawPos2D(pm,u,mode){
     const casL=()=>{const L=c.hinge==='left';lines(`M${nf(L?gx:gx+gw)} ${nf(gy+gh/2)}L${nf(L?gx+gw:gx)} ${nf(gy)}M${nf(L?gx:gx+gw)} ${nf(gy+gh/2)}L${nf(L?gx+gw:gx)} ${nf(gy+gh)}`);};
     const topLn=()=>lines(`M${nf(gx+gw/2)} ${nf(gy)}L${nf(gx)} ${nf(gy+gh)}M${nf(gx+gw/2)} ${nf(gy)}L${nf(gx+gw)} ${nf(gy+gh)}`);
     const botLn=()=>lines(`M${nf(gx+gw/2)} ${nf(gy+gh)}L${nf(gx)} ${nf(gy)}M${nf(gx+gw/2)} ${nf(gy+gh)}L${nf(gx+gw)} ${nf(gy)}`);
-    if(c.kind==='cas'||c.kind==='door'||c.kind==='tdoor'||c.kind==='twin')casL();
+    if(c.kind==='twin'&&c.tilt)topLn();else if(c.kind==='cas'||c.kind==='door'||c.kind==='tdoor'||c.kind==='twin')casL();
     else if(c.kind==='top')topLn();
     else if(c.kind==='bot')botLn();
     else if(c.kind==='tt'){casL();topLn();}
@@ -1191,6 +1123,7 @@ function drawPos2D(pm,u,mode){
     if(pm.temp){
       const hk='#c9ced4',mk=(x,y,w,h)=>b.push(`<rect x="${nf(x)}" y="${nf(y)}" width="${nf(w)}" height="${nf(h)}" fill="${hk}" stroke="#111" stroke-width="${nf(lw*0.6)}"/>`);
       if(c.kind==='tdoor'){const L=c.hinge==='left',hx=L?c.x:c.x+c.w-110;mk(hx,c.y,110,50);mk(hx,c.y+c.h-70,110,70);mk(L?c.x+c.w-110:c.x,c.y+c.h-70,110,70);b.push(`<rect x="${nf(L?c.x+c.w-90:c.x+70)}" y="${nf(c.y+c.h*0.5-300)}" width="22" height="600" rx="11" fill="${hs}" stroke="#111" stroke-width="${nf(lw*0.7)}"/>`);}
+      else if(c.kind==='twin'&&c.tilt){mk(c.x+c.w*0.12,c.y,110,60);mk(c.x+c.w*0.88-110,c.y,110,60);b.push(`<rect x="${nf(c.x+c.w/2-55)}" y="${nf(c.y+c.h-110)}" width="110" height="18" rx="9" fill="${hs}" stroke="#111" stroke-width="${nf(lw*0.7)}"/>`);}
       else if(c.kind==='twin'){const L=c.hinge==='left',hx=L?c.x:c.x+c.w-60;mk(hx,c.y+c.h*0.12,60,110);mk(hx,c.y+c.h*0.88-110,60,110);b.push(`<rect x="${nf(L?c.x+c.w-70:c.x+50)}" y="${nf(c.y+c.h/2-55)}" width="18" height="110" rx="9" fill="${hs}" stroke="#111" stroke-width="${nf(lw*0.7)}"/>`);}
       else if(pm.fixing==='patch'){[[c.x,c.y],[c.x+c.w-60,c.y],[c.x,c.y+c.h-60],[c.x+c.w-60,c.y+c.h-60]].forEach(q=>mk(q[0],q[1],60,60));}
       else mk(c.x,c.y+c.h-50,c.w,50);
@@ -1662,7 +1595,7 @@ function buildCustomUI(){
   const C=cust(),pm=buildPos('custom',curSize(),S.opts,S.cells),n=pm.cells.length;
   if(S.sel===undefined||S.sel>=n)S.sel=0;
   const cell=pm.cells[S.sel];
-  let cur=String(cell.kindStr||nodeAt(C,cell.path).k||'fix').split('@');if(cur[0]==='tt')cur[0]='ttR';
+  let cur=String(cell.kindStr||nodeAt(C,cell.path).k||'fix').split('@');if(cur[0]==='tt')cur[0]='ttR';if(cur[0]==='door')cur[0]='doorR';
   const nm=(CK.find(x=>x[0]===cur[0])||['','ثابت'])[1];
   $('#cKinds').innerHTML=`<button type="button" id="cOpen" style="width:100%;border:1px solid #9db6d6;background:#e8f0fb;border-radius:12px;padding:12px;font-size:14px;font-weight:800;color:#0f2a4d;font-family:inherit">${nm} — ${cur[1]==='in'?'للداخل':'للخارج'} ◂ تغيير</button>`;
   $('#optList').innerHTML=CK.map(([v,l])=>`<button type="button" data-k="${v}" style="text-align:center;border:1px solid ${cur[0]===v?'#2f80ed':'#cbd5e1'};color:${cur[0]===v?'#2f80ed':'#152238'};background:#fff;border-radius:10px;padding:13px;font-size:14.5px;font-weight:700;font-family:inherit">${l}</button>`).join('');
@@ -1692,8 +1625,29 @@ function doDelete(){
 }
 function snapState(){return JSON.stringify({sz:curSize(),c:S.cells,sel:S.sel});}
 function restore(u){const d=JSON.parse(u);S.size.custom=d.sz;S.cells=d.c;S.sel=d.sel;render();}
-$('#cSplitV').addEventListener('click',()=>doSplit('v'));
-$('#cSplitH').addEventListener('click',()=>doSplit('h'));
+let PLACE=null;
+function setPlace(a){PLACE=(PLACE===a)?null:a;$('#cSplitV').classList.toggle('on',PLACE==='v');$('#cSplitH').classList.toggle('on',PLACE==='h');$('#sheet').style.cursor=PLACE?'crosshair':'';if(PLACE)toast(PLACE==='v'?'اضغط على الرسم في مكان الفاصل الرأسي':'اضغط على الرسم في مكان الفاصل الأفقي');}
+$('#cSplitV').addEventListener('click',()=>setPlace('v'));
+$('#cSplitH').addEventListener('click',()=>setPlace('h'));
+$('#sheet').addEventListener('click',e=>{
+  if(!PLACE)return;const svg=$('#sheet svg');if(!svg)return;
+  e.stopPropagation();e.preventDefault();
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const pm=buildPos('custom',curSize(),S.opts,S.cells);
+  const c=pm.cells.filter(x=>!x.extra).find(x=>q.x>=x.x&&q.x<=x.x+x.w&&q.y>=x.y&&q.y<=x.y+x.h);
+  if(!c){toast('اضغط داخل إحدى الخانات');return;}
+  S.sel=c.idx;
+  const ax=PLACE,C=cust(),node=nodeAt(C,c.path);
+  const first=snap((ax==='v'?q.x-c.x:q.y-c.y)-MF/2),tot=(ax==='v'?c.w:c.h)-MF,other=tot-first;
+  if(first<80||other<80){toast('المكان قريب من الحافة، اختر مكانًا أبعد');return;}
+  pushUndo();
+  const kind=node.k,par=c.path.length?nodeAt(C,c.path.slice(0,-1)):null,i=c.path[c.path.length-1];
+  if(par&&par.d===ax){par.s.splice(i,1,first,other);par.c.splice(i+1,0,{k:kind});}
+  else{delete node.k;node.d=ax;node.s=[first,other];node.c=[{k:kind},{k:kind}];}
+  PLACE=null;$('#cSplitV').classList.remove('on');$('#cSplitH').classList.remove('on');$('#sheet').style.cursor='';
+  render();
+},true);
+document.addEventListener('touchmove',e=>{if(DRAG)e.preventDefault();},{passive:false});
 $('#cDel').addEventListener('click',doDelete);
 $('#cUndo').addEventListener('click',()=>{const u=UNDO.pop();if(!u){toast('لا يوجد تراجع');return;}REDO.push(snapState());restore(u);});
 $('#cRedo').addEventListener('click',()=>{const u=REDO.pop();if(!u){toast('لا يوجد إعادة');return;}UNDO.push(snapState());restore(u);});
@@ -1833,7 +1787,7 @@ function openDoorDlg(i){
 /* ===== تراجع / إعادة عام + حفظ تلقائي ===== */
 const HIST=[],REDOH=[];let HLAST='',HSKIP=false;const AUTOK='rukn-draw:auto';
 function applyState(d){
-  if(d.t&&TYPES.some(x=>x.id===d.t))S.type=d.t;
+  S.type='custom';
   if(d.sz&&d.sz.w&&d.sz.h)S.size[S.type]={w:+d.sz.w,h:+d.sz.h};
   S.opts[S.type]=d.o||{};S.cells=d.c||null;
   if(d.m){['system','ral','glass','gcol','qty','sill'].forEach(k=>{if(d.m[k]!==undefined)META[k]=d.m[k];});}
@@ -1928,11 +1882,12 @@ function renderWarn(pm){
 })();
 /* ============ عناصر التحكم ============ */
 function buildChips(){
-  $('#chips').innerHTML=TYPES.map(t=>`<button type="button" class="chip ${t.id===S.type?'on':''}" data-t="${t.id}">${esc(t.name)}</button>`).join('');
+  const o=curOpts();
+  $('#chips').innerHTML=[['str','واجهة استركشر (سيليكون)'],['tmp','واجهة زجاج سيكوريت']].map(([v,l])=>`<button type="button" class="chip ${o.mat===v?'on':''}" data-m="${v}">${l}</button>`).join('');
 }
 function buildControls(){
   const t=curType(),o=curOpts();
-  $('#controls').innerHTML=t.params.map(p=>{
+  $('#controls').innerHTML=t.params.filter(p=>!p.when||o.mat===p.when).map(p=>{
     if(p.t==='seg'){
       return `<div class="field"><span class="flabel">${esc(p.label)}</span><div class="seg" data-k="${p.k}">`+
         p.opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" class="${String(o[p.k])===String(v)?'on':''}">${esc(l)}</button>`).join('')+
@@ -1948,7 +1903,7 @@ const softRender=()=>{clearTimeout(rt);rt=setTimeout(render,120);};
 /* ============ أحداث ============ */
 $('#chips').addEventListener('click',e=>{
   const b=e.target.closest('.chip'); if(!b)return;
-  S.type=b.dataset.t; S.cells=null;
+  if(!b.dataset.m)return;curOpts().mat=b.dataset.m;
   buildChips(); buildControls(); render();
 });
 $('#controls').addEventListener('click',e=>{
@@ -2300,7 +2255,7 @@ function restoreFromHash(){
   if(!location.hash.startsWith('#s='))return false;
   try{
     const d=JSON.parse(decodeURIComponent(location.hash.slice(3)));
-    if(d.t&&TYPES.some(x=>x.id===d.t))S.type=d.t;
+    S.type='custom';
     if(d.sz&&d.sz.w&&d.sz.h)S.size[S.type]={w:+d.sz.w,h:+d.sz.h};
     if(d.o)S.opts[S.type]=d.o;
     if(d.c)S.cells=d.c;
@@ -2460,6 +2415,7 @@ renderSaved=(function(old){return function(){
   const a=loadSaved(),box=$('#savedList'),pj=loadPJ();
   if(!a.length){box.innerHTML='<p class="empty">لا يوجد رسومات محفوظة بعد.</p>';return;}
   box.innerHTML=a.map((it,i)=>{
+    if(it.type!=='custom')return '';
     const t=TYPES.find(x=>x.id===it.type),p=pj.list.find(x=>x.id===it.pid);
     return `<div class="savedRow" style="flex-wrap:wrap"><div style="flex:1;min-width:60%"><b>${esc(t?t.name:it.type)}</b> <span class="meta">${fmt(it.sz.w)}×${fmt(it.sz.h)} مم · ×${(it.meta&&it.meta.qty)||1} · ${esc(it.at||'')}${p?' · '+esc(p.name):''}${it.ver?' · نسخة '+it.ver:''}</span>${it.note?'<div class="meta" style="margin-top:2px">📝 '+esc(it.note)+'</div>':''}</div>
       <button type="button" data-open="${i}">فتح</button><button type="button" data-note="${i}">ملاحظة</button><button type="button" data-dup="${i}">نسخة</button><button type="button" class="del" data-del="${i}">حذف</button></div>`;
