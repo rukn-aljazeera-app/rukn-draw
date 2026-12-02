@@ -40,7 +40,8 @@ input.tx{height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0
 .li b{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
 .li .del{margin-inline-start:auto;border:0;background:#fdecea;color:var(--bad);width:32px;height:32px;border-radius:10px;font-size:16px;font-weight:700}
 #cvbox{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
-#cvbox svg{width:100%;display:block;touch-action:manipulation}
+#cvbox svg,#cvbox{touch-action:none;-webkit-user-select:none;user-select:none}#cvbox svg{width:100%;display:block}
+html,body{overscroll-behavior-y:contain}
 #view3{height:420px;border-radius:14px;overflow:hidden;background:linear-gradient(#dfe7f0,#f6f8fb);position:relative;touch-action:none}
 #view3 canvas{width:100%;height:100%;display:block}
 .sheet{background:#fff;border:1px solid #cdd5df;border-top:5px solid var(--navy);box-shadow:inset 0 3px 0 var(--gold);padding:10px 10px 14px}
@@ -297,6 +298,7 @@ function initDraw(){
    return}
   if(d.pg){if(F.tool==='sel'){F.dv=null;F.sel=(F.sel&&F.sel.r===d.pg.r&&F.sel.c===d.pg.c)?null:d.pg;refresh()}else split(F.tool,d.q.x,d.q.y)}
   else{F.sel=null;F.dv=null;refresh()}});
+ ['touchstart','touchmove'].forEach(t=>svg.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
  svg.addEventListener('pointercancel',()=>{DR=null;if(blank())drawBlank()});
 }
 function split(tool,x,y){
