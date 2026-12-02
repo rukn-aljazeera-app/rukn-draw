@@ -98,6 +98,9 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 #present{position:fixed;inset:0;z-index:90;background:#0b1c33;display:none;flex-direction:column}#present .pb{flex:1;overflow:auto;padding:10px;display:grid;place-items:start center}#present .pb svg{width:min(100%,760px);height:auto;background:#fff;border-radius:6px;box-shadow:0 6px 30px rgba(0,0,0,.5)}#present .bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:#0f2a4d}#present .bar button{padding:13px 4px;border-radius:12px;border:0;font-weight:800;font-size:14px;font-family:inherit;background:#fff;color:#0f2a4d}#present .bar button.g{background:#c9a227}
 #chips{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#chips .chip{white-space:normal;text-align:center;line-height:1.3}
 #cSplitV.on,#cSplitH.on{background:#c9a227;color:#0f2a4d}
+#customCard .tools button{padding:10px 4px;font-size:13px;white-space:nowrap}
+.fact{white-space:normal;line-height:1.4;max-width:100%}
+.wn button{margin-inline-start:8px;padding:6px 10px;border:1px solid #c9a227;background:#fff;border-radius:10px;font-family:inherit;font-weight:800;color:#0f2a4d;font-size:13px}
 </style>
 </head>
 <body>
@@ -1103,7 +1106,7 @@ function drawPos2D(pm,u,mode){
       }
     }
     if(!sheet&&pm.type==='custom'&&S.sel===c.idx)b.push(`<rect x="${nf(c.x)}" y="${nf(c.y)}" width="${nf(c.w)}" height="${nf(c.h)}" fill="rgba(26,163,74,.22)" stroke="#1aa34a" stroke-width="${nf(0.8*u)}" pointer-events="none"/>`);
-    if(!sheet&&pm.type==='custom'&&S.sel===c.idx)b.push(`<text x="${nf(c.x+c.w/2)}" y="${nf(c.y+c.h/2)}" text-anchor="middle" font-size="${nf(Math.min(c.w/11,9*u))}" font-weight="800" fill="#0f2a4d" pointer-events="none" direction="ltr">${Math.round(c.w)}×${Math.round(c.h)}</text>`);
+    if(!sheet&&pm.type==='custom'&&S.sel===c.idx&&!c.extra&&c.w>=500&&c.h>=400){const fz=Math.min(c.w/9,6*u),tw=fz*5.6,ty=c.y+c.h*0.8;b.push(`<rect x="${nf(c.x+c.w/2-tw/2)}" y="${nf(ty-fz*0.85)}" width="${nf(tw)}" height="${nf(fz*1.25)}" rx="${nf(fz*0.6)}" fill="#fff" fill-opacity=".9" stroke="#1aa34a" stroke-width="${nf(0.3*u)}" pointer-events="none"/><text x="${nf(c.x+c.w/2)}" y="${nf(ty)}" text-anchor="middle" font-size="${nf(fz)}" font-weight="800" fill="#0f2a4d" pointer-events="none" direction="ltr">${Math.round(c.w)}×${Math.round(c.h)}</text>`);}
     // مقبض
     const hs='#d7dbe0';
     if(c.kind==='cas'||c.kind==='tt'||c.kind==='tb'){
@@ -1142,7 +1145,7 @@ function drawPos2D(pm,u,mode){
       b.push(`<text x="${nf(g.x+g.w/2)}" y="${nf(g.y+g.h*(c.kind==='top'||c.kind==='cas'?0.45:0.52))}" font-size="${nf(Math.min(fs*0.9,g.w/4))}" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="${nf(fs*0.28)}" paint-order="stroke" class="dtx">${c.tag}</text>`);
     }
     // إسقاط الدرفة المفتوحة (للشاشة)
-    if(!sheet&&(c.kind==='top'||c.kind==='cas'||c.kind==='tt'||c.kind==='bot'||c.kind==='tb')){
+    if(!sheet&&(c.kind==='cas'||c.kind==='tt'||c.kind==='tb')){
       openDrawn.push(c);
     }
   });
@@ -1846,10 +1849,17 @@ function sizeWarnings(pm){
   if(Math.max(sz.w,sz.h)>6000&&S.type!=='facade')w.push('المقاس كبير (أكثر من 6 م) لهذا النوع: راجع التنفيذ والنقل.');
   return w;
 }
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-wsplit]'),d=e.target.closest('[data-wdbl]');
+  if(a){S.sel=+a.dataset.wsplit;doSplit('v');}
+  if(d){S.sel=+d.dataset.wdbl;setCell('door2','out');}
+});
 function renderWarn(pm){
   let b=document.getElementById('warnBox');
   if(!b){b=document.createElement('div');b.id='warnBox';const f=document.getElementById('facts');f.parentNode.insertBefore(b,f.nextSibling);}
-  b.innerHTML=sizeWarnings(pm).map(x=>`<div class="wn">⚠ ${x}</div>`).join('');
+  const wide=(pm&&pm.cells||[]).find(c=>!c.extra&&c.w>900&&(c.kind==='top'||c.kind==='cas'||c.kind==='twin'));
+  const wd=(pm&&pm.cells||[]).find(c=>!c.extra&&!c.dbl&&c.kind==='door'&&c.w>1000);
+  b.innerHTML=sizeWarnings(pm).map(x=>{let a='';if(x.startsWith('عرض الدرفة')&&wide)a=`<button type="button" data-wsplit="${wide.idx}">قسّمها نصفين</button>`;if(x.startsWith('عرض الباب')&&wd)a=`<button type="button" data-wdbl="${wd.idx}">حوّله لدرفتين</button>`;return `<div class="wn">⚠ ${x}${a}</div>`;}).join('');
 }
 (function(){
   const d=document.createElement('div');d.id='present';
