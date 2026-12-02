@@ -334,6 +334,11 @@ const TYPES=[
    {k:'bars',t:'seg',label:'عدد الشرائح',opts:[[0,'بدون'],[1,'1'],[2,'2'],[3,'3']],def:0},
    {k:'frame',t:'seg',label:'الحلق',opts:[[40,'4 سم'],[100,'10 سم']],def:40}
  ],draw:drawFixed},
+ {id:'shaped',name:'شباك بشكل خاص',def:{w:1200,h:1800},params:[
+   {k:'kind',t:'seg',label:'الشكل',opts:[['semi','عقد'],['arch','عقد مفلطح'],['round','دائري'],['half','نصف دائرة'],['quarter','ربع دائرة'],['tri','مثلث'],['trap','شبه منحرف']],def:'semi'},
+   {k:'grille',t:'seg',label:'شبك زجاج (مشبك)',opts:[[0,'بدون'],[1,'شبك 2×2'],[2,'شبك 3×3']],def:0},
+   {k:'frame',t:'seg',label:'الحلق',opts:[[50,'5 سم'],[100,'10 سم']],def:50}
+ ],draw:drawShaped},
  {id:'doorHinged',name:'باب مفصلي',def:{w:1000,h:2200},params:[
    {k:'leaves',t:'seg',label:'عدد الدرف',opts:[[1,'1'],[2,'2']],def:1},
    {k:'hinge',t:'seg',label:'المفصلات',opts:[['right','يمين'],['left','شمال']],def:'right'},
@@ -517,6 +522,57 @@ function drawFixed(st){
   };
 }
 
+
+/* ============ شباك بأشكال خاصة (عقد، دائري، مثلث...) ============ */
+let SHAPE=null;
+function shapePts(k,W,H){
+  const N=48,p=[];
+  if(k==='semi'||k==='arch'){
+    const sv=k==='semi'?Math.min(W/2,H):Math.min(W/5,H),R=(W*W/4+sv*sv)/(2*sv),th=Math.asin(Math.min(1,(W/2)/R));
+    p.push([0,H]);
+    for(let i=0;i<=N;i++){const a=-th+2*th*i/N;p.push([W/2+R*Math.sin(a),R-R*Math.cos(a)]);}
+    p.push([W,H]);
+  }else if(k==='round'){for(let i=0;i<N;i++){const a=2*Math.PI*i/N;p.push([W/2+W/2*Math.cos(a),H/2+H/2*Math.sin(a)]);}}
+  else if(k==='half'){for(let i=0;i<=N;i++){const a=Math.PI+Math.PI*i/N;p.push([W/2+W/2*Math.cos(a),H+H*Math.sin(a)]);}}
+  else if(k==='quarter'){p.push([0,H]);for(let i=0;i<=N;i++){const a=-Math.PI/2+Math.PI/2*i/N;p.push([W*Math.cos(a),H+H*Math.sin(a)]);}}
+  else if(k==='tri'){p.push([0,H],[W/2,0],[W,H]);}
+  else{p.push([0,H],[W*0.2,0],[W*0.8,0],[W,H]);}
+  return p;
+}
+function insetPoly(P,d){
+  const n=P.length,cx=P.reduce((a,q)=>a+q[0],0)/n,cy=P.reduce((a,q)=>a+q[1],0)/n;
+  const nm=P.map((q,i)=>{const r=P[(i+1)%n],dx=r[0]-q[0],dy=r[1]-q[1],l=Math.hypot(dx,dy)||1;let nx=-dy/l,ny=dx/l;
+    if(nx*(cx-(q[0]+r[0])/2)+ny*(cy-(q[1]+r[1])/2)<0){nx=-nx;ny=-ny;}return [nx,ny];});
+  return P.map((q,i)=>{const a=nm[(i+n-1)%n],b=nm[i],k=d/(1+a[0]*b[0]+a[1]*b[1]);return [q[0]+(a[0]+b[0])*k,q[1]+(a[1]+b[1])*k];});
+}
+function chordAt(P,axis,v){
+  const i0=axis==='x'?0:1,i1=1-i0;let lo=1e9,hi=-1e9;
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];
+    if((a[i0]-v)*(b[i0]-v)<=0&&a[i0]!==b[i0]){const t=(v-a[i0])/(b[i0]-a[i0]),w=a[i1]+t*(b[i1]-a[i1]);lo=Math.min(lo,w);hi=Math.max(hi,w);}}
+  return hi>lo?[lo,hi]:null;
+}
+function polyArea(P){let a=0;for(let i=0;i<P.length;i++){const q=P[i],r=P[(i+1)%P.length];a+=q[0]*r[1]-r[0]*q[1];}return Math.abs(a)/2;}
+function shapedBars(inner,g){
+  const xs=inner.map(q=>q[0]),ys=inner.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),out=[];
+  for(let i=1;i<=g;i++){const f=i/(g+1),x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;
+    const cv=chordAt(inner,'x',x),ch=chordAt(inner,'y',y);
+    if(cv)out.push({x1:x,y1:cv[0],x2:x,y2:cv[1]});if(ch)out.push({x1:ch[0],y1:y,x2:ch[1],y2:y});}
+  return out;
+}
+const SHAPENAMES={semi:'نصف دائرة فوق مستطيل (عقد)',arch:'عقد مفلطح',round:'دائري / بيضاوي',half:'نصف دائرة',quarter:'ربع دائرة',tri:'مثلث',trap:'شبه منحرف'};
+function drawShaped(st){
+  const W=st.w,H=st.h,o=st.opts.shaped,F=+o.frame||50,k=o.kind||'semi',g=+o.grille||0;
+  const out=shapePts(k,W,H),inner=insetPoly(out,F);
+  const pd=P=>'M'+P.map(q=>nf(q[0])+' '+nf(q[1])).join(' L')+' Z';
+  const b=[P(pd(out),SWF,'fillw'),P(pd(inner),SWM,'glass')];
+  const bl=g?shapedBars(inner,g):[];
+  bl.forEach(l=>b.push(L(l.x1,l.y1,l.x2,l.y2,SWM*1.4,'ln')));
+  SHAPE={out,inner,W,H,F,bars:bl};
+  const ar=(polyArea(out)/1e6),ga=(polyArea(inner)/1e6);
+  return {body:b.join('')+overallDims(W,H),bbox:BBOX(W,H),
+    facts:[{l:'الشكل',v:SHAPENAMES[k]},{l:'المساحة',v:ar.toFixed(2)+' م²'},{l:'مساحة الزجاج',v:ga.toFixed(2)+' م²'}],
+    notes:['شباك ثابت بشكل خاص: '+SHAPENAMES[k],'زجاج دبل 18 مم'+(g?' مع شبك زخرفي':'')]};
+}
 /* ============ 5) باب مفصلي ============ */
 function drawDoorHinged(st){
   const W=st.w,H=st.h,o=st.opts.doorHinged;
@@ -1960,6 +2016,16 @@ function buildScene(){
   const frameMat=new THREE.MeshStandardMaterial({color:0x1d3352,roughness:.55,metalness:.35});
   const glassMat=new THREE.MeshPhysicalMaterial({color:gcolOf().h3,transparent:true,opacity:gcolOf().op,roughness:.05,metalness:0,side:THREE.DoubleSide});
   const panelMat=new THREE.MeshStandardMaterial({color:0xb9c3cf,roughness:.8,metalness:.1});
+  if(S.type==='shaped'&&SHAPE){
+    const SH=SHAPE,al=new THREE.MeshStandardMaterial({color:new THREE.Color(ralHex(META.ral)),roughness:.45,metalness:.45});
+    const mk=P=>new THREE.Shape(P.map(q=>new THREE.Vector2(q[0]-SH.W/2,SH.H/2-q[1])));
+    const fs=mk(SH.out);fs.holes.push(new THREE.Path(mk(SH.inner).getPoints()));
+    g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(fs,{depth:70,bevelEnabled:false}),al));
+    const gm=new THREE.Mesh(new THREE.ExtrudeGeometry(mk(SH.inner),{depth:18,bevelEnabled:false}),glassMat);gm.position.z=26;g.add(gm);
+    SH.bars.forEach(l=>{const dx=l.x2-l.x1,dy=l.y2-l.y1,len=Math.hypot(dx,dy);
+      const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(dx)>Math.abs(dy)?len:25,Math.abs(dx)>Math.abs(dy)?25:len,30),al);
+      m.position.set((l.x1+l.x2)/2-SH.W/2,SH.H/2-(l.y1+l.y2)/2,35);g.add(m);});
+  }
   boxes.forEach(b=>{
     const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(b.color||'#d9e0e9'),roughness:.65,metalness:.2});
     const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(1,b.w),Math.max(1,b.h),Math.max(1,b.d)),mat);
