@@ -101,8 +101,8 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 #customCard .tools button{padding:10px 4px;font-size:13px;white-space:nowrap}
 .fact{white-space:normal;line-height:1.4;max-width:100%}
 .wn button{margin-inline-start:8px;padding:6px 10px;border:1px solid #c9a227;background:#fff;border-radius:10px;font-family:inherit;font-weight:800;color:#0f2a4d;font-size:13px}
-#palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}
-#palette button{padding:10px 2px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font-family:inherit;font-size:13px;font-weight:800;color:#0f2a4d}
+#palette{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:0 0 8px}
+#palette button{padding:9px 1px;line-height:1.2;font-size:12px!important;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font-family:inherit;font-size:13px;font-weight:800;color:#0f2a4d}
 #palette button.on{background:#0f2a4d;color:#fff;border-color:#0f2a4d}
 #optHnd button.on{background:#0f2a4d;color:#fff}
 #metaCard summary{padding:4px 0}
@@ -1110,7 +1110,12 @@ function drawPos2D(pm,u,mode){
       }
     }
     if(!sheet&&pm.type==='custom'&&S.sel===c.idx)b.push(`<rect x="${nf(c.x)}" y="${nf(c.y)}" width="${nf(c.w)}" height="${nf(c.h)}" fill="rgba(26,163,74,.22)" stroke="#1aa34a" stroke-width="${nf(0.8*u)}" pointer-events="none"/>`);
-    if(!sheet&&pm.type==='custom'&&S.sel===c.idx&&!c.extra&&c.w>=500&&c.h>=400){const fz=Math.min(c.w/9,6*u),tw=fz*5.6,ty=c.y+c.h*0.8;b.push(`<rect x="${nf(c.x+c.w/2-tw/2)}" y="${nf(ty-fz*0.85)}" width="${nf(tw)}" height="${nf(fz*1.25)}" rx="${nf(fz*0.6)}" fill="#fff" fill-opacity=".9" stroke="#1aa34a" stroke-width="${nf(0.3*u)}" pointer-events="none"/><text x="${nf(c.x+c.w/2)}" y="${nf(ty)}" text-anchor="middle" font-size="${nf(fz)}" font-weight="800" fill="#0f2a4d" pointer-events="none" direction="ltr">${Math.round(c.w)}×${Math.round(c.h)}</text>`);}
+    if(!sheet&&pm.type==='custom'&&!c.extra){
+      const ex=c.dbl?(pm.cells.find(x=>x.extra&&x.idx===c.idx)||{w:0}).w:0,cwv=c.w+ex,fz=3*u;
+      const pill=(att,val,px,py,rot)=>{const t=String(Math.round(val)),pw=t.length*fz*0.62+fz*0.9;b.push(`<g ${att} style="cursor:pointer"${rot?` transform="rotate(-90 ${nf(px)} ${nf(py)})"`:''}><rect x="${nf(px-pw/2)}" y="${nf(py-fz*0.95)}" width="${nf(pw)}" height="${nf(fz*1.35)}" rx="${nf(fz*0.6)}" fill="#fff" fill-opacity=".93" stroke="#c9a227" stroke-width="${nf(0.25*u)}"/><text x="${nf(px)}" y="${nf(py)}" text-anchor="middle" font-size="${nf(fz)}" font-weight="800" fill="#0f2a4d" direction="ltr">${t}</text></g>`);};
+      if(cwv>=11*u&&c.h>=18*u)pill(`data-cw="${c.idx}"`,cwv,c.x+cwv/2,c.y+fz*1.6,false);
+      if(c.h>=11*u&&cwv>=18*u)pill(`data-ch="${c.idx}"`,c.h,c.x+fz*1.6,c.y+c.h/2,true);
+    }
     // مقبض
     const hs='#d7dbe0';
     if(c.nohandle){}else if(c.kind==='cas'||c.kind==='tt'||c.kind==='tb'){
@@ -1637,7 +1642,7 @@ function doDelete(){
 function snapState(){return JSON.stringify({sz:curSize(),c:S.cells,sel:S.sel});}
 function restore(u){const d=JSON.parse(u);S.size.custom=d.sz;S.cells=d.c;S.sel=d.sel;render();}
 let PLACE=null,DRAWM=false,DR=null;
-const PAL=[['draw','✏ ارسم'],['sel','تحديد'],['v','فاصل رأسي'],['h','فاصل أفقي'],['doorR','باب'],['door2','باب درفتين'],['top','شباك قلاب'],['fix','زجاج ثابت']];
+const PAL=[['undo','↶'],['redo','↷'],['draw','✏ ارسم'],['sel','تحديد'],['v','فاصل رأسي'],['h','فاصل أفقي'],['V','رأسي كامل'],['H','أفقي كامل'],['doorR','باب'],['door2','درفتين'],['top','قلاب'],['fix','ثابت']];
 function paintPal(){
   $('#palette').innerHTML=PAL.map(([k,l])=>`<button type="button" data-p="${k}" class="${(k==='draw'?DRAWM:k==='sel'?(!PLACE&&!DRAWM):PLACE===k)?'on':''}">${l}</button>`).join('');
 }
@@ -1645,6 +1650,7 @@ function setDrawMode(on){DRAWM=on;if(on)PLACE=null;$('#sheet').style.touchAction
 function setPlace(a){DRAWM=false;$('#sheet').style.touchAction='';PLACE=(PLACE===a)?null:a;$('#sheet').style.cursor=PLACE?'crosshair':'';paintPal();}
 $('#palette').addEventListener('click',e=>{
   const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;
+  if(k==='undo'){$('#btnUndo').click();return;}if(k==='redo'){$('#btnRedo').click();return;}
   if(k==='draw')setDrawMode(!DRAWM);else if(k==='sel'){DRAWM=false;PLACE=null;$('#sheet').style.touchAction='';$('#sheet').style.cursor='';paintPal();}
   else setPlace(k);
 });
@@ -1678,6 +1684,20 @@ window.addEventListener('pointermove',e=>{
 },{passive:false});
 function endDraw(){if(DR){DR=null;render();setDrawMode(false);toast('اضغط على أي رقم مقاس لكتابته');}}
 window.addEventListener('pointerup',endDraw);window.addEventListener('pointercancel',endDraw);
+function snapLine(ax,pm,abs){
+  let best=null;
+  (pm.mulls||[]).forEach(m=>{if(m.d!==ax)return;const c=ax==='v'?m.x+m.w/2:m.y+m.h/2;if(Math.abs(c-abs)<=100&&(best===null||Math.abs(c-abs)<Math.abs(best-abs)))best=c;});
+  return best;
+}
+function splitCellAt(c,ax,abs){
+  const C=cust(),node=nodeAt(C,c.path);
+  const first=Math.round(abs-(ax==='v'?c.x:c.y)-MF/2),tot=(ax==='v'?c.w:c.h)-MF,other=tot-first;
+  if(first<80||other<80)return false;
+  const kind=node.k,par=c.path.length?nodeAt(C,c.path.slice(0,-1)):null,i=c.path[c.path.length-1];
+  if(par&&par.d===ax){par.s.splice(i,1,first,other);par.c.splice(i+1,0,{k:kind});}
+  else{delete node.k;node.d=ax;node.s=[first,other];node.c=[{k:kind},{k:kind}];}
+  return true;
+}
 function cellAtEvent(e){
   const svg=$('#sheet svg');if(!svg)return null;
   const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
@@ -1687,18 +1707,26 @@ function cellAtEvent(e){
 $('#sheet').addEventListener('click',e=>{
   const dm=e.target.closest('[data-dim]');
   if(dm){e.stopPropagation();e.preventDefault();const k=dm.dataset.dim;askNum(k==='w'?'العرض الكلي (مم)':'الارتفاع الكلي (مم)',curSize()[k],v=>{if(v<300||v>30000){toast('المقاس بين 300 و 30000 مم');return;}pushUndo();curSize()[k]=v;render();});return;}
+  const pl=e.target.closest('[data-cw],[data-ch]');
+  if(pl&&!PLACE&&!DRAWM){e.stopPropagation();e.preventDefault();const ax=pl.dataset.cw!==undefined?'v':'h';S.sel=+(pl.dataset.cw!==undefined?pl.dataset.cw:pl.dataset.ch);const cur=parseInt(pl.textContent)||0;askNum(ax==='v'?'عرض الخانة (مم)':'ارتفاع الخانة (مم)',cur,v=>{if(v<80){toast('المقاس صغير جدًا');return;}resizeCell(ax,v);});return;}
   if(!PLACE||DRAWM)return;
   e.stopPropagation();e.preventDefault();
   const r=cellAtEvent(e);if(!r)return;const {q,c}=r;
   if(!c){toast('اضغط داخل إحدى الخانات');return;}
   S.sel=c.idx;const C=cust(),node=nodeAt(C,c.path);
   if(PLACE==='v'||PLACE==='h'){
-    const ax=PLACE,first=snap((ax==='v'?q.x-c.x:q.y-c.y)-MF/2),tot=(ax==='v'?c.w:c.h)-MF,other=tot-first;
-    if(first<80||other<80){toast('المكان قريب من الحافة، اختر مكانًا أبعد');return;}
+    const ax=PLACE,raw=ax==='v'?q.x:q.y,sn=snapLine(ax,r.pm,raw),abs=sn!==null?sn:snap(raw);
     pushUndo();
-    const kind=node.k,par=c.path.length?nodeAt(C,c.path.slice(0,-1)):null,i=c.path[c.path.length-1];
-    if(par&&par.d===ax){par.s.splice(i,1,first,other);par.c.splice(i+1,0,{k:kind});}
-    else{delete node.k;node.d=ax;node.s=[first,other];node.c=[{k:kind},{k:kind}];}
+    if(!splitCellAt(c,ax,abs)){toast('المكان قريب من الحافة، اختر مكانًا أبعد');UNDO.pop();return;}
+  } else if(PLACE==='V'||PLACE==='H'){
+    const ax=PLACE==='V'?'v':'h',raw=ax==='v'?q.x:q.y,sn=snapLine(ax,r.pm,raw),pos=sn!==null?sn:snap(raw);
+    pushUndo();let n=0;
+    for(let it=0;it<80;it++){
+      const pm2=buildPos('custom',curSize(),S.opts,S.cells);
+      const t=pm2.cells.filter(x=>!x.extra).find(x=>ax==='v'?(x.x+80+MF/2<pos&&pos<x.x+x.w-80-MF/2):(x.y+80+MF/2<pos&&pos<x.y+x.h-80-MF/2));
+      if(!t)break;if(!splitCellAt(t,ax,pos))break;n++;
+    }
+    if(!n){toast('المكان قريب من الحافة، اختر مكانًا أبعد');UNDO.pop();return;}
   } else {pushUndo();node.k=PLACE;}
   render();
 },true);
@@ -1740,12 +1768,13 @@ $('#sheet').addEventListener('pointerdown',e=>{
   const C=cust(),pm=buildPos('custom',curSize(),S.opts,S.cells),m=pm.layout.mulls[+r.dataset.mi];
   const ctm=r.getScreenCTM();if(!ctm)return;
   pushUndo();
-  DRAG={node:m.node,i:m.i,d:m.d,s0:m.node.s.slice(),x0:e.clientX,y0:e.clientY,k:m.d==='v'?ctm.a:ctm.d,raf:0};
+  DRAG={node:m.node,i:m.i,d:m.d,s0:m.node.s.slice(),x0:e.clientX,y0:e.clientY,k:m.d==='v'?ctm.a:ctm.d,raf:0,p0:(m.d==='v'?m.x:m.y),oth:pm.layout.mulls.filter(z=>z!==m&&z.d===m.d).map(z=>m.d==='v'?z.x:z.y)};
 });
 window.addEventListener('pointermove',e=>{
   if(!DRAG)return;e.preventDefault();
   const px=DRAG.d==='v'?e.clientX-DRAG.x0:e.clientY-DRAG.y0;
   let d=snap(px/DRAG.k);const {node,i,s0}=DRAG;
+  if(DRAG.oth){const np=DRAG.p0+d,hit=DRAG.oth.find(o=>Math.abs(o-np)<=40);if(hit!==undefined)d=hit-DRAG.p0;}
   d=Math.max(80-s0[i],Math.min(s0[i+1]-80,d));
   node.s[i]=s0[i]+d;node.s[i+1]=s0[i+1]-d;
   if(!DRAG.raf)DRAG.raf=requestAnimationFrame(()=>{if(DRAG){DRAG.raf=0;render();}});
