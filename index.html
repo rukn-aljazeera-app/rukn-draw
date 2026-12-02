@@ -956,7 +956,7 @@ function buildPos(type,sz,opts,cells){
       pm.cells.push(c);
     });
     pm.cells.slice().forEach(c=>{if(!c.dbl)return;const w1=Math.round(c.w/2);const e=Object.assign({},c,{x:c.x+w1,w:c.w-w1,hinge:'right',extra:true,ix:c.ix+0.5});c.w=w1;c.hinge='left';pm.cells.push(e);});
-    L.mulls.forEach((m,mi)=>pm.mulls.push({x:m.x,y:m.y,w:m.w,h:m.h,mi,d:m.d}));
+    L.mulls.forEach((m,mi)=>pm.mulls.push({x:m.x,y:m.y,w:m.w,h:m.h,mi,d:m.d,path:m.path,i:m.i}));
     pm.xs=[0];pm.ys=[0];
     L.mulls.forEach(m=>{if(m.d==='v'&&m.y===F&&m.h===H-2*F)pm.xs.push(m.x+mf/2);if(m.d==='h'&&m.x===F&&m.w===W-2*F)pm.ys.push(m.y+mf/2);});
     pm.xs.sort((a,b)=>a-b);pm.ys.sort((a,b)=>a-b);
@@ -1073,7 +1073,9 @@ function drawPos2D(pm,u,mode){
   if(pm.temp)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="#1d2127"/>`));
   else if(!pm.struct)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="${ral}" stroke="#111" stroke-width="${nf(lw)}"/>`));
   else{b.push(`<rect x="0" y="0" width="${nf(W)}" height="${nf(H)}" fill="${ral}"/>`);}
-  if(!sheet&&pm.type==='custom')pm.mulls.forEach(m=>{const pad=m.d==='v'?[40,0]:[0,40];b.push(`<rect data-mi="${m.mi}" x="${nf(m.x-pad[0])}" y="${nf(m.y-pad[1])}" width="${nf(m.w+2*pad[0])}" height="${nf(m.h+2*pad[1])}" fill="rgba(201,162,39,.001)" style="cursor:${m.d==='v'?'col-resize':'row-resize'};touch-action:none"/>`);});
+  const hitB=[];
+  if(!sheet&&pm.type==='custom')pm.mulls.forEach(m=>{const pad=m.d==='v'?[90,0]:[0,90];hitB.push(`<rect data-mi="${m.mi}" x="${nf(m.x-pad[0])}" y="${nf(m.y-pad[1])}" width="${nf(m.w+2*pad[0])}" height="${nf(m.h+2*pad[1])}" fill="rgba(201,162,39,.001)" style="cursor:${m.d==='v'?'col-resize':'row-resize'};touch-action:none"/>`);});
+  if(!sheet&&pm.type==='custom'&&SELM)pm.mulls.forEach(m=>{if(m.i===SELM.i&&m.d===SELM.d&&JSON.stringify(m.path)===JSON.stringify(SELM.path))b.push(`<rect x="${nf(m.x-u*0.6)}" y="${nf(m.y-u*0.6)}" width="${nf(m.w+u*1.2)}" height="${nf(m.h+u*1.2)}" fill="rgba(201,162,39,.55)" stroke="#c9a227" stroke-width="${nf(0.5*u)}" pointer-events="none"/>`);});
   // الخلايا
   const openDrawn=[];
   pm.cells.forEach(c=>{
@@ -1158,6 +1160,7 @@ function drawPos2D(pm,u,mode){
       openDrawn.push(c);
     }
   });
+  b.push(hitB.join(''));
   if(!sheet){
     openDrawn.forEach(c=>{
       let pts;
@@ -1592,7 +1595,7 @@ function render(){
   if(unit==='cm'){ $('#inW').value=nf(sz.w/10); $('#inH').value=nf(sz.h/10); }
   else { $('#inW').value=nf(sz.w); $('#inH').value=nf(sz.h); }
   syncHash();
-  buildCustomUI();applyZoom();
+  buildCustomUI();applyZoom();try{updateDivBar();}catch(e){}
   if(viewMode==='3d'&&THREE)start3D();
   if(viewMode==='sheet')refreshSheet();
 }
@@ -1641,7 +1644,7 @@ function doDelete(){
 }
 function snapState(){return JSON.stringify({sz:curSize(),c:S.cells,sel:S.sel});}
 function restore(u){const d=JSON.parse(u);S.size.custom=d.sz;S.cells=d.c;S.sel=d.sel;render();}
-let PLACE=null,DRAWM=false,DR=null;
+let PLACE=null,DRAWM=false,DR=null,SELM=null;
 const PAL=[['undo','↶'],['redo','↷'],['draw','✏ ارسم'],['sel','تحديد'],['v','فاصل رأسي'],['h','فاصل أفقي'],['V','رأسي كامل'],['H','أفقي كامل'],['doorR','باب'],['door2','درفتين'],['top','قلاب'],['fix','ثابت']];
 function paintPal(){
   $('#palette').innerHTML=PAL.map(([k,l])=>`<button type="button" data-p="${k}" class="${(k==='draw'?DRAWM:k==='sel'?(!PLACE&&!DRAWM):PLACE===k)?'on':''}">${l}</button>`).join('');
@@ -1730,6 +1733,36 @@ $('#sheet').addEventListener('click',e=>{
   } else {pushUndo();node.k=PLACE;}
   render();
 },true);
+function findSelM(){
+  if(!SELM)return null;const pm=buildPos('custom',curSize(),S.opts,S.cells);
+  const m=pm.layout.mulls.find(z=>z.i===SELM.i&&z.d===SELM.d&&JSON.stringify(z.path)===JSON.stringify(SELM.path));
+  return m?{m,pm}:null;
+}
+function updateDivBar(){
+  let bar=document.getElementById('divBar');
+  const f=findSelM();
+  if(!f){SELM=null;if(bar)bar.style.display='none';return;}
+  if(!bar){bar=document.createElement('div');bar.id='divBar';bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:62;background:#0f2a4d;color:#fff;padding:10px 12px;display:none;box-shadow:0 -4px 16px rgba(0,0,0,.25);direction:rtl';document.body.appendChild(bar);
+    bar.addEventListener('click',e=>{const b=e.target.closest('[data-db]');if(!b)return;const k=b.dataset.db;
+      if(k==='x'){SELM=null;render();return;}
+      const g=findSelM();if(!g)return;const {m}=g,node=m.node,i=m.i;
+      if(k==='del'){
+        pushUndo();const C=cust();
+        const keepI=(!node.c[i].c)?i:(!node.c[i+1].c?i+1:i);
+        const merged=node.c[keepI];node.s.splice(i,2,node.s[i]+node.s[i+1]+MF);node.c.splice(i,2,merged);
+        if(node.c.length===1){const pp=m.path;if(!pp.length)C.tree=node.c[0];else{const gp=nodeAt(C,pp.slice(0,-1));gp.c[pp[pp.length-1]]=node.c[0];}}
+        SELM=null;S.sel=0;render();return;}
+      if(k==='pos'){
+        const cur=m.d==='v'?m.x+MF/2:m.y+MF/2;
+        askNum(m.d==='v'?'مكان الفاصل من الحافة اليسرى للواجهة (مم)':'مكان الفاصل من أعلى الواجهة (مم)',cur,v=>{
+          const g2=findSelM();if(!g2)return;const mm=g2.m,nd=mm.node,ii=mm.i,c0=mm.d==='v'?mm.x+MF/2:mm.y+MF/2;
+          let d=Math.round(v-c0);d=Math.max(80-nd.s[ii],Math.min(nd.s[ii+1]-80,d));
+          if(!d)return;pushUndo();nd.s[ii]+=d;nd.s[ii+1]-=d;render();});}
+    });}
+  const cur=Math.round(f.m.d==='v'?f.m.x+MF/2:f.m.y+MF/2);
+  bar.innerHTML='<div style="display:flex;gap:6px;align-items:center"><b style="font-size:13px;color:#c9a227;white-space:nowrap">'+(f.m.d==='v'?'فاصل رأسي':'فاصل أفقي')+' · '+cur+'</b><button type="button" data-db="pos" style="flex:1;padding:11px 2px;border:0;border-radius:10px;font-family:inherit;font-weight:800;background:#fff;color:#0f2a4d">مكانه</button><button type="button" data-db="del" style="flex:1;padding:11px 2px;border:0;border-radius:10px;font-family:inherit;font-weight:800;background:#b42318;color:#fff">حذف</button><button type="button" data-db="x" style="padding:11px 14px;border:0;border-radius:10px;font-family:inherit;font-weight:800;background:#c9a227;color:#0f2a4d">تم</button></div>';
+  bar.style.display='';
+}
 paintPal();
 document.addEventListener('touchmove',e=>{if(DRAG)e.preventDefault();},{passive:false});
 $('#cDel').addEventListener('click',doDelete);
@@ -1768,18 +1801,19 @@ $('#sheet').addEventListener('pointerdown',e=>{
   const C=cust(),pm=buildPos('custom',curSize(),S.opts,S.cells),m=pm.layout.mulls[+r.dataset.mi];
   const ctm=r.getScreenCTM();if(!ctm)return;
   pushUndo();
-  DRAG={node:m.node,i:m.i,d:m.d,s0:m.node.s.slice(),x0:e.clientX,y0:e.clientY,k:m.d==='v'?ctm.a:ctm.d,raf:0,p0:(m.d==='v'?m.x:m.y),oth:pm.layout.mulls.filter(z=>z!==m&&z.d===m.d).map(z=>m.d==='v'?z.x:z.y)};
+  DRAG={node:m.node,i:m.i,d:m.d,s0:m.node.s.slice(),x0:e.clientX,y0:e.clientY,sel:{path:m.path.slice(),i:m.i,d:m.d},k:m.d==='v'?ctm.a:ctm.d,raf:0,p0:(m.d==='v'?m.x:m.y),oth:pm.layout.mulls.filter(z=>z!==m&&z.d===m.d).map(z=>m.d==='v'?z.x:z.y)};
 });
 window.addEventListener('pointermove',e=>{
   if(!DRAG)return;e.preventDefault();
   const px=DRAG.d==='v'?e.clientX-DRAG.x0:e.clientY-DRAG.y0;
+  if(Math.abs(px)>4)DRAG.moved=true;
   let d=snap(px/DRAG.k);const {node,i,s0}=DRAG;
   if(DRAG.oth){const np=DRAG.p0+d,hit=DRAG.oth.find(o=>Math.abs(o-np)<=40);if(hit!==undefined)d=hit-DRAG.p0;}
   d=Math.max(80-s0[i],Math.min(s0[i+1]-80,d));
   node.s[i]=s0[i]+d;node.s[i+1]=s0[i+1]-d;
   if(!DRAG.raf)DRAG.raf=requestAnimationFrame(()=>{if(DRAG){DRAG.raf=0;render();}});
 },{passive:false});
-function endDrag(){if(DRAG){DRAG=null;render();}}
+function endDrag(){if(DRAG){const mv=DRAG.moved,sel=DRAG.sel;DRAG=null;if(!mv){UNDO.pop();if(!PLACE&&!DRAWM&&sel){SELM=sel;}}render();}}
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
 // تكبير
 let ZOOM=1;
@@ -2017,7 +2051,7 @@ $('#controls').addEventListener('click',e=>{
 });
 $('#sheet').addEventListener('click',e=>{
   const g=e.target.closest('[data-cell]'); if(!g)return;
-  if(S.type==='custom'){S.sel=+g.dataset.cell;render();$('#optSheet').style.display='';return;}
+  if(S.type==='custom'){SELM=null;S.sel=+g.dataset.cell;render();$('#optSheet').style.display='';return;}
   if(S.type!=='facade'&&S.type!=='tempered')return;
   const i=+g.dataset.cell,arr=facadeCells(+curOpts().cols,+curOpts().rows);
   const cur=arr[i]||'fixed',CT=S.type==='tempered'?['fixed','door','win']:CELLTYPES;
