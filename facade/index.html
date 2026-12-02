@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a">
+<title>ركن الجزيرة | مصمم الواجهات الزجاجية</title>
+<style>
+:root{--n:#0f2a4d;--nd:#0b1f3a;--g:#c9a227;--gl:#e6c75a;--t:#e9eef7;--m:#9fb0c9;--l:rgba(255,255,255,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--nd);color:var(--t);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--nd);border-bottom:1px solid var(--l)}
+.logo{width:36px;height:36px;flex:none}
+header h1{font-size:15px;margin:0;line-height:1.2;color:var(--gl)}header small{display:block;color:var(--m);font-size:11px;font-weight:400}
+header .sp{flex:1}
+.ib{border:1px solid var(--l);background:rgba(255,255,255,.06);color:var(--t);border-radius:10px;min-height:38px;padding:0 12px;font-size:13px;font-weight:700}
+.ib.g{background:var(--g);color:#1a1405;border-color:var(--g)}
+#bar{display:flex;gap:6px;padding:6px 8px;align-items:center}
+#bar .seg{flex:1}#bar .seg button{flex:1;padding:0 4px;font-size:12.5px}
+.seg{display:flex;background:rgba(255,255,255,.07);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--m);min-height:34px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:700}
+.seg button.on{background:var(--g);color:#1a1405}
+#stage{flex:1;min-height:0;position:relative;background:
+ linear-gradient(var(--l) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--l) 1px,transparent 1px) 0 0/24px 24px,var(--n);margin:0 8px;border-radius:14px;border:1px solid var(--l);overflow:hidden}
+#svg{width:100%;height:100%;display:block;touch-action:manipulation}
+#warn{position:absolute;inset:auto 8px 8px 8px;background:rgba(120,30,30,.9);color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;display:none;line-height:1.5}
+#sheet{background:var(--nd);border-top:1px solid var(--l);padding:6px 12px 12px;max-height:38%;overflow:auto;margin-top:8px}
+#tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
+#tabs button{flex:1 0 auto;border:0;background:transparent;color:var(--m);font-size:14px;font-weight:700;min-height:40px;padding:0 12px;border-bottom:3px solid transparent}
+#tabs button.on{color:#fff;border-bottom-color:var(--g)}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.row>label{min-width:84px;color:var(--m);font-size:13px}
+.num{display:flex;align-items:center;background:rgba(255,255,255,.07);border-radius:11px;overflow:hidden}
+.num button{width:40px;height:40px;border:0;background:transparent;color:var(--gl);font-size:22px;font-weight:700}
+.num input{width:76px;height:40px;border:0;background:transparent;color:#fff;text-align:center;font-size:16px;font-weight:700;direction:ltr}
+.num span{color:var(--m);font-size:12px;padding-inline-end:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--l);background:rgba(255,255,255,.05);color:var(--t);border-radius:10px;min-height:38px;padding:0 12px;font-size:13px;font-weight:700}
+.chips button.on{background:var(--g);color:#1a1405;border-color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--l);text-align:center}th{color:var(--gl)}
+td.l{direction:ltr}
+.note{color:var(--m);font-size:12px;line-height:1.6;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;display:none;z-index:9}
+</style></head><body>
+<div id="app">
+<header>
+ <svg class="logo" viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#0f2a4d" stroke="#c9a227" stroke-width="2"/><rect x="9" y="8" width="22" height="24" fill="none" stroke="#c9a227" stroke-width="2"/><path d="M20 8v24M9 20h22" stroke="#c9a227" stroke-width="1.6"/><path d="M12 29l6-6" stroke="#e6c75a" stroke-width="1.4"/></svg>
+ <h1>ركن الجزيرة<small>مصمم الواجهات الزجاجية</small></h1><div class="sp"></div>
+ <button class="ib" id="bNew">جديد</button><button class="ib g" id="bShare">مشاركة صورة</button>
+</header>
+<div id="bar">
+ <div class="seg" id="sMode"></div>
+ <div class="seg" id="sView"></div>
+</div>
+<div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div id="warn"></div></div>
+<div id="sheet"><div id="tabs"></div><div id="pane"></div></div>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const MODES={str:'استركشر (سيليكون)',tmp:'سيكوريت بدون إطار'};
+const SPECS={
+ str:[['6/12/6','IGU 6+12+6',24,12],['8/12/8','IGU 8+12+8',28,16],['6/16/6','IGU 6+16+6',28,12]],
+ tmp:[['10','سيكوريت 10 مم',10,10],['12','سيكوريت 12 مم',12,12],['15','سيكوريت 15 مم',15,15],['6+6','لامينيت 6+6 سيكوريت',13,12]]
+};
+const FIX={patch:'باتشات وكلامبس',channel:'قناة U أرضية وعلوية',spider:'سبايدر (تثبيت نقطي)'};
+function fresh(m){m=m||'str';return{m,w:4000,h:3000,cols:3,rows:2,jt:m==='str'?20:10,sp:m==='str'?'6/12/6':'12',fx:'patch',hg:'R',sw:'out',cells:null,vw:'out'}}
+let F;try{F=JSON.parse(localStorage.getItem('fc1'))}catch(e){}if(!F||!F.w)F=fresh();
+let tab='dim',hist=[];
+function save(){try{localStorage.setItem('fc1',JSON.stringify(F))}catch(e){}}
+function snap(){hist.push(JSON.stringify(F));if(hist.length>60)hist.shift()}
+function cells(){const n=F.cols*F.rows;if(!F.cells||F.cells.length!==n){const o=F.cells||[];F.cells=[];for(let i=0;i<n;i++)F.cells.push(o[i]||'g')}return F.cells}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nf=v=>Math.round(v*10)/10;
+const fmt=v=>String(Math.round(v));
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
+
+/* ---------- geometry ---------- */
+function geo(){
+ const j=F.jt,c=F.cols,r=F.rows;
+ const cw=(F.w-(c-1)*j)/c, ch=(F.h-(r-1)*j)/r;
+ const P=[];cells();
+ for(let ri=0;ri<r;ri++)for(let ci=0;ci<c;ci++){
+  const i=ri*c+ci;P.push({i,ci,ri,x:ci*(cw+j),y:ri*(ch+j),w:cw,h:ch,t:F.cells[i]})}
+ // tags: bottom to top, left to right
+ const ord=P.slice().sort((a,b)=>(b.ri-a.ri)||(a.ci-b.ci));let g=0,d=0,v=0;
+ ord.forEach(p=>{p.tag=p.t==='d'?'D'+(++d):p.t==='v'?'V'+(++v):'G'+(++g)});
+ return{j,c,r,cw,ch,P};
+}
+function specInfo(){return SPECS[F.m].find(s=>s[0]===F.sp)||SPECS[F.m][0]}
+function warnings(G){
+ const w=[],sp=specInfo();
+ G.P.forEach(p=>{
+  const a=p.w*p.h/1e6;
+  if(F.m==='tmp'&&a>3.5)w.push(p.tag+': مساحة اللوح '+a.toFixed(2)+' م² (تقديري: راجع المصنع فوق 3.5 م²)');
+  if(F.m==='tmp'&&p.h>3000)w.push(p.tag+': ارتفاع اللوح أكثر من 3 م (تقديري: راجع المصنع)');
+  if(p.t==='d'&&p.ri!==G.r-1)w.push(p.tag+': الباب يجب أن يكون في الصف الأسفل');
+  if(p.t==='d'&&F.m==='tmp'&&p.w>1100)w.push(p.tag+': عرض ورقة الباب '+fmt(p.w)+' مم (تقديري: الأفضل ألا يزيد عن 1100)');
+  if(p.t==='d'&&F.m==='tmp'&&F.sp==='10'&&p.h>2400)w.push(p.tag+': باب 10 مم بارتفاع '+fmt(p.h)+' مم (تقديري: استخدم 12 مم)');
+  if(p.w<250||p.h<250)w.push(p.tag+': اللوح صغير جدًا');
+ });
+ if(F.m==='tmp'&&F.fx==='spider'&&G.P.some(p=>p.t==='d'))w.push('السبايدر لا يصلح لأوراق الأبواب: الباب يستخدم باتشات وسبرنج أرضي');
+ return w;
+}
+
+/* ---------- drawing (SVG with inline attributes so PNG export works) ---------- */
+const GL='rgba(130,205,235,.30)',GLs='#dff4fb',SIL='#0a0a0a';
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function build(opt){
+ opt=opt||{};const G=geo(),W=F.w,H=F.h,j=G.j,inside=F.vw==='in';
+ const FS=Math.max(W,H)/27,mx=FS*4.2,my=FS*3.6;
+ const vb=[-mx,-my,W+2*mx,H+2*my+FS*1.8];
+ const lw=Math.max(W,H)/900;
+ let s='';
+ const L=(x1,y1,x2,y2,c,w,x)=>`<line x1="${nf(x1)}" y1="${nf(y1)}" x2="${nf(x2)}" y2="${nf(y2)}" stroke="${c}" stroke-width="${nf(w)}" ${x||''}/>`;
+ const R=(x,y,w,h,f,c,sw,x2)=>`<rect x="${nf(x)}" y="${nf(y)}" width="${nf(w)}" height="${nf(h)}" fill="${f}" stroke="${c||'none'}" stroke-width="${nf(sw||0)}" ${x2||''}/>`;
+ const T=(x,y,t,sz,c,a,x2)=>`<text x="${nf(x)}" y="${nf(y)}" font-size="${nf(sz)}" fill="${c||'#e9eef7'}" text-anchor="${a||'middle'}" dominant-baseline="middle" font-family="system-ui,Arial,sans-serif" ${x2||''}>${esc(t)}</text>`;
+ const C=(x,y,r,f,c,sw)=>`<circle cx="${nf(x)}" cy="${nf(y)}" r="${nf(r)}" fill="${f}" stroke="${c||'none'}" stroke-width="${nf(sw||0)}"/>`;
+ // wall background hint
+ s+=R(-mx,-my,W+2*mx,H+2*my+FS*1.8,'none');
+ // inside: structural support grid behind joints
+ if(inside&&F.m==='str'){
+  const mw=Math.max(50,j*2.5);
+  for(let c=1;c<G.c;c++){const x=c*(G.cw+j)-j/2;s+=R(x-mw/2,0,mw,H,'#aab4c2','#6a7483',lw*.6)}
+  for(let r=1;r<G.r;r++){const y=r*(G.ch+j)-j/2;s+=R(0,y-mw/2,W,mw,'#aab4c2','#6a7483',lw*.6)}
+  s+=R(0,0,W,mw/2,'#aab4c2');s+=R(0,H-mw/2,W,mw/2,'#aab4c2');s+=R(0,0,mw/2,H,'#aab4c2');s+=R(W-mw/2,0,mw/2,H,'#aab4c2');
+ }
+ // panels
+ G.P.forEach(p=>{
+  s+=`<g data-i="${p.i}">`;
+  s+=R(p.x,p.y,p.w,p.h,GL,GLs,lw*1.4);
+  // reflection streaks
+  s+=`<path d="M${nf(p.x+p.w*.15)} ${nf(p.y+p.h)}L${nf(p.x+p.w*.55)} ${nf(p.y)}L${nf(p.x+p.w*.65)} ${nf(p.y)}L${nf(p.x+p.w*.25)} ${nf(p.y+p.h)}Z" fill="rgba(255,255,255,.10)"/>`;
+  if(p.t==='d')s+=doorGraphic(p,inside);
+  if(p.t==='v')s+=ventGraphic(p,inside);
+  s+=T(p.x+p.w/2,p.y+p.h/2-(p.t==='g'?0:FS*1.3),p.tag,FS*.95,'#fff');
+  s+=`<rect x="${nf(p.x)}" y="${nf(p.y)}" width="${nf(p.w)}" height="${nf(p.h)}" fill="transparent"/></g>`;
+ });
+ // joints
+ const jc=F.m==='str'?SIL:'rgba(255,255,255,.65)';
+ const jw=Math.max(j,lw*2);
+ for(let c=1;c<G.c;c++){const x=c*(G.cw+j)-j/2;s+=R(x-jw/2,0,jw,H,jc)}
+ for(let r=1;r<G.r;r++){const y=r*(G.ch+j)-j/2;s+=R(0,y-jw/2,W,jw,jc)}
+ if(F.m==='str')s+=R(0,0,W,H,'none',SIL,Math.max(j,lw*2)*.9);else s+=R(0,0,W,H,'none','#ffffff',lw*1.2);
+ // fittings (inside view only)
+ if(inside&&F.m==='tmp')s+=tmpFit(G,{L,R,C,lw,FS});
+ // dimensions
+ const dm=(x1,y1,x2,y2,t,v)=>{const mxp=(x1+x2)/2,myp=(y1+y2)/2,tick=FS*.35;let o=L(x1,y1,x2,y2,'#c9a227',lw);
+  o+=v?L(x1-tick,y1,x1+tick,y1,'#c9a227',lw)+L(x2-tick,y2,x2+tick,y2,'#c9a227',lw):L(x1,y1-tick,x1,y1+tick,'#c9a227',lw)+L(x2,y2-tick,x2,y2+tick,'#c9a227',lw);
+  const tw=t.length*FS*.34+FS*.5;
+  o+=v?`<g transform="translate(${nf(mxp)},${nf(myp)}) rotate(-90)">${R(-tw/2,-FS*.5,tw,FS,'#0f2a4d')}${T(0,0,t,FS*.72,'#f3d56b')}</g>`:R(mxp-tw/2,myp-FS*.5,tw,FS,'#0f2a4d')+T(mxp,myp,t,FS*.72,'#f3d56b');return o};
+ for(let c=0;c<G.c;c++){const x=c*(G.cw+j);s+=dm(x,-FS*1.2,x+G.cw,-FS*1.2,fmt(G.cw),false)}
+ s+=dm(0,-FS*2.5,W,-FS*2.5,fmt(W),false);
+ for(let r=0;r<G.r;r++){const y=r*(G.ch+j);s+=dm(W+FS*1.4,y,W+FS*1.4,y+G.ch,fmt(G.ch),true)}
+ s+=dm(W+FS*2.8,0,W+FS*2.8,H,fmt(H),true);
+ s+=T(W/2,H+FS*1.3,(inside?'منظر من الداخل':'منظر من الخارج')+' · '+(F.m==='str'?'استركشر':'سيكوريت')+' · '+specInfo()[1],FS*.8,'#9fb0c9');
+ s+=T(W/2,H+FS*2.4,'فاصل '+j+' مم'+(F.m==='str'?' سيليكون إنشائي أسود':' سيليكون شفاف'),FS*.7,'#9fb0c9');
+ return{vb,svg:s,G};
+}
+function doorGraphic(p,inside){
+ const lw=Math.max(F.w,F.h)/900,hr=F.hg==='R';
+ const px=p.x,py=p.y,pw=p.w,ph=p.h,hx=hr?px+pw:px,fx=hr?px:px+pw;
+ let s='';
+ // swing symbol: lines from hinge side toward opposite side corners
+ s+=`<path d="M${nf(fx)} ${nf(py)}L${nf(hx)} ${nf(py+ph/2)}L${nf(fx)} ${nf(py+ph)}" fill="none" stroke="#ffd" stroke-width="${nf(lw)}" stroke-dasharray="${nf(lw*6)} ${nf(lw*4)}" opacity=".85"/>`;
+ if(inside){
+  // handle, patches
+  const hxp=hr?px+pw*.12:px+pw*.88;
+  s+=`<rect x="${nf(hxp-12)}" y="${nf(py+ph*.5-300)}" width="24" height="600" rx="12" fill="#cfd5dd" stroke="#2a3140" stroke-width="${nf(lw)}"/>`;
+  const pw2=Math.min(160,pw*.3),ph2=90;
+  [[hx,py,0],[hx,py+ph-ph2,1]].forEach(a=>{s+=`<rect x="${nf(hr?a[0]-pw2:a[0])}" y="${nf(a[1])}" width="${nf(pw2)}" height="${ph2}" rx="8" fill="#b9c0ca" stroke="#2a3140" stroke-width="${nf(lw)}"/>`});
+  s+=`<rect x="${nf(fx===px?px:px+pw-pw2)}" y="${nf(py+ph-ph2)}" width="${nf(pw2)}" height="${ph2}" rx="8" fill="#b9c0ca" stroke="#2a3140" stroke-width="${nf(lw)}"/>`;
+ }
+ return s;
+}
+function ventGraphic(p,inside){
+ const lw=Math.max(F.w,F.h)/900;
+ let s=`<path d="M${nf(p.x)} ${nf(p.y+p.h)}L${nf(p.x+p.w/2)} ${nf(p.y)}L${nf(p.x+p.w)} ${nf(p.y+p.h)}" fill="none" stroke="#ffd" stroke-width="${nf(lw)}" stroke-dasharray="${nf(lw*6)} ${nf(lw*4)}" opacity=".85"/>`;
+ if(inside)s+=`<rect x="${nf(p.x+p.w/2-60)}" y="${nf(p.y+p.h-130)}" width="120" height="30" rx="14" fill="#cfd5dd" stroke="#2a3140" stroke-width="${nf(lw)}"/>`;
+ return s;
+}
+function tmpFit(G,o){
+ const {L,R,C,lw}=o,W=F.w,H=F.h,j=G.j;let s='';
+ if(F.fx==='channel'){
+  s+=R(-30,H-70,W+60,100,'#9aa3b0','#4a5262',lw)+R(-30,-30,W+60,100,'#9aa3b0','#4a5262',lw);
+ }else if(F.fx==='patch'){
+  const ph=140,pw=100;
+  for(let c=0;c<=G.c;c++){
+   const x=c===0?0:c===G.c?W:c*(G.cw+j)-j/2;
+   [0,H].forEach((y,k)=>{const yy=k?y-ph:y;const w2=c===0||c===G.c?pw:pw*2+j;const xx=c===0?x:c===G.c?x-w2:x-w2/2;
+    s+=R(xx,yy,w2,ph,'#b9c0ca','#2a3140',lw)+C(xx+w2*.25,yy+ph/2,12,'#6a7483')+C(xx+w2*.75,yy+ph/2,12,'#6a7483')});
+  }
+ }else{
+  // spider: nodes at junctions, arms to panel corner holes (80 mm in, تقديري)
+  const ins=80;
+  for(let r=0;r<=G.r;r++)for(let c=0;c<=G.c;c++){
+   const nx=c===0?0:c===G.c?F.w:c*(G.cw+j)-j/2,ny=r===0?0:r===G.r?F.h:r*(G.ch+j)-j/2;
+   const holes=[];
+   [[c-1,r-1,1,1],[c,r-1,-1,1],[c-1,r,1,-1],[c,r,-1,-1]].forEach(a=>{
+    const pc=a[0],pr=a[1];if(pc<0||pr<0||pc>=G.c||pr>=G.r)return;
+    const px=pc*(G.cw+j),py=pr*(G.ch+j);
+    const hx=a[2]>0?px+G.cw-ins:px+ins,hy=a[3]>0?py+G.ch-ins:py+ins;holes.push([hx,hy])});
+   holes.forEach(h=>{s+=L(nx,ny,h[0],h[1],'#8d97a6',lw*5)+L(nx,ny,h[0],h[1],'#d6dbe3',lw*3)+C(h[0],h[1],20,'#e6e9ee','#2a3140',lw)});
+   s+=C(nx,ny,26,'#cfd5dd','#2a3140',lw);
+  }
+ }
+ return s;
+}
+
+/* ---------- render ---------- */
+let lastGeo=null;
+function draw(){
+ const b=build();lastGeo=b;
+ const svg=$('#svg');svg.setAttribute('viewBox',b.vb.join(' '));svg.innerHTML=b.svg;
+ const w=warnings(b.G);const e=$('#warn');e.style.display=w.length?'block':'none';e.innerHTML=w.slice(0,3).map(esc).join('<br>');
+ svg.querySelectorAll('g[data-i]').forEach(g=>g.onclick=()=>{cycle(+g.dataset.i)});
+}
+function cycle(i){snap();const o=['g','d'].concat(F.m==='str'?['v']:[]);const k=cells();k[i]=o[(o.indexOf(k[i])+1)%o.length]||'g';save();refresh();toast('اللوح '+(i+1)+': '+({g:'زجاج ثابت',d:'باب',v:'شباك علوي'})[k[i]])}
+function refresh(){save();buildUI();draw()}
+
+/* ---------- UI ---------- */
+function seg(el,items,cur,cb){el.innerHTML='';items.forEach(a=>{const b=document.createElement('button');b.textContent=a[1];b.className=a[0]===cur?'on':'';b.onclick=()=>cb(a[0]);el.appendChild(b)})}
+function numRow(label,key,min,max,step,unit){
+ const r=document.createElement('div');r.className='row';
+ r.innerHTML=`<label>${label}</label><div class="num"><button>−</button><input inputmode="numeric" value="${F[key]}"><button>+</button>${unit?`<span>${unit}</span>`:''}</div>`;
+ const inp=r.querySelector('input'),[m,p]=r.querySelectorAll('button');
+ const set=v=>{v=clamp(Math.round(+v)||min,min,max);if(v!==F[key]){snap();F[key]=v;if(key==='cols'||key==='rows')cells();refresh()}else inp.value=F[key]};
+ m.onclick=()=>set(F[key]-step);p.onclick=()=>set(F[key]+step);inp.onchange=()=>set(inp.value);inp.onfocus=()=>inp.select();return r}
+function chips(label,items,cur,cb){const r=document.createElement('div');r.className='row';r.innerHTML=`<label>${label}</label><div class="chips"></div>`;const c=r.querySelector('.chips');items.forEach(a=>{const b=document.createElement('button');b.textContent=a[1];b.className=String(a[0])===String(cur)?'on':'';b.onclick=()=>{snap();cb(a[0]);refresh()};c.appendChild(b)});return r}
+function buildUI(){
+ seg($('#sMode'),Object.entries(MODES),F.m,k=>{if(k===F.m)return;snap();const o=F;F=fresh(k);F.w=o.w;F.h=o.h;F.cols=o.cols;F.rows=o.rows;F.vw=o.vw;F.hg=o.hg;refresh()});
+ seg($('#sView'),[['out','من الخارج'],['in','من الداخل']],F.vw,k=>{F.vw=k;refresh()});
+ const T=[['dim','الأبعاد'],['lay','الألواح'],['fix','التثبيت'],['gl','الزجاج'],['sch','الجدول']];
+ const tb=$('#tabs');tb.innerHTML='';T.forEach(t=>{const b=document.createElement('button');b.textContent=t[1];b.className=tab===t[0]?'on':'';b.onclick=()=>{tab=t[0];buildUI()};tb.appendChild(b)});
+ const p=$('#pane');p.innerHTML='';
+ if(tab==='dim'){
+  p.appendChild(numRow('العرض','w',600,12000,50,'مم'));p.appendChild(numRow('الارتفاع','h',600,9000,50,'مم'));
+  p.appendChild(numRow('عدد الأعمدة','cols',1,12,1));p.appendChild(numRow('عدد الصفوف','rows',1,8,1));
+  p.appendChild(numRow('عرض الفاصل','jt',6,40,1,'مم'));
+  const G=geo();const d=document.createElement('div');d.className='note';d.innerHTML='مقاس اللوح الواحد: <b style="direction:ltr;display:inline-block">'+fmt(G.cw)+' × '+fmt(G.ch)+'</b> مم · '+G.c*G.r+' لوح<br>تحقق: '+G.c+' × '+fmt(G.cw)+' + '+(G.c-1)+' فاصل × '+G.j+' = '+fmt(G.cw*G.c+(G.c-1)*G.j)+' مم';p.appendChild(d);
+ }else if(tab==='lay'){
+  const d=document.createElement('div');d.className='note';d.textContent='اضغط على أي لوح في الرسم ليتغير: زجاج ثابت ← باب'+(F.m==='str'?' ← شباك علوي':'')+'. الأبواب في الصف الأسفل فقط.';p.appendChild(d);
+  p.appendChild(chips('الباب',[['R','مفصلات يمين'],['L','مفصلات شمال']],F.hg,v=>F.hg=v));
+  p.appendChild(chips('الفتح',[['out','للخارج'],['in','للداخل']],F.sw,v=>F.sw=v));
+ }else if(tab==='fix'){
+  if(F.m==='tmp'){p.appendChild(chips('التثبيت',Object.entries(FIX),F.fx,v=>F.fx=v));
+   const d=document.createElement('div');d.className='note';d.textContent='تظهر التجهيزات (باتشات، قناة، سبايدر، مقابض) في المنظر الداخلي فقط. المنظر الخارجي يعرض الزجاج والفواصل. مواقع ثقوب السبايدر 80 مم من الحافة (تقديري).';p.appendChild(d)}
+  else{const d=document.createElement('div');d.className='note';d.textContent='الاستركشر: الزجاج يظهر من الخارج بفواصل سيليكون إنشائي أسود، والهيكل المعدني خلف الزجاج يظهر في المنظر الداخلي (عرض 50 مم تقديري).';p.appendChild(d)}
+ }else if(tab==='gl'){
+  p.appendChild(chips('المواصفة',SPECS[F.m].map(s=>[s[0],s[1]]),F.sp,v=>F.sp=v));
+  const si=specInfo(),d=document.createElement('div');d.className='note';d.textContent='السماكة الكلية '+si[2]+' مم · وزن الزجاج '+(si[3]*2.5).toFixed(0)+' كجم/م² (كثافة الزجاج 2.5 كجم/م² لكل مم).';p.appendChild(d);
+ }else{
+  const G=geo(),si=specInfo();let tot=0,wt=0;
+  let h='<table><tr><th>الرمز</th><th>المقاس (مم)</th><th>م²</th><th>كجم</th></tr>';
+  G.P.slice().sort((a,b)=>(b.ri-a.ri)||(a.ci-b.ci)).forEach(q=>{const a=q.w*q.h/1e6,k=a*si[3]*2.5;tot+=a;wt+=k;h+='<tr><td>'+q.tag+'</td><td class="l">'+fmt(q.w)+' × '+fmt(q.h)+'</td><td>'+a.toFixed(2)+'</td><td>'+k.toFixed(0)+'</td></tr>'});
+  h+='<tr><th colspan="2">الإجمالي</th><th>'+tot.toFixed(2)+'</th><th>'+wt.toFixed(0)+'</th></tr></table><div class="note">الوزن = كثافة الزجاج × السماكة، بدون الإكسسوارات. المقاسات صافي اللوح قبل خصم تفاوتات التركيب (تقديري).</div>';
+  p.innerHTML=h;
+ }
+}
+$('#bNew').onclick=()=>{if(confirm('تصميم جديد؟')){snap();F=fresh(F.m);refresh()}};
+$('#bShare').onclick=async()=>{
+ const o=build(),vb=o.vb,sc=1600/vb[2],W=1600,H=Math.round(vb[3]*sc+160);
+ const x=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${vb[0]} ${vb[1]-(160/sc)} ${vb[2]} ${vb[3]+160/sc}"><rect x="${vb[0]-1}" y="${vb[1]-160/sc-1}" width="${vb[2]+2}" height="${vb[3]+160/sc+2}" fill="#0f2a4d"/>${o.svg}<text x="${vb[0]+vb[2]-30}" y="${vb[1]-80/sc}" font-size="${56/sc}" fill="#c9a227" text-anchor="end" font-weight="700" font-family="system-ui,Arial">ركن الجزيرة · RUKN AL JAZEERA</text></svg>`;
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0);c.toBlob(async b=>{const f=new File([b],'rukn-facade.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'ركن الجزيرة'});return}catch(e){}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rukn-facade.png';a.click()},'image/png')};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)};
+window.__f={get F(){return F},refresh,build,geo};
+buildUI();draw();
+</script></body></html>
