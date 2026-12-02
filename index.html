@@ -101,6 +101,11 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 #customCard .tools button{padding:10px 4px;font-size:13px;white-space:nowrap}
 .fact{white-space:normal;line-height:1.4;max-width:100%}
 .wn button{margin-inline-start:8px;padding:6px 10px;border:1px solid #c9a227;background:#fff;border-radius:10px;font-family:inherit;font-weight:800;color:#0f2a4d;font-size:13px}
+#palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}
+#palette button{padding:10px 2px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font-family:inherit;font-size:13px;font-weight:800;color:#0f2a4d}
+#palette button.on{background:#0f2a4d;color:#fff;border-color:#0f2a4d}
+#optHnd button.on{background:#0f2a4d;color:#fff}
+#metaCard summary{padding:4px 0}
 </style>
 </head>
 <body>
@@ -116,13 +121,12 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
   </section>
 
   <section class="card">
-    <div class="sizes">
+    <div class="sizes" hidden>
       <label class="f">العرض (مم)<input id="inW" type="number" inputmode="numeric" step="5" min="100" max="30000" value="1200"></label>
       <label class="f">الارتفاع (مم)<input id="inH" type="number" inputmode="numeric" step="5" min="100" max="30000" value="1500"></label>
     </div>
     <div class="tools">
-      <button id="btnSwap" type="button">تبديل العرض والارتفاع</button>
-      <button id="btnUnit" type="button">سم</button>
+      <button id="btnSwap" type="button" hidden>تبديل</button><button id="btnUnit" type="button" hidden>سم</button>
       <button id="btnUndo" type="button">↶ تراجع</button><button id="btnRedo" type="button">↷ إعادة</button>
     </div>
     <div id="controls"></div>
@@ -130,20 +134,19 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
   </section>
 
 
-  <section class="card">
-    <h2>بيانات البند (تظهر في ورقة البند)</h2>
+  <details class="card" id="metaCard"><summary style="font-weight:800;color:#0f2a4d;cursor:pointer">الألوان وبيانات البند</summary>
     <div class="mgrid">
       <label class="f s">المشروع<input id="mProject" type="text" placeholder="اسم المشروع"></label>
       <label class="f s">العميل<input id="mClient" type="text" placeholder="اسم العميل"></label>
       <label class="f s">النظام / السيري<input id="mSystem" type="text" placeholder="اختياري"></label>
       <label class="f s" hidden>اللون (RAL)<select id="mRal"></select></label>
       <label class="f s">الزجاج (مم)<select id="mGlass"></select></label>
-      <label class="f s" style="grid-column:1/3">لون الزجاج<select id="mGcol"></select></label>
-      <div id="swatches" style="grid-column:1/3" hidden></div>
+      <label class="f s" hidden><select id="mGcol"></select></label>
+      <div id="swatches" style="grid-column:1/3"></div>
       <label class="f s">الكمية<input id="mQty" type="number" inputmode="numeric" min="1" max="999"></label>
       <label class="f s" style="grid-column:1/3">منسوب أسفل الحلق عن الأرض (مم)<input id="mSill" type="number" inputmode="numeric" min="0" max="50000"></label>
     </div>
-  </section>
+  </details>
 
   <section class="card printable">
     <div class="viewtabs">
@@ -151,29 +154,27 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
       <button data-view="3d" type="button">معاينة 3D</button>
       <button data-view="sheet" type="button">ورقة البند</button>
     </div>
-    <div id="view2d" class="sheetWrap"><div id="sheet"></div><div class="facts" id="facts"></div><div id="secBox"></div></div>
+    <div id="view2d" class="sheetWrap"><div id="palette"></div><div id="sheet"></div><div class="facts" id="facts" hidden></div><div id="secBox" hidden></div></div>
     <div id="viewSheet" style="display:none"><div id="sheetPage"></div><p class="hint">ورقة A4 بنفس تقسيم رسم البند: بيانات البند، الرسم بالمقياس، سلاسل المقاسات، أربع مناظير 3D، دليل الإكسسوارات.</p></div>
     <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button><button id="b3Img" type="button">صورة 3D هندسية PNG</button><button id="b3AI" type="button" style="grid-column:1/-1">صورة واقعية بالذكاء الاصطناعي (تقريبية)</button></div><div id="aiBox" style="display:none;margin-top:8px"><p class="hint" id="aiMsg"></p><div id="aiImgs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div class="tools" id="aiAct" style="display:none;margin-top:6px"><button id="aiDl" type="button">تنزيل الصورة الواقعية</button></div></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير. اضغط على أي درفة لفتحها أو غلقها.</p></div>
   </section>
 
   <section class="card" id="customCard" style="display:none">
-    <h2>التصميم اليدوي — اضغط فاصل ثم اضغط مكانه في الرسم، واسحب الفاصل أو اكتب المقاس</h2>
-    <div class="tools"><button id="cSplitV" type="button">⏐ فاصل رأسي</button><button id="cSplitH" type="button">⎯ فاصل أفقي</button><button id="cDel" type="button">✕ احذف الخانة</button></div>
-    <div class="tools"><button id="cUndo" type="button">↶ تراجع</button><button id="cRedo" type="button">↷ إعادة</button><button id="cCopy" type="button">⧉ نسخ</button><button id="cPaste" type="button">لصق</button></div>
-    <div class="tools"><button id="cZoomOut" type="button">− تصغير</button><button id="cZoomIn" type="button">+ تكبير</button><button id="cZoomFit" type="button">ملء الشاشة</button><button id="cReset" type="button">مسح</button></div>
+    <h2>تحكم</h2>
+    <div class="tools"><span hidden><button id="cSplitV" type="button"></button><button id="cSplitH" type="button"></button></span><button id="cDel" type="button">✕ احذف الخانة</button></div>
+    <div class="tools"><span hidden><button id="cUndo" type="button"></button><button id="cRedo" type="button"></button></span><span hidden><button id="cCopy" type="button"></button><button id="cPaste" type="button"></button></span></div>
+    <div class="tools"><button id="cZoomOut" type="button">− تصغير</button><button id="cZoomIn" type="button">+ تكبير</button><button id="cZoomFit" type="button">ملء الشاشة</button><button id="cReset" type="button">مسح الكل</button></div>
     <div class="field"><span class="flabel">الخانة المحددة (الأخضر في الرسم)</span><div id="cKinds"></div></div>
-    <div class="field"><span class="flabel">مقاس الخانة المحددة (مم) — اكتب المقاس</span><div class="mgrid"><label class="f s">عرض<input type="number" inputmode="numeric" id="cW"></label><label class="f s">ارتفاع<input type="number" inputmode="numeric" id="cH"></label></div></div>
-    <p class="hint">التقسيم يعمل داخل الخانة المحددة فقط، فيمكن عمل تقسيمات على شكل T. السحب يقرّب المقاس لأقرب 10 مم. المقاس الكلي يبقى ثابتًا.</p>
   </section>
 
   <div class="acts">
     <button class="primary" id="btnClient" type="button">ورقة البند PNG</button>
     <button class="gold" id="btnPng" type="button">تحميل الرسم PNG</button>
     <button id="btnPrint" type="button">طباعة ورقة البند / PDF</button>
-    <button class="primary" id="btnPresent" type="button" style="grid-column:1/3">عرض للعميل (ملء الشاشة)</button>
+    <button class="primary" id="btnPresent" type="button" hidden style="grid-column:1/3">عرض للعميل (ملء الشاشة)</button>
     <button id="btnShare" type="button">مشاركة</button>
     <button id="btnSave" type="button">حفظ الرسم</button>
-    <button id="btnLink" type="button">نسخ رابط الرسم</button>
+    <button id="btnLink" type="button" hidden>نسخ رابط الرسم</button>
     <button id="btnPrintAll" type="button" hidden style="grid-column:1/3">طباعة كل البنود المحفوظة (ورقة لكل بند)</button>
   </div>
 
@@ -223,8 +224,10 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 </main>
 <div id="toast"></div>
 <div id="printArea"></div>
-<div id="optSheet" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4)"><div style="position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:18px 18px 0 0;padding:14px;max-height:42vh;overflow:auto">
- <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">خيارات الفتح</b><button id="optDone" type="button" style="background:#2f80ed;color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:15px;font-weight:800;font-family:inherit">تم</button></div>
+<div id="optSheet" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4)"><div style="position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:18px 18px 0 0;padding:14px;max-height:75vh;overflow:auto">
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">خيارات القطعة</b><button id="optDone" type="button" style="background:#2f80ed;color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:15px;font-weight:800;font-family:inherit">تم</button></div>
+ <span class="flabel">المقاس (مم): اكتب العرض والارتفاع</span><div class="mgrid" style="margin-bottom:8px"><label class="f s">عرض<input type="number" inputmode="numeric" id="cW"></label><label class="f s">ارتفاع<input type="number" inputmode="numeric" id="cH"></label></div>
+ <span class="flabel">المقبض</span><div class="seg" id="optHnd"><button type="button" data-h="on">مقبض</button><button type="button" data-h="off">بدون مقبض</button></div>
  <span class="flabel">اتجاه الفتح</span><div class="seg" id="optDir"><button type="button" data-d="out">للخارج</button><button type="button" data-d="in">للداخل</button></div>
  <p class="hint" style="margin:4px 0 8px">المقبض دائمًا من داخل البيت في كل الحالات.</p>
  <div id="optList" style="display:grid;gap:8px"></div></div></div>
@@ -865,7 +868,7 @@ function gridCells(pm,F,cols,rows,mfv,mfh){
   pm.cols=cols;pm.rows=rows;pm.F=F;
   return out;
 }
-const CK=[['fix','زجاج ثابت'],['top','شباك قلاب (Top-Hung)'],['doorR','باب مفصلي درفة واحدة (مفصلات يمين)'],['doorL','باب مفصلي درفة واحدة (مفصلات شمال)'],['door2','باب مفصلي درفتين']];
+const CK=[['fix','زجاج ثابت'],['casR','مفصلي من الجنب (يمين)'],['casL','مفصلي من الجنب (شمال)'],['top','قلاب علوي (Top-Hung)'],['bot','قلاب سفلي (Bottom-Hung)'],['ttR','قلاب + مفصلي (يمين)'],['ttL','قلاب + مفصلي (شمال)'],['doorR','باب درفة واحدة (مفصلات يمين)'],['doorL','باب درفة واحدة (مفصلات شمال)'],['door2','باب درفتين']];
 function fitCust(C,sz){
   if(!C||!C.cust){C={cust:true,tree:{k:'fix'}};}
   if(!C.tree){ // ترحيل من النظام القديم (شبكة)
@@ -939,16 +942,16 @@ function buildPos(type,sz,opts,cells){
     const xsA=[...new Set(L.cells.map(c=>c.x))].sort((a,b)=>a-b),ysA=[...new Set(L.cells.map(c=>c.y))].sort((a,b)=>a-b);
     L.cells.forEach((lc,idx)=>{
       const kk=String(lc.n.k||'fix').split('@'),k=kk[0];
-      const c={x:lc.x,y:lc.y,w:lc.w,h:lc.h,ix:xsA.indexOf(lc.x),iy:ysA.indexOf(lc.y),sash:0,rail:0,kind:'fix',idx,open:kk[1]==='in'?'in':'out',path:lc.path};
-      if(k==='casR'||k==='casL'){c.kind='cas';c.sash=55;c.hinge=k==='casL'?'left':'right';}
+      const c={x:lc.x,y:lc.y,w:lc.w,h:lc.h,ix:xsA.indexOf(lc.x),iy:ysA.indexOf(lc.y),sash:0,rail:0,kind:'fix',idx,open:kk[1]==='in'?'in':'out',path:lc.path,nohandle:lc.n.h==='off'};
+      if(k==='casR'||k==='casL'){c.kind='cas';c.sash=TMP?55:30;if(!TMP)c.struct=true;c.hinge=k==='casL'?'left':'right';}
       else if(k==='top'){c.kind='top';c.sash=TMP?55:30;if(!TMP)c.struct=true;}
-      else if(k==='bot'){c.kind='bot';c.sash=55;}
-      else if(k==='tt'||k==='ttR'||k==='ttL'){c.kind='tt';c.sash=55;c.hinge=k==='ttL'?'left':'right';}
-      else if(k==='tbR'||k==='tbL'){c.kind='tb';c.sash=55;c.hinge=k==='tbL'?'left':'right';}
+      else if(k==='bot'){c.kind='bot';c.sash=TMP?55:30;if(!TMP)c.struct=true;}
+      else if(k==='tt'||k==='ttR'||k==='ttL'){c.kind='tt';c.sash=TMP?55:30;if(!TMP)c.struct=true;c.hinge=k==='ttL'?'left':'right';}
+      else if(k==='tbR'||k==='tbL'){c.kind='tb';c.sash=TMP?55:30;if(!TMP)c.struct=true;c.hinge=k==='tbL'?'left':'right';}
       else if(k==='slide'){c.kind='slide';c.sash=55;c.moving=true;c.dir=(c.x+c.w/2<W/2)?'right':'left';c.track=c.ix%2;}
       else if(k==='panel'||k==='louver'){c.kind='panel';c.lv=k==='louver';}
       else if(k==='door'||k==='doorR'||k==='doorL'||k==='door2'){c.kind='door';c.sash=70;c.rail=100;c.hinge=k==='doorL'?'left':'right';if(k==='door2')c.dbl=true;}
-      if(TMP){const kd=c.kind;if(kd==='top')c.tilt=true;if(kd==='cas'||kd==='tt'||kd==='tb'||kd==='top'){c.kind='twin';c.sash=0;}else if(kd==='door'){c.kind='tdoor';c.sash=0;c.rail=0;c.hinge=c.hinge||'right';}else if(kd!=='panel'){c.kind='fix';c.sash=0;}}
+      if(TMP){const kd=c.kind;if(kd==='top')c.tilt=true;if(kd==='bot')c.tiltB=true;if(kd==='cas'||kd==='tt'||kd==='tb'||kd==='top'||kd==='bot'){c.kind='twin';c.sash=0;}else if(kd==='door'){c.kind='tdoor';c.sash=0;c.rail=0;c.hinge=c.hinge||'right';}else if(kd!=='panel'){c.kind='fix';c.sash=0;}}
       pm.cells.push(c);
     });
     pm.cells.slice().forEach(c=>{if(!c.dbl)return;const w1=Math.round(c.w/2);const e=Object.assign({},c,{x:c.x+w1,w:c.w-w1,hinge:'right',extra:true,ix:c.ix+0.5});c.w=w1;c.hinge='left';pm.cells.push(e);});
@@ -1068,7 +1071,7 @@ function drawPos2D(pm,u,mode){
   // ميليونات
   if(pm.temp)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="#1d2127"/>`));
   else if(!pm.struct)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="${ral}" stroke="#111" stroke-width="${nf(lw)}"/>`));
-  else{b.push(`<rect x="0" y="0" width="${nf(W)}" height="${nf(H)}" fill="#1d2127"/>`);}
+  else{b.push(`<rect x="0" y="0" width="${nf(W)}" height="${nf(H)}" fill="${ral}"/>`);}
   if(!sheet&&pm.type==='custom')pm.mulls.forEach(m=>{const pad=m.d==='v'?[40,0]:[0,40];b.push(`<rect data-mi="${m.mi}" x="${nf(m.x-pad[0])}" y="${nf(m.y-pad[1])}" width="${nf(m.w+2*pad[0])}" height="${nf(m.h+2*pad[1])}" fill="rgba(201,162,39,.001)" style="cursor:${m.d==='v'?'col-resize':'row-resize'};touch-action:none"/>`);});
   // الخلايا
   const openDrawn=[];
@@ -1094,7 +1097,7 @@ function drawPos2D(pm,u,mode){
     const casL=()=>{const L=c.hinge==='left';lines(`M${nf(L?gx:gx+gw)} ${nf(gy+gh/2)}L${nf(L?gx+gw:gx)} ${nf(gy)}M${nf(L?gx:gx+gw)} ${nf(gy+gh/2)}L${nf(L?gx+gw:gx)} ${nf(gy+gh)}`);};
     const topLn=()=>lines(`M${nf(gx+gw/2)} ${nf(gy)}L${nf(gx)} ${nf(gy+gh)}M${nf(gx+gw/2)} ${nf(gy)}L${nf(gx+gw)} ${nf(gy+gh)}`);
     const botLn=()=>lines(`M${nf(gx+gw/2)} ${nf(gy+gh)}L${nf(gx)} ${nf(gy)}M${nf(gx+gw/2)} ${nf(gy+gh)}L${nf(gx+gw)} ${nf(gy)}`);
-    if(c.kind==='twin'&&c.tilt)topLn();else if(c.kind==='cas'||c.kind==='door'||c.kind==='tdoor'||c.kind==='twin')casL();
+    if(c.kind==='twin'&&c.tilt)topLn();else if(c.kind==='twin'&&c.tiltB)botLn();else if(c.kind==='cas'||c.kind==='door'||c.kind==='tdoor'||c.kind==='twin')casL();
     else if(c.kind==='top')topLn();
     else if(c.kind==='bot')botLn();
     else if(c.kind==='tt'){casL();topLn();}
@@ -1109,7 +1112,7 @@ function drawPos2D(pm,u,mode){
     if(!sheet&&pm.type==='custom'&&S.sel===c.idx&&!c.extra&&c.w>=500&&c.h>=400){const fz=Math.min(c.w/9,6*u),tw=fz*5.6,ty=c.y+c.h*0.8;b.push(`<rect x="${nf(c.x+c.w/2-tw/2)}" y="${nf(ty-fz*0.85)}" width="${nf(tw)}" height="${nf(fz*1.25)}" rx="${nf(fz*0.6)}" fill="#fff" fill-opacity=".9" stroke="#1aa34a" stroke-width="${nf(0.3*u)}" pointer-events="none"/><text x="${nf(c.x+c.w/2)}" y="${nf(ty)}" text-anchor="middle" font-size="${nf(fz)}" font-weight="800" fill="#0f2a4d" pointer-events="none" direction="ltr">${Math.round(c.w)}×${Math.round(c.h)}</text>`);}
     // مقبض
     const hs='#d7dbe0';
-    if(c.kind==='cas'||c.kind==='tt'||c.kind==='tb'){
+    if(c.nohandle){}else if(c.kind==='cas'||c.kind==='tt'||c.kind==='tb'){
       const hx=c.hinge==='left'?c.x+c.w-c.sash/2:c.x+c.sash/2;
       b.push(`<rect x="${nf(hx-9)}" y="${nf(c.y+c.h/2-55)}" width="18" height="110" rx="9" fill="${hs}" stroke="#111" stroke-width="${nf(lw*0.7)}"/>`);
     } else if(c.kind==='top'){
@@ -1187,6 +1190,7 @@ function drawPos2D(pm,u,mode){
     if(pm.xs.length>2)for(let i=0;i<pm.xs.length-1;i++)b.push(dimLineH(pm.xs[i],pm.xs[i+1],y1,fmt(Math.round((pm.xs[i+1]-pm.xs[i])*10)/10),u,fs*0.92,-1*u));
     const x2=-5.2*u,x1=-15*u;
     b.push(dimLineV(0,H,x1,fmt(H),u,fs,-1*u,-1));
+    b.push(`<rect data-dim="w" x="0" y="${nf(-17*u)}" width="${nf(W)}" height="${nf(8*u)}" fill="rgba(201,162,39,.18)" rx="${nf(u)}" style="cursor:pointer"/><rect data-dim="h" x="${nf(-19*u)}" y="0" width="${nf(8*u)}" height="${nf(H)}" fill="rgba(201,162,39,.18)" rx="${nf(u)}" style="cursor:pointer"/>`);
     if(pm.ys.length>2)for(let i=0;i<pm.ys.length-1;i++)b.push(dimLineV(pm.ys[i],pm.ys[i+1],x2,fmt(Math.round((pm.ys[i+1]-pm.ys[i])*10)/10),u,fs*0.92,-1*u,-1));
   }
   return {body:b.join(''),bbox:bb};
@@ -1576,8 +1580,8 @@ function render(){
   lastModel={boxes:MB.slice(),panes:MP.slice(),W:curSize().w,H:curSize().h,pm:out.pm};
   try{buildDivUI();buildSwatches();renderWarn(out.pm);}catch(e){console.warn(e);}
   try{histPush();}catch(e){console.warn(e);}
-  try{$('#secBox').innerHTML=sectionSVG(out.pm);}catch(e){$('#secBox').innerHTML='';}
-  $('#facts').innerHTML=(out.facts||[]).map(f=>`<div class="fact">${esc(f.l)}<b>${esc(f.v)}</b></div>`).join('');
+  $('#secBox').innerHTML='';
+  $('#facts').innerHTML='';
   const sz=curSize();
   if(unit==='cm'){ $('#inW').value=nf(sz.w/10); $('#inH').value=nf(sz.h/10); }
   else { $('#inW').value=nf(sz.w); $('#inH').value=nf(sz.h); }
@@ -1602,6 +1606,7 @@ function buildCustomUI(){
   const nm=(CK.find(x=>x[0]===cur[0])||['','ثابت'])[1];
   $('#cKinds').innerHTML=`<button type="button" id="cOpen" style="width:100%;border:1px solid #9db6d6;background:#e8f0fb;border-radius:12px;padding:12px;font-size:14px;font-weight:800;color:#0f2a4d;font-family:inherit">${nm} — ${cur[1]==='in'?'للداخل':'للخارج'} ◂ تغيير</button>`;
   $('#optList').innerHTML=CK.map(([v,l])=>`<button type="button" data-k="${v}" style="text-align:center;border:1px solid ${cur[0]===v?'#2f80ed':'#cbd5e1'};color:${cur[0]===v?'#2f80ed':'#152238'};background:#fff;border-radius:10px;padding:13px;font-size:14.5px;font-weight:700;font-family:inherit">${l}</button>`).join('');
+  document.querySelectorAll('#optHnd button').forEach(x=>x.classList.toggle('on',x.dataset.h===(nodeAt(C,cell.path).h==='off'?'off':'on')));
   document.querySelectorAll('#optDir button').forEach(x=>x.classList.toggle('on',x.dataset.d===(cur[1]==='in'?'in':'out')));
   $('#cW').value=Math.round(cell.w);$('#cH').value=Math.round(cell.h);
 }
@@ -1628,28 +1633,73 @@ function doDelete(){
 }
 function snapState(){return JSON.stringify({sz:curSize(),c:S.cells,sel:S.sel});}
 function restore(u){const d=JSON.parse(u);S.size.custom=d.sz;S.cells=d.c;S.sel=d.sel;render();}
-let PLACE=null;
-function setPlace(a){PLACE=(PLACE===a)?null:a;$('#cSplitV').classList.toggle('on',PLACE==='v');$('#cSplitH').classList.toggle('on',PLACE==='h');$('#sheet').style.cursor=PLACE?'crosshair':'';if(PLACE)toast(PLACE==='v'?'اضغط على الرسم في مكان الفاصل الرأسي':'اضغط على الرسم في مكان الفاصل الأفقي');}
-$('#cSplitV').addEventListener('click',()=>setPlace('v'));
-$('#cSplitH').addEventListener('click',()=>setPlace('h'));
-$('#sheet').addEventListener('click',e=>{
-  if(!PLACE)return;const svg=$('#sheet svg');if(!svg)return;
-  e.stopPropagation();e.preventDefault();
+let PLACE=null,DRAWM=false,DR=null;
+const PAL=[['draw','✏ ارسم'],['sel','تحديد'],['v','فاصل رأسي'],['h','فاصل أفقي'],['doorR','باب'],['door2','باب درفتين'],['top','شباك قلاب'],['fix','زجاج ثابت']];
+function paintPal(){
+  $('#palette').innerHTML=PAL.map(([k,l])=>`<button type="button" data-p="${k}" class="${(k==='draw'?DRAWM:k==='sel'?(!PLACE&&!DRAWM):PLACE===k)?'on':''}">${l}</button>`).join('');
+}
+function setDrawMode(on){DRAWM=on;if(on)PLACE=null;$('#sheet').style.touchAction=on?'none':'';paintPal();if(on)toast('اسحب على الرسم لرسم الواجهة');}
+function setPlace(a){DRAWM=false;$('#sheet').style.touchAction='';PLACE=(PLACE===a)?null:a;$('#sheet').style.cursor=PLACE?'crosshair':'';paintPal();}
+$('#palette').addEventListener('click',e=>{
+  const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;
+  if(k==='draw')setDrawMode(!DRAWM);else if(k==='sel'){DRAWM=false;PLACE=null;$('#sheet').style.touchAction='';$('#sheet').style.cursor='';paintPal();}
+  else setPlace(k);
+});
+function askNum(title,init,cb){
+  let d=document.getElementById('kp2');
+  if(!d){d=document.createElement('div');d.id='kp2';d.style.cssText='display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45)';
+    d.innerHTML='<div dir="ltr" style="position:absolute;bottom:0;left:0;right:0;background:#0f2a4d;border-radius:18px 18px 0 0;padding:14px;color:#fff"><div id="kp2T" dir="rtl" style="font-size:14px;opacity:.85;margin-bottom:6px"></div><div id="kp2V" style="font-size:36px;font-weight:800;text-align:center;padding:8px;background:rgba(255,255,255,.08);border-radius:12px;margin-bottom:10px"></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+['1','2','3','4','5','6','7','8','9','⌫','0','C'].map(k=>`<button type="button" data-k="${k}" style="padding:16px;font-size:22px;font-weight:800;border:0;border-radius:12px;background:#fff;color:#0f2a4d">${k}</button>`).join('')+'</div><button type="button" data-k="ok" style="width:100%;margin-top:10px;padding:15px;font-size:18px;font-weight:800;border:0;border-radius:12px;background:#c9a227;color:#0f2a4d;font-family:inherit">تم</button></div>';
+    document.body.appendChild(d);}
+  let val=String(Math.round(init||0)),first=true;const show=()=>{d.querySelector('#kp2V').textContent='\u200E'+(val||'0')+' mm';};
+  d.querySelector('#kp2T').textContent=title;show();d.style.display='';
+  d.onclick=ev=>{
+    if(ev.target===d){d.style.display='none';return;}
+    const b=ev.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+    if(k==='ok'){d.style.display='none';const v=parseInt(val);if(v>0)cb(v);return;}
+    if(first){val='';first=false;}
+    if(k==='C')val='';else if(k==='⌫')val=val.slice(0,-1);else if(val.length<5)val+=k;
+    show();
+  };
+}
+$('#sheet').addEventListener('pointerdown',e=>{
+  if(!DRAWM)return;const svg=$('#sheet svg');if(!svg)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  DR={x0:e.clientX,y0:e.clientY,k:12,raf:0};pushUndo();
+  try{$('#sheet').setPointerCapture(e.pointerId);}catch(_){}
+},true);
+window.addEventListener('pointermove',e=>{
+  if(!DR)return;e.preventDefault();
+  const w=Math.min(30000,Math.max(500,Math.round(Math.abs(e.clientX-DR.x0)*DR.k/50)*50)),h=Math.min(30000,Math.max(500,Math.round(Math.abs(e.clientY-DR.y0)*DR.k/50)*50));
+  S.cells=null;curSize().w=w;curSize().h=h;
+  if(!DR.raf)DR.raf=requestAnimationFrame(()=>{if(DR){DR.raf=0;render();}});
+},{passive:false});
+function endDraw(){if(DR){DR=null;render();setDrawMode(false);toast('اضغط على أي رقم مقاس لكتابته');}}
+window.addEventListener('pointerup',endDraw);window.addEventListener('pointercancel',endDraw);
+function cellAtEvent(e){
+  const svg=$('#sheet svg');if(!svg)return null;
   const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
   const pm=buildPos('custom',curSize(),S.opts,S.cells);
-  const c=pm.cells.filter(x=>!x.extra).find(x=>q.x>=x.x&&q.x<=x.x+x.w&&q.y>=x.y&&q.y<=x.y+x.h);
+  return {q,pm,c:pm.cells.filter(x=>!x.extra).find(x=>q.x>=x.x&&q.x<=x.x+x.w&&q.y>=x.y&&q.y<=x.y+x.h)};
+}
+$('#sheet').addEventListener('click',e=>{
+  const dm=e.target.closest('[data-dim]');
+  if(dm){e.stopPropagation();e.preventDefault();const k=dm.dataset.dim;askNum(k==='w'?'العرض الكلي (مم)':'الارتفاع الكلي (مم)',curSize()[k],v=>{if(v<300||v>30000){toast('المقاس بين 300 و 30000 مم');return;}pushUndo();curSize()[k]=v;render();});return;}
+  if(!PLACE||DRAWM)return;
+  e.stopPropagation();e.preventDefault();
+  const r=cellAtEvent(e);if(!r)return;const {q,c}=r;
   if(!c){toast('اضغط داخل إحدى الخانات');return;}
-  S.sel=c.idx;
-  const ax=PLACE,C=cust(),node=nodeAt(C,c.path);
-  const first=snap((ax==='v'?q.x-c.x:q.y-c.y)-MF/2),tot=(ax==='v'?c.w:c.h)-MF,other=tot-first;
-  if(first<80||other<80){toast('المكان قريب من الحافة، اختر مكانًا أبعد');return;}
-  pushUndo();
-  const kind=node.k,par=c.path.length?nodeAt(C,c.path.slice(0,-1)):null,i=c.path[c.path.length-1];
-  if(par&&par.d===ax){par.s.splice(i,1,first,other);par.c.splice(i+1,0,{k:kind});}
-  else{delete node.k;node.d=ax;node.s=[first,other];node.c=[{k:kind},{k:kind}];}
-  PLACE=null;$('#cSplitV').classList.remove('on');$('#cSplitH').classList.remove('on');$('#sheet').style.cursor='';
+  S.sel=c.idx;const C=cust(),node=nodeAt(C,c.path);
+  if(PLACE==='v'||PLACE==='h'){
+    const ax=PLACE,first=snap((ax==='v'?q.x-c.x:q.y-c.y)-MF/2),tot=(ax==='v'?c.w:c.h)-MF,other=tot-first;
+    if(first<80||other<80){toast('المكان قريب من الحافة، اختر مكانًا أبعد');return;}
+    pushUndo();
+    const kind=node.k,par=c.path.length?nodeAt(C,c.path.slice(0,-1)):null,i=c.path[c.path.length-1];
+    if(par&&par.d===ax){par.s.splice(i,1,first,other);par.c.splice(i+1,0,{k:kind});}
+    else{delete node.k;node.d=ax;node.s=[first,other];node.c=[{k:kind},{k:kind}];}
+  } else {pushUndo();node.k=PLACE;}
   render();
 },true);
+paintPal();
 document.addEventListener('touchmove',e=>{if(DRAG)e.preventDefault();},{passive:false});
 $('#cDel').addEventListener('click',doDelete);
 $('#cUndo').addEventListener('click',()=>{const u=UNDO.pop();if(!u){toast('لا يوجد تراجع');return;}REDO.push(snapState());restore(u);});
@@ -1663,6 +1713,7 @@ $('#cKinds').addEventListener('click',()=>{$('#optSheet').style.display='';});
 $('#optDone').addEventListener('click',()=>{$('#optSheet').style.display='none';});
 $('#optSheet').addEventListener('click',e=>{if(e.target.id==='optSheet')$('#optSheet').style.display='none';});
 $('#optList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cur=String(curNode().node.k||'fix').split('@');setCell(b.dataset.k,cur[1]==='in'?'in':'out');});
+$('#optHnd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pushUndo();curNode().node.h=b.dataset.h==='off'?'off':'on';render();});
 $('#optDir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cur=String(curNode().node.k||'fix').split('@');setCell(cur[0],b.dataset.d);});
 // مقاس الخانة بالكتابة
 function resizeCell(axis,target){
@@ -1897,7 +1948,7 @@ function buildChips(){
 }
 function buildControls(){
   const t=curType(),o=curOpts();
-  $('#controls').innerHTML=t.params.filter(p=>!p.when||o.mat===p.when).map(p=>{
+  $('#controls').innerHTML=t.params.filter(p=>p.when&&o.mat===p.when).map(p=>{
     if(p.t==='seg'){
       return `<div class="field"><span class="flabel">${esc(p.label)}</span><div class="seg" data-k="${p.k}">`+
         p.opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" class="${String(o[p.k])===String(v)?'on':''}">${esc(l)}</button>`).join('')+
@@ -1934,7 +1985,7 @@ $('#controls').addEventListener('click',e=>{
 });
 $('#sheet').addEventListener('click',e=>{
   const g=e.target.closest('[data-cell]'); if(!g)return;
-  if(S.type==='custom'){S.sel=+g.dataset.cell;render();$('#optSheet').style.display='';try{$('#view2d').scrollIntoView({block:'start'});}catch(_){}return;}
+  if(S.type==='custom'){S.sel=+g.dataset.cell;render();$('#optSheet').style.display='';return;}
   if(S.type!=='facade'&&S.type!=='tempered')return;
   const i=+g.dataset.cell,arr=facadeCells(+curOpts().cols,+curOpts().rows);
   const cur=arr[i]||'fixed',CT=S.type==='tempered'?['fixed','door','win']:CELLTYPES;
