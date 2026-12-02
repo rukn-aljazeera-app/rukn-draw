@@ -148,7 +148,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     </div>
     <div id="view2d" class="sheetWrap"><div id="sheet"></div><div class="facts" id="facts"></div><div id="secBox"></div></div>
     <div id="viewSheet" style="display:none"><div id="sheetPage"></div><p class="hint">ورقة A4 بنفس تقسيم رسم البند: بيانات البند، الرسم بالمقياس، سلاسل المقاسات، أربع مناظير 3D، دليل الإكسسوارات.</p></div>
-    <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button><button id="b3Img" type="button">صورة 3D هندسية PNG</button><button id="b3AI" type="button" style="grid-column:1/-1">صورة واقعية بالذكاء الاصطناعي (تقريبية)</button></div><div id="aiBox" style="display:none;margin-top:8px"><p class="hint" id="aiMsg"></p><div id="aiImgs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div class="tools" id="aiAct" style="display:none;margin-top:6px"><button id="aiDl" type="button">تنزيل الصورة الواقعية</button></div></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير.</p></div>
+    <div id="view3d" style="display:none"><canvas id="three"></canvas><div class="tools" style="margin-top:8px"><button id="b3Open" type="button">فتح / غلق الدرف</button><button id="b3Side" type="button">منظر من الداخل / الخارج</button><button id="b3Img" type="button">صورة 3D هندسية PNG</button><button id="b3AI" type="button" style="grid-column:1/-1">صورة واقعية بالذكاء الاصطناعي (تقريبية)</button></div><div id="aiBox" style="display:none;margin-top:8px"><p class="hint" id="aiMsg"></p><div id="aiImgs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div class="tools" id="aiAct" style="display:none;margin-top:6px"><button id="aiDl" type="button">تنزيل الصورة الواقعية</button></div></div><p class="hint">اسحب بإصبعك لتدوير المجسم (360°)، وبإصبعين للتكبير. اضغط على أي درفة لفتحها أو غلقها.</p></div>
   </section>
 
   <section class="card" id="customCard" style="display:none">
@@ -1822,6 +1822,20 @@ function renderWarn(pm){
   document.getElementById('prPdf').addEventListener('click',()=>document.getElementById('btnPrint').click());
   document.getElementById('prWa').addEventListener('click',()=>{syncHash();const t=`${FIRM.name}\n${curType().name} ${curSize().w}×${curSize().h} مم\nرابط الرسم: ${location.href}`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');});
 })();
+
+// اضغط على درفة في 3D لفتحها أو غلقها
+(function(){
+  const cv=document.getElementById('three');let t0=0,x0=0,y0=0;
+  cv.addEventListener('pointerdown',e=>{t0=Date.now();x0=e.clientX;y0=e.clientY;});
+  cv.addEventListener('pointerup',e=>{
+    if(Date.now()-t0>400||Math.hypot(e.clientX-x0,e.clientY-y0)>6)return;
+    if(!three.camera||!three.leaves.length)return;
+    const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();
+    rc.setFromCamera({x:((e.clientX-r.left)/r.width)*2-1,y:-((e.clientY-r.top)/r.height)*2+1},three.camera);
+    const hits=rc.intersectObjects(three.scene.children,true);
+    for(const h of hits){let o=h.object;while(o){const l=three.leaves.find(z=>z.piv===o);if(l){const cur=(l.o==null)?three.openT:l.o;l.o=cur>0.5?0:1;if(l.f==null)l.f=three.openF;return;}o=o.parent;}}
+  });
+})();
 /* ============ عناصر التحكم ============ */
 function buildChips(){
   $('#chips').innerHTML=TYPES.map(t=>`<button type="button" class="chip ${t.id===S.type?'on':''}" data-t="${t.id}">${esc(t.name)}</button>`).join('');
@@ -1963,12 +1977,13 @@ function start3D(){
   if(!three.raf)three.raf=requestAnimationFrame(loop3D);
 }
 function loop3D(){
-  if(Math.abs(three.openF-three.openT)>0.001){three.openF+=(three.openT-three.openF)*0.08;if(Math.abs(three.openF-three.openT)<0.002)three.openF=three.openT;three.leaves.forEach(l=>{l.piv.rotation[l.ax]=l.v*three.openF;});}
+  if(Math.abs(three.openF-three.openT)>0.001){three.openF+=(three.openT-three.openF)*0.08;if(Math.abs(three.openF-three.openT)<0.002)three.openF=three.openT;}
+  three.leaves.forEach(l=>{if(l.o==null){l.f=three.openF;}else{if(l.f==null)l.f=three.openF;l.f+=(l.o-l.f)*0.1;if(Math.abs(l.f-l.o)<0.002)l.f=l.o;}l.piv.rotation[l.ax]=l.v*l.f;});
   if(three.renderer&&three.scene){three.renderer.render(three.scene,three.camera);}
   three.raf=requestAnimationFrame(loop3D);
 }
 function stop3D(){ if(three.raf){cancelAnimationFrame(three.raf);three.raf=null;} }
-$('#b3Open').addEventListener('click',()=>{three.openT=three.openT>0.5?0:1;});
+$('#b3Open').addEventListener('click',()=>{three.leaves.forEach(l=>{l.o=null;});three.openT=three.openT>0.5?0:1;});
 $('#b3Side').addEventListener('click',()=>{orb.theta=(Math.abs(Math.cos(orb.theta))>=0&&Math.cos(orb.theta)>0)?orb.theta+Math.PI:orb.theta-Math.PI;placeCamera();});
 $('#b3Img').addEventListener('click',()=>{try{start3D();three.renderer.render(three.scene,three.camera);three.renderer.domElement.toBlob(b=>dl(b,'ركن-الجزيرة-3D-'+curType().name+'.png'),'image/png');toast('تم تنزيل الصورة (هندسية دقيقة، بدون ذكاء اصطناعي)');}catch(e){toast('افتح معاينة 3D أولًا');}});
 (function bindOrbit(){
@@ -2026,7 +2041,7 @@ async function snapshot3D(sw=1400,sh=Math.round(1400*0.58),mime='image/png',view
   if(!THREE)return null;
   const was3d=viewMode==='3d';
   const sv={t:orb.theta,p:orb.phi,ot:three.openT,of:three.openF,d:orb.dist};
-  if(view){orb.theta=view.t;orb.phi=1.42;orb.dist=view.d||0.8;three.openT=view.o?1:0;three.openF=view.o?1:0;}
+  if(view){three.leaves.forEach(l=>{l.o=null;});orb.theta=view.t;orb.phi=1.42;orb.dist=view.d||0.8;three.openT=view.o?1:0;three.openF=view.o?1:0;}
   start3D();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const cv0=$('#three'),ow=cv0.clientWidth||360,oh=cv0.clientHeight||320;
