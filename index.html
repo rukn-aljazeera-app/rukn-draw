@@ -1740,6 +1740,29 @@ function openDoorDlg(i){
     if(e.target.id==='doorFix'){S.cells.arr[DOORI]='fixed';d.style.display='none';render();}
   });
 })();
+
+/* ===== لوحة أرقام كبيرة لإدخال المقاسات ===== */
+(function(){
+  const d=document.createElement('div');d.id='kpDlg';d.style.cssText='display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45)';
+  const keys=['1','2','3','4','5','6','7','8','9','⌫','0','C'];
+  d.innerHTML='<div dir="ltr" style="direction:ltr;position:absolute;bottom:0;left:0;right:0;background:#0f2a4d;border-radius:18px 18px 0 0;padding:14px;color:#fff"><div id="kpT" dir="rtl" style="font-size:13px;opacity:.8;margin-bottom:6px"></div><div id="kpV" style="font-size:34px;font-weight:700;text-align:center;padding:8px;background:#fff1;border-radius:12px;margin-bottom:10px;min-height:52px;color:#c9a227">0</div><div style="direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+keys.map(k=>`<button type="button" data-k="${k}" style="padding:16px 0;font-size:22px;border:0;border-radius:12px;background:#ffffff1f;color:#fff;font-family:inherit">${k}</button>`).join('')+'</div><div dir="rtl" style="display:flex;gap:8px;margin-top:10px"><button type="button" data-k="close" style="flex:1;padding:14px;border:0;border-radius:12px;background:#ffffff1f;color:#fff;font-size:16px;font-family:inherit">إغلاق</button><button type="button" data-k="ok" style="flex:2;padding:14px;border:0;border-radius:12px;background:#c9a227;color:#0f2a4d;font-weight:700;font-size:16px;font-family:inherit">تأكيد</button></div></div>';
+  document.body.appendChild(d);
+  let tgt=null,val='';const show=()=>{d.querySelector('#kpV').textContent='\u200E'+(val||'0')+' mm';};
+  document.addEventListener('focusin',e=>{
+    const t=e.target;if(!t.dataset||!t.dataset.dk||!matchMedia('(pointer:coarse)').matches&&innerWidth>900)return;
+    t.blur();tgt=t;val=t.value||'';
+    d.querySelector('#kpT').textContent=(t.dataset.dk==='c'?'عرض العمود ':'ارتفاع الصف ')+(+t.dataset.di+1)+' (محور لمحور، مم)';
+    show();d.style.display='';
+  });
+  d.addEventListener('click',e=>{
+    if(e.target===d){d.style.display='none';return;}
+    const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+    if(k==='close'){d.style.display='none';return;}
+    if(k==='ok'){d.style.display='none';if(tgt){tgt.value=val;tgt.dispatchEvent(new Event('change',{bubbles:true}));}return;}
+    if(k==='C')val='';else if(k==='⌫')val=val.slice(0,-1);else if(val.length<5)val+=k;
+    show();
+  });
+})();
 /* ===== تراجع / إعادة عام + حفظ تلقائي ===== */
 const HIST=[],REDOH=[];let HLAST='',HSKIP=false;const AUTOK='rukn-draw:auto';
 function applyState(d){
