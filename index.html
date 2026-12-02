@@ -93,6 +93,9 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
 #qtyCard,#priceCard,#libCard{display:none!important}
 @media(max-width:979px){main{display:flex;flex-direction:column}main>*{order:9}main>section:nth-child(1){order:1}main>section.printable{order:2}main>#customCard{order:3}main>section:nth-child(2){order:4}main>.acts{order:5}main>section:nth-child(3){order:6}}
 #sheet{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}.sw button{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa7b4;padding:0;cursor:pointer}.sw button.gl{border-radius:10px}.sw button.on{box-shadow:0 0 0 3px #c9a227}.swl{font-size:12px;color:var(--muted);margin:6px 0 2px;font-weight:700}
+#warnBox .wn{background:#fff6e0;border:1px solid #e7c872;color:#6b4a00;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.6}
+#present{position:fixed;inset:0;z-index:90;background:#0b1c33;display:none;flex-direction:column}#present .pb{flex:1;overflow:auto;padding:10px;display:grid;place-items:start center}#present .pb svg{width:min(100%,760px);height:auto;background:#fff;border-radius:6px;box-shadow:0 6px 30px rgba(0,0,0,.5)}#present .bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:#0f2a4d}#present .bar button{padding:13px 4px;border-radius:12px;border:0;font-weight:800;font-size:14px;font-family:inherit;background:#fff;color:#0f2a4d}#present .bar button.g{background:#c9a227}
 </style>
 </head>
 <body>
@@ -104,6 +107,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
   <section class="card">
     <h2>نوع الشغل</h2>
     <div class="chips" id="chips"></div>
+    <div class="field" style="margin-top:8px"><span class="flabel">قوالب سريعة</span><div class="chips" id="presets"></div></div>
   </section>
 
   <section class="card">
@@ -130,6 +134,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
       <label class="f s">اللون (RAL)<select id="mRal"></select></label>
       <label class="f s">الزجاج (مم)<select id="mGlass"></select></label>
       <label class="f s" style="grid-column:1/3">لون الزجاج<select id="mGcol"></select></label>
+      <div id="swatches" style="grid-column:1/3"></div>
       <label class="f s">الكمية<input id="mQty" type="number" inputmode="numeric" min="1" max="999"></label>
       <label class="f s" style="grid-column:1/3">منسوب أسفل الحلق عن الأرض (مم)<input id="mSill" type="number" inputmode="numeric" min="0" max="50000"></label>
     </div>
@@ -160,6 +165,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
     <button class="primary" id="btnClient" type="button">ورقة البند PNG</button>
     <button class="gold" id="btnPng" type="button">تحميل الرسم PNG</button>
     <button id="btnPrint" type="button">طباعة ورقة البند / PDF</button>
+    <button class="primary" id="btnPresent" type="button" style="grid-column:1/3">عرض للعميل (ملء الشاشة)</button>
     <button id="btnShare" type="button">مشاركة</button>
     <button id="btnSave" type="button">حفظ الرسم</button>
     <button id="btnLink" type="button">نسخ رابط الرسم</button>
@@ -1230,7 +1236,7 @@ function sheetSVG(it,snap,pg,total,project,client){
     const no=String((it.no||1)).padStart(3,'0');
     s.push(T_(198,32.6,'البند: '+no,3.4,{w:800}));
     const R1=40.5,R2=46.2,R3=51.9,R4=57.6,lb='#555';
-    const row=(y,l1,v1,l2,v2)=>{s.push(T_(198,y,l1,2.8,{c:lb}),T_(170,y,v1,2.9,{w:700}),T_(103,y,l2,2.8,{c:lb}),T_(75,y,v2,2.9,{w:700}));};
+    const row=(y,l1,v1,l2,v2)=>{v1=String(v1);if(v1.length>34)v1=v1.slice(0,33)+'…';s.push(T_(198,y,l1,2.8,{c:lb}),T_(170,y,v1,2.9,{w:700}),T_(103,y,l2,2.8,{c:lb}),T_(75,y,v2,2.9,{w:700}));};
     row(R1,'الوصف:',t.name,'المحيط:',per.toFixed(1)+' م');
     row(R2,'الكمية:',(+META.qty||1)+' قطعة','المساحة:',area.toFixed(2)+' م²');
     row(R3,'النظام:',META.system||(pm?pm.sysText:'—'),'المقاس:',fmt(sz.w)+' × '+fmt(sz.h)+' مم');
@@ -1565,7 +1571,7 @@ function render(){
   const out=compose();
   $('#sheet').innerHTML=out.svg;
   lastModel={boxes:MB.slice(),panes:MP.slice(),W:curSize().w,H:curSize().h,pm:out.pm};
-  try{buildDivUI();}catch(e){console.warn(e);}
+  try{buildDivUI();buildSwatches();renderWarn(out.pm);}catch(e){console.warn(e);}
   try{histPush();}catch(e){console.warn(e);}
   try{$('#secBox').innerHTML=sectionSVG(out.pm);}catch(e){$('#secBox').innerHTML='';}
   $('#facts').innerHTML=(out.facts||[]).map(f=>`<div class="fact">${esc(f.l)}<b>${esc(f.v)}</b></div>`).join('');
@@ -1756,6 +1762,66 @@ function histGo(from,to){
 }
 document.getElementById('btnUndo').addEventListener('click',()=>histGo(HIST,REDOH));
 document.getElementById('btnRedo').addEventListener('click',()=>histGo(REDOH,HIST));
+
+/* ===== ألوان (عينات) + قوالب سريعة + عرض العميل + تنبيهات المقاس ===== */
+function buildSwatches(){
+  const b=document.getElementById('swatches');if(!b)return;
+  b.innerHTML='<div class="swl">لون الألمنيوم (RAL)</div><div class="sw" id="swR">'+RALS.map(x=>`<button type="button" data-r="${x[0]}" title="RAL ${x[0]} ${x[1]}" class="${String(META.ral)===String(x[0])?'on':''}" style="background:${x[2]}"></button>`).join('')+'</div><div class="swl">لون الزجاج</div><div class="sw" id="swG">'+GCOLS.map(g=>`<button type="button" class="gl ${META.gcol===g.id?'on':''}" data-g="${g.id}" title="${g.n}" style="background:linear-gradient(135deg,${g.f2},#${g.h3.toString(16).padStart(6,'0')})"></button>`).join('')+'</div><div class="hint" id="swN"></div>';
+  const nm=document.getElementById('swN');const ra=RALS.find(x=>String(x[0])===String(META.ral));nm.textContent='الألمنيوم: RAL '+META.ral+(ra?' '+ra[1]:'')+' · الزجاج: '+gcolOf().n+' (ألوان العرض تقريبية)';
+}
+document.addEventListener('click',e=>{
+  const rb=e.target.closest('#swR button'),gb=e.target.closest('#swG button');
+  if(rb){const sel=document.getElementById('mRal');sel.value=rb.dataset.r;sel.dispatchEvent(new Event('input',{bubbles:true}));}
+  if(gb){const sel=document.getElementById('mGcol');sel.value=gb.dataset.g;sel.dispatchEvent(new Event('input',{bubbles:true}));}
+  if(rb||gb)setTimeout(buildSwatches,0);
+});
+const PRESETS=[
+ {n:'شباك سحاب 3 درف',t:'slider',sz:{w:2400,h:1300},o:{panels:3,openSide:'right',track:3,frame:100}},
+ {n:'باب فرنساوي',t:'doorHinged',sz:{w:1600,h:2200},o:{leaves:2,hinge:'right',open:'out'}},
+ {n:'واجهة محل',t:'facade',sz:{w:4000,h:3000},o:{cols:3,rows:2,open:'out',dHinge:'right',dOpen:'out',mull:135},c:{cols:3,rows:2,arr:['fixed','fixed','fixed','fixed','door','fixed']}},
+ {n:'ستارة جدارية',t:'facade',sz:{w:6000,h:6000},o:{cols:5,rows:5,open:'out',dHinge:'right',dOpen:'out',mull:135},c:{cols:5,rows:5,arr:Array.from({length:25},(_,i)=>i%7===3?'win':'fixed')}}
+];
+function buildPresets(){document.getElementById('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip" data-p="${i}">${p.n}</button>`).join('');}
+document.getElementById('presets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-p]');if(!b)return;const p=PRESETS[+b.dataset.p];
+  applyState({t:p.t,sz:p.sz,o:JSON.parse(JSON.stringify(p.o)),c:p.c?JSON.parse(JSON.stringify(p.c)):null});
+  buildChips();buildControls();syncMetaUI();render();toast('تم تطبيق القالب: '+p.n);
+});
+function sizeWarnings(pm){
+  const w=[],sz=curSize();
+  if(sz.w<300||sz.h<300)w.push('المقاس صغير جدًا (أقل من 30 سم). راجع الأرقام.');
+  if(pm&&pm.cells){
+    let big=0;pm.cells.forEach(c=>{const a=(c.w*c.h)/1e6;if(a>big)big=a;});
+    if(big>3.5)w.push('مساحة أكبر لوح '+big.toFixed(1)+' م²: قد يحتاج زجاجًا أسمك أو تقسيمًا أكثر (تقديري).');
+    const T=S.type;
+    pm.cells.forEach(c=>{
+      if(c.kind==='door'||c.kind==='cas'||c.kind==='top'){if(c.w>1000&&c.kind==='door'){if(!w.some(x=>x.startsWith('عرض الباب')))w.push('عرض الباب '+Math.round(c.w)+' مم: أكبر من المعتاد (1000 مم)، المفصلات تحتاج تقوية (تقديري).');}else if(c.w>900&&c.kind!=='door'&&!w.some(x=>x.startsWith('عرض الدرفة')))w.push('عرض الدرفة '+Math.round(c.w)+' مم: كبير على مفصلة عادية، يفضّل أقل من 900 مم (تقديري).');}
+    });
+    if(T==='slider'||T==='doorSliding'){const n=+curOpts().panels||2;if(sz.w/n>1500)w.push('عرض الدرفة السحاب يزيد على 1500 مم: ثقيل على البكرات (تقديري).');}
+  }
+  if(Math.max(sz.w,sz.h)>6000&&S.type!=='facade')w.push('المقاس كبير (أكثر من 6 م) لهذا النوع: راجع التنفيذ والنقل.');
+  return w;
+}
+function renderWarn(pm){
+  let b=document.getElementById('warnBox');
+  if(!b){b=document.createElement('div');b.id='warnBox';const f=document.getElementById('facts');f.parentNode.insertBefore(b,f.nextSibling);}
+  b.innerHTML=sizeWarnings(pm).map(x=>`<div class="wn">⚠ ${x}</div>`).join('');
+}
+(function(){
+  const d=document.createElement('div');d.id='present';
+  d.innerHTML='<div class="pb" id="presB"></div><div class="bar"><button class="g" id="prWa" type="button">واتساب</button><button id="prShare" type="button">مشاركة الصورة</button><button id="prPdf" type="button">PDF / طباعة</button><button id="prX" type="button">إغلاق</button></div>';
+  document.body.appendChild(d);
+  document.getElementById('btnPresent').addEventListener('click',async()=>{
+    d.style.display='flex';const B=document.getElementById('presB');B.innerHTML='<p style="color:#fff">جاري التجهيز...</p>';
+    try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
+    let snap=null;try{snap=await snapFor(curItem());}catch(e){}
+    B.innerHTML=sheetSVG(curItem(),snap,1,1,META.project,META.client);
+  });
+  document.getElementById('prX').addEventListener('click',()=>{d.style.display='none';try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}});
+  document.getElementById('prShare').addEventListener('click',()=>document.getElementById('btnShare').click());
+  document.getElementById('prPdf').addEventListener('click',()=>document.getElementById('btnPrint').click());
+  document.getElementById('prWa').addEventListener('click',()=>{syncHash();const t=`${FIRM.name}\n${curType().name} ${curSize().w}×${curSize().h} مم\nرابط الرسم: ${location.href}`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');});
+})();
 /* ============ عناصر التحكم ============ */
 function buildChips(){
   $('#chips').innerHTML=TYPES.map(t=>`<button type="button" class="chip ${t.id===S.type?'on':''}" data-t="${t.id}">${esc(t.name)}</button>`).join('');
@@ -2370,7 +2436,7 @@ $('#libBox').addEventListener('change',e=>{const d=e.target.dataset.lib;if(!d)re
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const n=r.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)toast('يوجد تحديث للبرنامج، أعد فتح الصفحة لتفعيله');});});}).catch(()=>{});}
 if(!restoreFromHash()){try{const a=localStorage.getItem('rukn-draw:auto');if(a)applyState(JSON.parse(a));}catch(e){}}
 syncMetaUI();
-buildChips();buildControls();render();renderSaved();buildSysSel();buildPriceUI();buildLibUI();renderProj();
+buildChips();buildPresets();buildControls();render();renderSaved();buildSysSel();buildPriceUI();buildLibUI();renderProj();
 if(location.search.includes('v=3d'))document.querySelector('[data-view="3d"]').click();
 
 // ===== الحفظ السحابي (Supabase، وظائف RPC فقط، الجدول مغلق) =====
