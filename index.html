@@ -1073,7 +1073,7 @@ function drawPos2D(pm,u,mode){
   if(pm.temp)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="#1d2127"/>`));
   else if(!pm.struct)pm.mulls.forEach(m=>b.push(`<rect x="${nf(m.x)}" y="${nf(m.y)}" width="${nf(m.w)}" height="${nf(m.h)}" fill="${ral}" stroke="#111" stroke-width="${nf(lw)}"/>`));
   else{b.push(`<rect x="0" y="0" width="${nf(W)}" height="${nf(H)}" fill="${ral}"/>`);}
-  const hitB=[];
+  const hitB=[],pillB=[];
   if(!sheet&&pm.type==='custom')pm.mulls.forEach(m=>{const pad=m.d==='v'?[90,0]:[0,90];hitB.push(`<rect data-mi="${m.mi}" x="${nf(m.x-pad[0])}" y="${nf(m.y-pad[1])}" width="${nf(m.w+2*pad[0])}" height="${nf(m.h+2*pad[1])}" fill="rgba(201,162,39,.001)" style="cursor:${m.d==='v'?'col-resize':'row-resize'};touch-action:none"/>`);});
   if(!sheet&&pm.type==='custom'&&SELM)pm.mulls.forEach(m=>{if(m.i===SELM.i&&m.d===SELM.d&&JSON.stringify(m.path)===JSON.stringify(SELM.path))b.push(`<rect x="${nf(m.x-u*0.6)}" y="${nf(m.y-u*0.6)}" width="${nf(m.w+u*1.2)}" height="${nf(m.h+u*1.2)}" fill="rgba(201,162,39,.55)" stroke="#c9a227" stroke-width="${nf(0.5*u)}" pointer-events="none"/>`);});
   // الخلايا
@@ -1114,7 +1114,7 @@ function drawPos2D(pm,u,mode){
     if(!sheet&&pm.type==='custom'&&S.sel===c.idx)b.push(`<rect x="${nf(c.x)}" y="${nf(c.y)}" width="${nf(c.w)}" height="${nf(c.h)}" fill="rgba(26,163,74,.22)" stroke="#1aa34a" stroke-width="${nf(0.8*u)}" pointer-events="none"/>`);
     if(!sheet&&pm.type==='custom'&&!c.extra){
       const ex=c.dbl?(pm.cells.find(x=>x.extra&&x.idx===c.idx)||{w:0}).w:0,cwv=c.w+ex,fz=3*u;
-      const pill=(att,val,px,py,rot)=>{const t=String(Math.round(val)),pw=t.length*fz*0.62+fz*0.9;b.push(`<g ${att} style="cursor:pointer"${rot?` transform="rotate(-90 ${nf(px)} ${nf(py)})"`:''}><rect x="${nf(px-pw/2)}" y="${nf(py-fz*0.95)}" width="${nf(pw)}" height="${nf(fz*1.35)}" rx="${nf(fz*0.6)}" fill="#fff" fill-opacity=".93" stroke="#c9a227" stroke-width="${nf(0.25*u)}"/><text x="${nf(px)}" y="${nf(py)}" text-anchor="middle" font-size="${nf(fz)}" font-weight="800" fill="#0f2a4d" direction="ltr">${t}</text></g>`);};
+      const pill=(att,val,px,py,rot)=>{const t=String(Math.round(val)),pw=t.length*fz*0.78+fz*1.3;pillB.push(`<g ${att} style="cursor:pointer"${rot?` transform="rotate(-90 ${nf(px)} ${nf(py)})"`:''}><rect x="${nf(px-pw/2)}" y="${nf(py-fz*0.95)}" width="${nf(pw)}" height="${nf(fz*1.35)}" rx="${nf(fz*0.6)}" fill="#fff" fill-opacity=".93" stroke="#c9a227" stroke-width="${nf(0.25*u)}"/><text x="${nf(px)}" y="${nf(py)}" text-anchor="middle" font-size="${nf(fz)}" font-weight="800" fill="#0f2a4d" direction="ltr">${t}</text></g>`);};
       if(cwv>=11*u&&c.h>=18*u)pill(`data-cw="${c.idx}"`,cwv,c.x+cwv/2,c.y+fz*1.6,false);
       if(c.h>=11*u&&cwv>=18*u)pill(`data-ch="${c.idx}"`,c.h,c.x+fz*1.6,c.y+c.h/2,true);
     }
@@ -1160,7 +1160,7 @@ function drawPos2D(pm,u,mode){
       openDrawn.push(c);
     }
   });
-  b.push(hitB.join(''));
+  b.push(pillB.join(''));b.push(hitB.join(''));
   if(!sheet){
     openDrawn.forEach(c=>{
       let pts;
@@ -1196,11 +1196,9 @@ function drawPos2D(pm,u,mode){
   } else {
     const y1=-6*u,y2=-12*u;
     b.push(dimLineH(0,W,y2,fmt(W),u,fs,-1*u));
-    if(pm.xs.length>2)for(let i=0;i<pm.xs.length-1;i++)b.push(dimLineH(pm.xs[i],pm.xs[i+1],y1,fmt(Math.round((pm.xs[i+1]-pm.xs[i])*10)/10),u,fs*0.92,-1*u));
     const x2=-5.2*u,x1=-15*u;
     b.push(dimLineV(0,H,x1,fmt(H),u,fs,-1*u,-1));
     b.push(`<rect data-dim="w" x="0" y="${nf(-17*u)}" width="${nf(W)}" height="${nf(8*u)}" fill="rgba(201,162,39,.18)" rx="${nf(u)}" style="cursor:pointer"/><rect data-dim="h" x="${nf(-19*u)}" y="0" width="${nf(8*u)}" height="${nf(H)}" fill="rgba(201,162,39,.18)" rx="${nf(u)}" style="cursor:pointer"/>`);
-    if(pm.ys.length>2)for(let i=0;i<pm.ys.length-1;i++)b.push(dimLineV(pm.ys[i],pm.ys[i+1],x2,fmt(Math.round((pm.ys[i+1]-pm.ys[i])*10)/10),u,fs*0.92,-1*u,-1));
   }
   return {body:b.join(''),bbox:bb};
 }
