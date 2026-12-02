@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><title>RUKN DRAW PRO | محرر الشبابيك</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><title>ركن الجزيرة | RUKN AL JAZEERA</title>
 <style>
 :root{--n:#0f2a4d;--g:#c9a227;--ok:#1fa35a;--bg:#f3f5f9}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -9,7 +9,7 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Ta
 #app{display:flex;flex-direction:column;height:100%;max-width:900px;margin:0 auto;background:#fff;position:relative}
 #top{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--n);color:#fff}
 #top b{flex:1;font-size:15px;letter-spacing:.3px;color:var(--g)}
-.ib{min-width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:600;padding:0 10px}
+.ib{min-width:38px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600;padding:0 7px}@media(max-width:460px){#top b span{display:none}#top{gap:4px;padding:6px 6px}#top b{font-size:14px}}
 .ib:active{background:rgba(255,255,255,.3)}.ib[disabled]{opacity:.35}
 #unit{padding:4px 12px;font-size:13px;color:#456}
 #cv{flex:1;min-height:120px;position:relative;background:#fff}
@@ -42,7 +42,7 @@ input[type=color]{width:60px;height:46px;border:0;padding:0;background:none}
 .note{font-size:12px;color:#778;margin:4px 0}
 #v3{position:absolute;inset:0;background:#dfe7f0;z-index:15;display:none;flex-direction:column}#v3 .bar{display:flex;gap:6px;padding:6px 8px;background:var(--n);align-items:center}#v3 .bar b{flex:1;color:var(--g);font-size:15px}#v3c{flex:1;position:relative}#v3c canvas{touch-action:none}#v3p{background:#fff;padding:8px;border-top:1px solid #dde}#v3p .sw{margin:4px 0}#toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;display:none;z-index:30}
 </style></head><body><div id="app">
-<div id="top"><b>RUKN DRAW PRO</b>
+<div id="top"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#0f2a4d" stroke="#c9a227" stroke-width="3"/><rect x="9" y="9" width="22" height="22" fill="none" stroke="#c9a227" stroke-width="2.5"/><path d="M20 9v22M9 20h22" stroke="#c9a227" stroke-width="2"/></svg><b>ركن الجزيرة<br><span style="font-size:10px;color:#fff;letter-spacing:1px">RUKN AL JAZEERA</span></b>
 <button class="ib" id="bUndo" title="تراجع">↶</button><button class="ib" id="bRedo" title="إعادة">↷</button>
 <button class="ib" id="bNew">جديد</button><button class="ib" id="bCol">الألوان</button><button class="ib" id="b3d">3D</button><button class="ib" id="bShare">مشاركة</button></div>
 <div id="unit">الوحدة: مم &nbsp;·&nbsp; منظر من الداخل</div>
@@ -103,7 +103,11 @@ function render(c,o){ // o:{sel,hits}
  c.fillStyle=S.fc;c.fillRect(X(0),Y(0),SC(W),SC(H));
  c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1.2;c.strokeRect(X(0),Y(0),SC(W),SC(H));
  // mitre
- c.beginPath();[[0,0],[W,0],[0,H],[W,H]].forEach(p=>{const dx=p[0]?-FW:FW,dy=p[1]?-FH():FW;c.moveTo(X(p[0]),Y(p[1]));c.lineTo(X(p[0]+dx),Y(p[1]+dy))});c.stroke();
+ c.beginPath();const ct=S.ct||'45';if(ct==='45'){[[0,0],[W,0],[0,H],[W,H]].forEach(p=>{const dx=p[0]?-FW:FW,dy=p[1]?-FW:FW;c.moveTo(X(p[0]),Y(p[1]));c.lineTo(X(p[0]+dx),Y(p[1]+dy))})}
+ else if(ct==='h'){c.moveTo(X(0),Y(FW));c.lineTo(X(FW),Y(FW));c.moveTo(X(W-FW),Y(FW));c.lineTo(X(W),Y(FW));c.moveTo(X(0),Y(H-FW));c.lineTo(X(FW),Y(H-FW));c.moveTo(X(W-FW),Y(H-FW));c.lineTo(X(W),Y(H-FW))}
+ else{c.moveTo(X(FW),Y(0));c.lineTo(X(FW),Y(FW));c.moveTo(X(W-FW),Y(0));c.lineTo(X(W-FW),Y(FW));c.moveTo(X(FW),Y(H-FW));c.lineTo(X(FW),Y(H));c.moveTo(X(W-FW),Y(H-FW));c.lineTo(X(W-FW),Y(H))}
+ c.stroke();
+ if(o.sel&&sel==='frame'){c.fillStyle='rgba(31,163,90,.45)';c.beginPath();c.rect(X(0),Y(0),SC(W),SC(H));c.rect(X(FW),Y(FW),SC(W-2*FW),SC(H-2*FW));c.fill('evenodd')}
  function FH(){return FW}
  leaves.forEach(l=>drawLeaf(c,l,o));
  // mullion lines
@@ -142,23 +146,59 @@ function drawLeaf(c,l,o){
   if(k==='slide'){c.strokeStyle='#223';c.lineWidth=1.4;c.beginPath();c.moveTo(ix+iw/2,iy);c.lineTo(ix+iw/2,iy+ih);c.stroke();arrow(c,ix+iw*.12,iy+ih/2,ix+iw*.42,iy+ih/2);arrow(c,ix+iw*.88,iy+ih/2,ix+iw*.58,iy+ih/2)}
   if(k==='fold'){c.strokeStyle='#223';c.lineWidth=1.2;const m=4;for(let i=1;i<m;i++){const x=ix+iw*i/m;c.beginPath();c.moveTo(x,iy);c.lineTo(x,iy+ih);c.stroke()}c.beginPath();c.moveTo(ix,iy+ih);for(let i=0;i<m;i++)c.lineTo(ix+iw*(i+.5)/m,iy+(i%2?ih:0)+(i%2?0:0)),c.lineTo(ix+iw*(i+1)/m,iy+ih);c.stroke()}
   // opening symbol
-  const dir=n.d||'L';
-  if(k==='sash'||k==='screen'||k==='secu'||k==='louver'){tri(c,ix,iy,iw,ih,dir);handle(c,ix,iy,iw,ih,dir)}
+  const dir=n.d==='D'?'B':(n.d||'L');
+  if(k==='sash'||k==='screen'||k==='secu'||k==='louver'){openSym(c,n,ix,iy,iw,ih,dir);if(n.hs!==false)handle(c,n,ix,iy,iw,ih,dir)}
   if(k==='dsash'){tri(c,ix,iy,iw/2,ih,'L');tri(c,ix+iw/2,iy,iw/2,ih,'R');c.strokeStyle='rgba(0,0,0,.5)';c.beginPath();c.moveTo(ix+iw/2,iy);c.lineTo(ix+iw/2,iy+ih);c.stroke()}
   // grille
   if(n.g)grille(c,n.g,ix,iy,iw,ih);
  }
+ // open effect
+ if(n.op&&(k==='sash'||k==='screen'||k==='secu'||k==='louver')&&(n.d==='L'||n.d==='R'||!n.d)){const hl=(n.d||'L')==='L',x0=hl?px:px+pw,x1=hl?px+pw*.78:px+pw*.22;c.fillStyle='#fff';c.fillRect(px+1,py+1,pw-2,ph-2);c.beginPath();c.moveTo(x0,py);c.lineTo(x1,py-ph*.08);c.lineTo(x1,py+ph*.88);c.lineTo(x0,py+ph);c.closePath();c.fillStyle=S.gc;c.fill();c.lineWidth=Math.max(3,SC(36)*.7);c.strokeStyle=S.fc;c.stroke();c.lineWidth=1}
  // label
  const lab=(SHORT[k]||'')+l.i;
  const fsz=Math.max(12,Math.min(24,pw/6));c.font=fsz+'px system-ui';c.fillStyle='#223';c.textAlign='center';c.textBaseline='middle';
  if(k!=='panel')c.fillText(lab,ix+iw/2,iy+ih*.5+(OPENS.has(k)?ih*.22:0));else{c.fillStyle='#fff';c.fillText(lab,px+pw/2,py+ph/2)}
  if(o.sel&&sel===l.n){c.fillStyle='rgba(31,163,90,.28)';c.fillRect(px,py,pw,ph);c.strokeStyle='#1fa35a';c.lineWidth=4;c.strokeRect(px+2,py+2,pw-4,ph-4)}
 }
+function openSym(c,n,x,y,w,h,d){const dash=n.tw!=='in';c.save();if(dash)c.setLineDash([7,4]);
+ const q=(dd)=>tri(c,x,y,w,h,dd);
+ if(d==='L'||d==='R'||d==='T'||d==='B')q(d);
+ else if(d==='TL'||d==='TR'){q(d==='TL'?'L':'R');c.setLineDash([3,3]);q('B')}
+ else if(d==='BL'||d==='BR'){q(d==='BL'?'L':'R');c.setLineDash([3,3]);q('T')}
+ else if(d==='PH'){c.strokeStyle='rgba(20,30,40,.85)';c.beginPath();c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);c.stroke();tri(c,x,y,w,h/2,'B');tri(c,x,y+h/2,w,h/2,'T')}
+ else if(d==='PVL'||d==='PVR'){c.strokeStyle='rgba(20,30,40,.85)';c.beginPath();c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);c.stroke();tri(c,x,y,w/2,h,'R');tri(c,x+w/2,y,w/2,h,'L')}
+ c.restore()}
 function tri(c,x,y,w,h,d){c.strokeStyle='rgba(20,30,40,.85)';c.lineWidth=1;c.beginPath();
  if(d==='L'){c.moveTo(x+w,y);c.lineTo(x,y+h/2);c.lineTo(x+w,y+h)}else if(d==='R'){c.moveTo(x,y);c.lineTo(x+w,y+h/2);c.lineTo(x,y+h)}else if(d==='T'){c.moveTo(x,y+h);c.lineTo(x+w/2,y);c.lineTo(x+w,y+h)}else{c.moveTo(x,y);c.lineTo(x+w/2,y+h);c.lineTo(x+w,y)}c.stroke()}
-function handle(c,x,y,w,h,d){ // inside view: handle drawn (inside only)
- const s=SC(36),hw=Math.max(3,SC(22)),hh=Math.max(10,SC(130));let hx=d==='R'?x-s/2:x+w+s/2;if(d==='T'||d==='D')return;
- c.fillStyle='#d8dde3';c.strokeStyle='#445';c.lineWidth=1;c.beginPath();c.rect(hx-hw/2,y+h/2-hh/2,hw,hh);c.fill();c.stroke()}
+function handlePos(d,x,y,w,h){const s=SC(SW)/2;
+ if(d==='L'||d==='TL'||d==='BL')return{x:x+w+s,y:y+h/2,r:0};
+ if(d==='R'||d==='TR'||d==='BR')return{x:x-s,y:y+h/2,r:0};
+ if(d==='T')return{x:x+w/2,y:y+h+s,r:1};if(d==='B')return{x:x+w/2,y:y-s,r:1};
+ if(d==='PH'||d==='PVL'||d==='PVR')return{x:x+w+s,y:y+h/2,r:0};return null}
+function handle(c,n,x,y,w,h,d){const p=handlePos(d,x,y,w,h);if(!p)return;c.save();c.translate(p.x,p.y);if(p.r)c.rotate(Math.PI/2);drawHandle(c,n.ht||1,Math.max(.35,SC(1)),1);c.restore()}
+// 17 own-drawn handle shapes, vertical, centred at 0,0 (units mm*sc)
+const HNAMES=['ذراع كلاسيك','ذراع طويل','ذراع منحني','ذراع L','ذراع مستقيم قصير','ذراع مستقيم متوسط','مقبض بار طويل','مقبض بار 300','مقبض منحني','مقبض شفرون','مقبض كتف C','مقبض نحيف','مقبض بار مع قاعدة','مقبض خطاف','مقبض دائري','بار أفقي','بارين'];
+function drawHandle(c,ty,sc,a){const f='#d6dae0',s='#394150';c.fillStyle=f;c.strokeStyle=s;c.lineWidth=Math.max(.8,sc*2);
+ const R=(x,y,w,h,r)=>{c.beginPath();if(c.roundRect)c.roundRect(x*sc,y*sc,w*sc,h*sc,(r||0)*sc);else c.rect(x*sc,y*sc,w*sc,h*sc);c.fill();c.stroke()};
+ const L=(pts,w)=>{c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0]*sc,q[1]*sc):c.moveTo(q[0]*sc,q[1]*sc));c.lineWidth=Math.max(1,(w||10)*sc);c.strokeStyle=s;c.stroke();c.lineWidth=Math.max(.6,((w||10)-5)*sc);c.strokeStyle=f;c.stroke();c.lineWidth=Math.max(.8,sc*2);c.strokeStyle=s};
+ switch(ty){
+ case 1:R(-11,-65,22,130,10);break;
+ case 2:R(-11,-110,22,220,10);break;
+ case 3:L([[0,-70],[8,-30],[8,30],[0,70]],18);break;
+ case 4:R(-11,-80,22,90,6);R(-11,-10,60,22,6);break;
+ case 5:R(-8,-45,16,90,8);break;
+ case 6:R(-8,-80,16,160,8);break;
+ case 7:R(-8,-130,16,260,8);R(-14,-110,28,14,3);R(-14,96,28,14,3);break;
+ case 8:R(-8,-150,16,300,8);R(-14,-130,28,14,3);R(-14,116,28,14,3);break;
+ case 9:L([[-6,-70],[6,-40],[10,0],[6,40],[-6,70]],14);break;
+ case 10:L([[8,-55],[-8,0],[8,55]],12);break;
+ case 11:L([[10,-70],[-8,-70],[-8,70],[10,70]],12);break;
+ case 12:R(-4,-120,8,240,3);break;
+ case 13:R(-5,-120,10,240,4);R(-12,-100,24,8,2);R(-12,92,24,8,2);break;
+ case 14:L([[10,-70],[-2,-60],[-6,-30],[-6,70]],12);break;
+ case 15:c.beginPath();c.arc(0,0,38*sc,0,7);c.fillStyle='#222';c.fill();c.beginPath();c.arc(0,0,32*sc,0,7);c.fillStyle=f;c.fill();c.stroke();break;
+ case 16:c.save();c.rotate(Math.PI/2);R(-8,-110,16,220,6);c.restore();break;
+ default:R(-12,-110,8,220,3);R(4,-110,8,220,3)}}
 function arrow(c,x1,y1,x2,y2){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);const a=Math.atan2(y2-y1,x2-x1);c.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));c.moveTo(x2,y2);c.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));c.stroke()}
 function grille(c,g,x,y,w,h){c.strokeStyle=S.fc;c.lineWidth=Math.max(2,SC(20));c.beginPath();
  const vs=g===1?[.5]:g===2?[1/3,2/3]:[1/3,2/3],hs=g===1?[.5]:g===2?[]:[.5];
@@ -187,10 +227,11 @@ cv.addEventListener('pointercancel',()=>{drag=null;draw()});
 function dimAt(p){return dimHits.find(h=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h)}
 function tap(p){if(!S.w){toast('ارسم الإطار أولًا: اختر مستطيل ثم اسحب');return}
  const mx=(p.x-view.ox)/view.sc,my=(p.y-view.oy)/view.sc,l=hit(mx,my);
+ if((tool.t==='sel')&&(mx<FW||my<FW||mx>S.w-FW||my>S.h-FW)&&mx>=-30&&my>=-30&&mx<=S.w+30&&my<=S.h+30){sel='frame';refresh();return}
  const t=tool.t;
  if(t==='mull'||t==='mullh'){if(!l)return;const v=t==='mull';let pos=v?mx-l.x:my-l.y;const len=v?l.w:l.h;pos=Math.round(pos/10)*10;if(pos<150||len-pos<150){toast('القسم ضيق جدًا');return}snap();split(l,v?'v':'h',pos);refresh();return}
  if(t==='eq'){if(!l)return;const k=tool.n||3;snap();splitEq(l,tool.o||'v',k);refresh();return}
- if(t==='kind'){if(!l)return;snap();const n=l.n;if(n.k===tool.k&&OPENS.has(n.k)&&n.k!=='dsash'&&n.k!=='slide'&&n.k!=='fold'){n.d=n.d==='L'?'R':n.d==='R'?'T':n.d==='T'?'D':'L'}else{n.k=tool.k;if(!n.d)n.d='L'}sel=n;refresh();return}
+ if(t==='kind'){if(!l)return;snap();const n=l.n;if(n.k===tool.k&&OPENS.has(n.k)&&n.k!=='dsash'&&n.k!=='slide'&&n.k!=='fold'){n.d=({L:'R',R:'T',T:'B',B:'L'})[n.d]||'L'}else{n.k=tool.k;if(!n.d)n.d='L'}sel=n;refresh();return}
  if(t==='grille'){if(!l)return;snap();l.n.g=tool.g;sel=l.n;refresh();return}
  if(t==='text'){askText(mx,my);return}
  if(t==='del'){if(!l)return;snap();delDiv(l);refresh();return}
@@ -226,9 +267,11 @@ function buildUI(){
  $('#tabs').innerHTML='';TABS.forEach(t=>{const b=document.createElement('button');b.textContent=t[1];b.className=tab===t[0]?'on':'';b.onclick=()=>{tab=t[0];buildUI()};$('#tabs').appendChild(b)});
  const tl=$('#tools');tl.innerHTML='';TOOLS[tab].forEach(a=>{const b=document.createElement('button');b.className='btn'+(toolId()===a[0]?' on':'');b.textContent=a[1];b.onclick=()=>{a[2]();sel=null;buildUI();draw();if(!S.w&&tool.t!=='rect')toast('ارسم الإطار أولًا')};tl.appendChild(b)});
  const sb=$('#selbar');
- if(sel){const l=leaves.find(z=>z.n===sel);if(l){sb.style.display='flex';sb.innerHTML='<b style="align-self:center;color:#1a6">'+(SHORT[sel.k]||'')+l.i+' · '+KIND[sel.k]+'</b>';
+ if(sel==='frame'){sb.style.display='flex';sb.innerHTML='<b style="align-self:center;color:#1a6">الإطار</b>';[['45','زاوية 45°'],['h','وصلة أفقية'],['v','وصلة رأسية']].forEach(a=>{const b=document.createElement('button');b.className='btn'+((S.ct||'45')===a[0]?' on':'');b.textContent=a[1];b.onclick=()=>{snap();S.ct=a[0];refresh()};sb.appendChild(b)});const b=document.createElement('button');b.className='btn';b.textContent='إلغاء التحديد';b.onclick=()=>{sel=null;refresh()};sb.appendChild(b)}
+ else if(sel){const l=leaves.find(z=>z.n===sel);if(l){sb.style.display='flex';sb.innerHTML='<b style="align-self:center;color:#1a6">'+(SHORT[sel.k]||'')+l.i+' · '+KIND[sel.k]+'</b>';
   const add=(t,f,c)=>{const b=document.createElement('button');b.className='btn'+(c||'');b.textContent=t;b.onclick=f;sb.appendChild(b)};
-  if(OPENS.has(sel.k)&&sel.k!=='dsash'&&sel.k!=='slide'&&sel.k!=='fold')add('اتجاه الفتح',()=>{snap();sel.d=({L:'R',R:'T',T:'D',D:'L'})[sel.d||'L'];refresh()});
+  if(OPENS.has(sel.k)&&sel.k!=='dsash'&&sel.k!=='slide'&&sel.k!=='fold')add('اتجاه الفتح',()=>{snap();sel.d=({L:'R',R:'T',T:'B',B:'L'})[sel.d||'L']||'L';refresh()});
+  if(OPENS.has(sel.k))add('إعدادات الدرفة',()=>sashSheet(sel));
   add('تثبيت (زجاج)',()=>{snap();sel.k='glass';refresh()});
   add('درفة',()=>{snap();sel.k='sash';sel.d=sel.d||'L';refresh()});
   add('بدون شبك',()=>{snap();sel.g=0;refresh()});
@@ -250,17 +293,29 @@ function colorSheet(){const s=$('#sheet');
  $('#fcc').oninput=e=>{S.fc=e.target.value;S.fn='لون مخصص '+S.fc;draw()};$('#fcc').onchange=()=>{refresh()};
  $('#gcc').oninput=e=>{S.gc=e.target.value;S.gn='لون مخصص';draw()};$('#gcc').onchange=()=>{refresh()};
  $('#done').onclick=()=>$('#modal').style.display='none';$('#modal').style.display='flex'}
+
+const OSTY=[['L','فتح يسار (مفصلات يسار)'],['R','فتح يمين'],['T','علوي (مفصلات فوق)'],['B','سفلي (مفصلات تحت)'],['TL','قلاب+فتح يسار (قلب من فوق)'],['TR','قلاب+فتح يمين'],['BL','قلاب سفلي+فتح يسار'],['BR','قلاب سفلي+فتح يمين'],['PH','محور أفقي'],['PVL','محور رأسي يسار'],['PVR','محور رأسي يمين'],['N','بدون فتح (ثابتة)']];
+function sashSheet(n){const s=$('#sheet');
+ s.innerHTML='<h3>إعدادات الدرفة</h3><div class="row"><span style="width:90px">طريقة الفتح</span><select id="ss1" style="flex:1;height:46px;font-size:15px">'+OSTY.map(o=>'<option value="'+o[0]+'"'+((n.d||'L')===o[0]||(o[0]==='B'&&n.d==='D')?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+
+ '<div class="row"><span style="width:90px">اتجاه الفتح</span><select id="ss2" style="flex:1;height:46px;font-size:15px"><option value="out"'+(n.tw!=='in'?' selected':'')+'>للخارج (خط متقطع)</option><option value="in"'+(n.tw==='in'?' selected':'')+'>للداخل (خط متصل)</option></select></div>'+
+ '<div class="row"><span style="width:90px">عدد المفصلات</span><input id="ss3" type="number" inputmode="numeric" min="0" max="8" value="'+(n.hg||0)+'" style="height:46px;font-size:18px"></div>'+
+ '<div class="row"><span style="width:90px">مواصفات الزجاج</span><input id="ss4" type="text" value="'+(n.gs||'').replace(/"/g,'')+'" placeholder="مثال: 6+12+6" style="height:46px;font-size:16px"></div>'+
+ '<div class="row"><label style="flex:1"><input type="checkbox" id="ss5" '+(n.hs!==false?'checked':'')+'> إظهار المقبض (من الداخل)</label></div><div class="row"><label style="flex:1"><input type="checkbox" id="ss6" '+(n.op?'checked':'')+'> رسم الدرفة مفتوحة</label></div>'+
+ '<h3>شكل المقبض</h3><div class="sw" id="hs"></div><button class="btn on" id="sd" style="width:100%">تم</button>';
+ for(let i=1;i<=17;i++){const b=document.createElement('button');b.style.background='#fff';b.style.padding='0';if((n.ht||1)===i)b.className='on';const cv2=document.createElement('canvas');cv2.width=64;cv2.height=52;cv2.style.cssText='position:static;width:100%;height:36px;touch-action:auto';const q=cv2.getContext('2d');q.translate(32,26);drawHandle(q,i,.2,1);b.appendChild(cv2);const sp=document.createElement('div');sp.style.cssText='font-size:9px;line-height:11px;text-shadow:none';sp.textContent=i+' '+HNAMES[i-1];b.appendChild(sp);b.onclick=()=>{snap();n.ht=i;sashSheet(n);refresh()};$('#hs').appendChild(b)}
+ const ap=()=>{snap();n.d=$('#ss1').value;n.tw=$('#ss2').value;n.hg=parseInt($('#ss3').value)||0;n.gs=$('#ss4').value.trim();n.hs=$('#ss5').checked;n.op=$('#ss6').checked;refresh()};
+ ['ss1','ss2','ss3','ss4','ss5','ss6'].forEach(id=>$('#'+id).onchange=ap);$('#sd').onclick=()=>$('#modal').style.display='none';$('#modal').style.display='flex'}
 // share
 function exportPNG(){doLay();const W=1600,H=Math.round(W*(S.h/S.w||.75))+420,off=document.createElement('canvas');off.width=W;off.height=H;const c=off.getContext('2d');
  const sCW=CW,sCH=CH,sv={...view};CW=W;CH=H;view.sc=Math.min((W-420)/S.w,(H-420)/S.h);view.ox=(W-S.w*view.sc)/2+20;view.oy=240;
- c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#0f2a4d';c.fillRect(0,0,W,110);c.fillStyle='#c9a227';c.font='700 48px system-ui';c.textAlign='left';c.textBaseline='middle';c.fillText('RUKN DRAW PRO',40,56);
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#0f2a4d';c.fillRect(0,0,W,110);c.fillStyle='#c9a227';c.font='700 46px system-ui';c.textAlign='left';c.textBaseline='middle';c.fillText('RUKN AL JAZEERA  |  ركن الجزيرة',40,56);
  render(c,{sel:false,hits:null,grid:false});
  c.fillStyle='#223';c.font='34px system-ui';c.textAlign='center';c.direction='rtl';c.fillText('منظر من الداخل  ·  المقاس '+S.w+' × '+S.h+' مم  ·  اللون: '+S.fn,W/2,H-90);c.fillStyle='#778';c.font='26px system-ui';c.fillText('مخطط تقريبي للعرض، المقاسات النهائية بعد المعاينة',W/2,H-40);
  CW=sCW;CH=sCH;view=sv;return off}
 function shareSheet(){if(!S.w){toast('ارسم شباكًا أولًا');return}const off=exportPNG(),url=off.toDataURL('image/png');const s=$('#sheet');
  s.innerHTML='<h3>مشاركة الرسم</h3><img src="'+url+'" style="width:100%;border:1px solid #dde;border-radius:8px"><div class="row"><a class="btn on" id="dl" download="rukn-draw.png" href="'+url+'" style="flex:1;text-align:center;line-height:44px;text-decoration:none">حفظ كصورة</a><button class="btn" id="sh" style="flex:1">مشاركة</button></div><button class="btn" id="cl" style="width:100%">إغلاق</button>';
  $('#modal').style.display='flex';$('#cl').onclick=()=>$('#modal').style.display='none';
- $('#sh').onclick=()=>off.toBlob(b=>{const f=new File([b],'rukn-draw.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'RUKN DRAW'}).catch(()=>{});else toast('استخدم حفظ كصورة')})}
+ $('#sh').onclick=()=>off.toBlob(b=>{const f=new File([b],'rukn-draw.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'ركن الجزيرة'}).catch(()=>{});else toast('استخدم حفظ كصورة')})}
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redoF;$('#bCol').onclick=colorSheet;$('#bShare').onclick=shareSheet;
 $('#bNew').onclick=()=>{if(S.w&&!confirm('بدء رسم جديد؟ (يمكن التراجع)'))return;snap();S=Object.assign(fresh(),{fc:S.fc,fn:S.fn,gc:S.gc,gn:S.gn});sel=null;tool={t:'rect'};tab='frame';refresh()};
 $('#modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')$('#modal').style.display='none'});
