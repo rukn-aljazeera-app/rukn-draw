@@ -116,6 +116,7 @@ h2{font-size:12.5px;margin:0 0 9px;color:var(--muted);font-weight:700;letter-spa
       <button id="btnUnit" type="button">سم</button>
     </div>
     <div id="controls"></div>
+    <div id="divUI"></div>
   </section>
 
 
@@ -339,6 +340,8 @@ const TYPES=[
    {k:'cols',t:'step',label:'عدد الأعمدة',min:1,max:10,def:4},
    {k:'rows',t:'step',label:'عدد الصفوف',min:1,max:8,def:3},
    {k:'open',t:'seg',label:'فتح الشبابيك',opts:[['out','للخارج'],['in','لداخل']],def:'out'},
+   {k:'dHinge',t:'seg',label:'مفصلات الباب',opts:[['right','يمين'],['left','شمال']],def:'right'},
+   {k:'dOpen',t:'seg',label:'فتح الباب',opts:[['out','للخارج'],['in','للداخل']],def:'out'},
    {k:'mull',t:'seg',label:'قطاع الميليون',opts:[[100,'10 سم'],[135,'13.5 سم'],[150,'15 سم']],def:135}
  ],draw:drawFacade},
  {id:'tempered',name:'واجهة سيكوريت',def:{w:3000,h:2800},params:[
@@ -833,14 +836,29 @@ const FRAMED=['custom','casement','awning','slider','fixed','doorHinged','doorSl
 let SHOW_WALL=true, OPEN3D=true;
 
 /* ============ نموذج البند (هندسة مشتركة للرسم والـ3D) ============ */
+function modSizes(total,n,arr){
+  let v=(arr||[]).slice(0,n).map(x=>{const k=Math.round(parseFloat(x));return k>=100?k:0;});
+  while(v.length<n)v.push(0);
+  const auto=()=>{const o=[];let acc=0;for(let i=0;i<n;i++){const e=i===n-1?total-acc:Math.round(total/n);o.push(e);acc+=e;}return o;};
+  const known=v.reduce((a,b)=>a+b,0),blank=v.filter(x=>!x).length;
+  if(!known)return auto();
+  if(blank===0){if(known===total)return v;const last=total-(known-v[n-1]);if(n>1&&last>=100){v[n-1]=last;return v;}return auto();}
+  const rem=total-known;if(rem<blank*100)return auto();
+  let left=rem,seen=0;
+  return v.map(x=>{if(x)return x;seen++;if(seen===blank){return left;}const e=Math.round(rem/blank);left-=e;return e;});
+}
 function gridCells(pm,F,cols,rows,mfv,mfh){
-  const iw=pm.W-2*F, ih=pm.H-2*F;
-  const cw=(iw-(cols-1)*mfv)/cols, ch=(ih-(rows-1)*mfh)/rows, out=[];
-  pm.xs=[0];pm.ys=[0];
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)out.push({x:F+i*(cw+mfv),y:F+j*(ch+mfh),w:cw,h:ch,ix:i,iy:j,sash:0,rail:0,kind:'fix',idx:j*cols+i});
-  for(let i=1;i<cols;i++){const x=F+i*cw+(i-1)*mfv;if(mfv>0)pm.mulls.push({x,y:F,w:mfv,h:ih});pm.xs.push(x+mfv/2);}
-  for(let j=1;j<rows;j++){const y=F+j*ch+(j-1)*mfh;if(mfh>0)pm.mulls.push({x:F,y,w:iw,h:mfh});pm.ys.push(y+mfh/2);}
-  pm.xs.push(pm.W);pm.ys.push(pm.H);pm.cols=cols;pm.rows=rows;pm.F=F;
+  const mc=modSizes(pm.W,cols,pm.mods&&pm.mods.c),mr=modSizes(pm.H,rows,pm.mods&&pm.mods.r);
+  const bx=[0],by=[0];mc.forEach(x=>bx.push(bx[bx.length-1]+x));mr.forEach(x=>by.push(by[by.length-1]+x));
+  const iw=pm.W-2*F,ih=pm.H-2*F,out=[];
+  pm.xs=bx.slice();pm.ys=by.slice();pm.modC=mc;pm.modR=mr;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const x0=i===0?F:bx[i]+mfv/2,x1=i===cols-1?pm.W-F:bx[i+1]-mfv/2,y0=j===0?F:by[j]+mfh/2,y1=j===rows-1?pm.H-F:by[j+1]-mfh/2;
+    out.push({x:x0,y:y0,w:x1-x0,h:y1-y0,ix:i,iy:j,sash:0,rail:0,kind:'fix',idx:j*cols+i});
+  }
+  for(let i=1;i<cols;i++)if(mfv>0)pm.mulls.push({x:bx[i]-mfv/2,y:F,w:mfv,h:ih});
+  for(let j=1;j<rows;j++)if(mfh>0)pm.mulls.push({x:F,y:by[j]-mfh/2,w:iw,h:mfh});
+  pm.cols=cols;pm.rows=rows;pm.F=F;
   return out;
 }
 const CK=[['fix','ثابت (Fixed)'],['casL','مفصلي شمال (Left-Hung)'],['casR','مفصلي يمين (Right-Hung)'],['top','قلاب علوي (Top-Hung)'],['bot','قلاب سفلي (Bottom-Hung)'],['ttL','قلاب علوي + مفصلي شمال'],['ttR','قلاب علوي + مفصلي يمين'],['tbL','قلاب سفلي + مفصلي شمال'],['tbR','قلاب سفلي + مفصلي يمين'],['slide','سحاب'],['panel','سبندر'],['door','باب']];
@@ -937,18 +955,20 @@ function buildPos(type,sz,opts,cells){
   } else if(type==='facade'){
     const cols=+o.cols||4,rows=+o.rows||3,F=50,MF=50;
     pm.depth=+o.mull||135;pm.struct=true;pm.sysText=`واجهة استركشر — ميليون ${pm.depth/10} سم — زجاج دبل + سيليكون إنشائي`;
+    pm.mods={c:o.colW,r:o.rowH};
     pm.cells=gridCells(pm,F,cols,rows,MF,MF);
     const arr=(cells&&cells.cols===cols&&cells.rows===rows)?cells.arr:[];
     pm.cells.forEach(c=>{
       const k=arr[c.idx]||'fixed';
       if(k==='win'){c.kind='top';c.sash=30;c.struct=true;}
       else if(k==='panel'){c.kind='panel';}
-      else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;c.hinge='right';}
+      else if(k==='door'){c.kind='door';c.sash=70;c.rail=100;c.hinge=o.dHinge==='left'?'left':'right';c.open=o.dOpen==='in'?'in':'out';}
     });
   }
   if(type==='tempered'){
     const cols=+o.cols||3,rows=+o.rows||1;
     pm.temp=true;pm.depth=40;pm.gl=+o.thick||12;pm.gspec='سيكوريت '+pm.gl;pm.fixing=o.fix==='channel'?'channel':'patch';
+    pm.mods={c:o.colW,r:o.rowH};
     pm.cells=gridCells(pm,0,cols,rows,12,12);pm.F=0;
     pm.sysText=`واجهة زجاج سيكوريت ${pm.gl} مم بدون إطار — ${pm.fixing==='patch'?'باتشات وكلامبس':'قناة أرضية U'} — فواصل سيليكون`;
     const arr=(cells&&cells.cols===cols&&cells.rows===rows)?cells.arr:[];
@@ -1003,8 +1023,8 @@ function dimLineH(x1,x2,y,txt,u,fs,extFrom){
   s.push(`<path d="M${nf(x1)} ${nf(extFrom)}V${nf(y+1.2*u)} M${nf(x2)} ${nf(extFrom)}V${nf(y+1.2*u)}" stroke="#111" stroke-width="${nf(lw)}" fill="none"/>`);
   s.push(`<path d="M${nf(x1)} ${nf(y)}H${nf(x2)} M${nf(x1-t)} ${nf(y+t)}L${nf(x1+t)} ${nf(y-t)} M${nf(x2-t)} ${nf(y+t)}L${nf(x2+t)} ${nf(y-t)}" stroke="#111" stroke-width="${nf(lw*1.2)}" fill="none"/>`);
   const w=String(txt).length*fs*0.58+fs*0.5;
-  if(x2-x1>w*0.9)s.push(`<rect x="${nf((x1+x2)/2-w/2)}" y="${nf(y-fs*0.6)}" width="${nf(w)}" height="${nf(fs*1.2)}" fill="#fff" opacity=".0"/><text x="${nf((x1+x2)/2)}" y="${nf(y-0.5*u)}" font-size="${nf(fs)}" text-anchor="middle" fill="#111" class="dtx">${esc(txt)}</text>`);
-  else s.push(`<text transform="translate(${nf((x1+x2)/2+fs*0.35)} ${nf(y-0.7*u)}) rotate(-90)" font-size="${nf(fs*0.8)}" text-anchor="start" fill="#111" class="dtx">${esc(txt)}</text>`);
+  if(x2-x1>w*0.9)s.push(`<rect x="${nf((x1+x2)/2-w/2)}" y="${nf(y-fs*0.6)}" width="${nf(w)}" height="${nf(fs*1.2)}" fill="#fff" opacity=".0"/><text x="${nf((x1+x2)/2)}" y="${nf(y-0.5*u)}" font-size="${nf(fs)}" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="${nf(fs*0.28)}" paint-order="stroke" class="dtx">${esc(txt)}</text>`);
+  else s.push(`<text transform="translate(${nf((x1+x2)/2+fs*0.35)} ${nf(y-0.7*u)}) rotate(-90)" font-size="${nf(fs*0.8)}" text-anchor="start" fill="#111" stroke="#fff" stroke-width="${nf(fs*0.28)}" paint-order="stroke" class="dtx">${esc(txt)}</text>`);
   return s.join('');
 }
 function dimLineV(y1,y2,x,txt,u,fs,extFrom,side){
@@ -1012,7 +1032,7 @@ function dimLineV(y1,y2,x,txt,u,fs,extFrom,side){
   s.push(`<path d="M${nf(extFrom)} ${nf(y1)}H${nf(x+(side<0?-1.2*u:1.2*u))} M${nf(extFrom)} ${nf(y2)}H${nf(x+(side<0?-1.2*u:1.2*u))}" stroke="#111" stroke-width="${nf(lw)}" fill="none"/>`);
   s.push(`<path d="M${nf(x)} ${nf(y1)}V${nf(y2)} M${nf(x-t)} ${nf(y1+t)}L${nf(x+t)} ${nf(y1-t)} M${nf(x-t)} ${nf(y2+t)}L${nf(x+t)} ${nf(y2-t)}" stroke="#111" stroke-width="${nf(lw*1.2)}" fill="none"/>`);
   const tx=x+(side<0?-0.6*u:fs*0.95+0.2*u);
-  s.push(`<text transform="translate(${nf(tx)} ${nf((y1+y2)/2)}) rotate(-90)" font-size="${nf(fs)}" text-anchor="middle" fill="#111" class="dtx">${esc(txt)}</text>`);
+  s.push(`<text transform="translate(${nf(tx)} ${nf((y1+y2)/2)}) rotate(-90)" font-size="${nf(fs)}" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="${nf(fs*0.28)}" paint-order="stroke" class="dtx">${esc(txt)}</text>`);
   return s.join('');
 }
 const arrowD=(x1,y1,x2,y2,u)=>{const a=Math.atan2(y2-y1,x2-x1),s=1.6*u;return `M${nf(x1)} ${nf(y1)}L${nf(x2)} ${nf(y2)} M${nf(x2)} ${nf(y2)}L${nf(x2-s*Math.cos(a-0.4))} ${nf(y2-s*Math.sin(a-0.4))} M${nf(x2)} ${nf(y2)}L${nf(x2-s*Math.cos(a+0.4))} ${nf(y2-s*Math.sin(a+0.4))}`;};
@@ -1114,7 +1134,7 @@ function drawPos2D(pm,u,mode){
         b.push(`<circle cx="${nf(g.x+g.w/2)}" cy="${nf(g.y+g.h-3.2*u)}" r="${nf(2.3*u)}" fill="#fff" stroke="#111" stroke-width="${nf(0.14*u)}"/><text x="${nf(g.x+g.w/2)}" y="${nf(g.y+g.h-2.2*u)}" font-size="${nf(2.8*u)}" text-anchor="middle" fill="#111">${c.id}</text>`);
       }
     } else {
-      b.push(`<text x="${nf(g.x+g.w/2)}" y="${nf(g.y+g.h*(c.kind==='top'||c.kind==='cas'?0.45:0.52))}" font-size="${nf(Math.min(fs*0.9,g.w/4))}" font-style="italic" text-anchor="middle" fill="#111" class="dtx">${c.tag}</text>`);
+      b.push(`<text x="${nf(g.x+g.w/2)}" y="${nf(g.y+g.h*(c.kind==='top'||c.kind==='cas'?0.45:0.52))}" font-size="${nf(Math.min(fs*0.9,g.w/4))}" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="${nf(fs*0.28)}" paint-order="stroke" class="dtx">${c.tag}</text>`);
     }
     // إسقاط الدرفة المفتوحة (للشاشة)
     if(!sheet&&(c.kind==='top'||c.kind==='cas'||c.kind==='tt'||c.kind==='bot'||c.kind==='tb')){
@@ -1150,14 +1170,14 @@ function drawPos2D(pm,u,mode){
     const xl=W+23*u;
     pm.ys.forEach(y=>{
       const el=Math.round(META.sill+(H-y));
-      b.push(`<path d="M${nf(xl-2.2*u)} ${nf(y-2*u)}L${nf(xl)} ${nf(y)}L${nf(xl+2.2*u)} ${nf(y-2*u)}Z M${nf(W+16*u)} ${nf(y)}H${nf(xl+3*u)}" stroke="#111" stroke-width="${nf(0.14*u)}" fill="none"/><text x="${nf(xl+3.4*u)}" y="${nf(y+(y===0?0.2*u:-0.6*u))}" font-size="${nf(fs*0.95)}" fill="#111" class="dtx">${el}</text>`);
+      b.push(`<path d="M${nf(xl-2.2*u)} ${nf(y-2*u)}L${nf(xl)} ${nf(y)}L${nf(xl+2.2*u)} ${nf(y-2*u)}Z M${nf(W+16*u)} ${nf(y)}H${nf(xl+3*u)}" stroke="#111" stroke-width="${nf(0.14*u)}" fill="none"/><text x="${nf(xl+3.4*u)}" y="${nf(y+(y===0?0.2*u:-0.6*u))}" font-size="${nf(fs*0.95)}" fill="#111" stroke="#fff" stroke-width="${nf(fs*0.28)}" paint-order="stroke" class="dtx">${el}</text>`);
     });
-    if(!META.sill)b.push(`<path d="M${nf(-14*u)} ${nf(H)}H${nf(-1*u)}" stroke="#111" stroke-width="${nf(0.14*u)}"/><text x="${nf(-14*u)}" y="${nf(H-0.8*u)}" font-size="${nf(fs*0.9)}" fill="#111" class="dtx">FFL(0)</text>`);
+    if(!META.sill)b.push(`<path d="M${nf(-14*u)} ${nf(H)}H${nf(-1*u)}" stroke="#111" stroke-width="${nf(0.14*u)}"/><text x="${nf(-14*u)}" y="${nf(H-0.8*u)}" font-size="${nf(fs*0.9)}" fill="#111" stroke="#fff" stroke-width="${nf(fs*0.28)}" paint-order="stroke" class="dtx">FFL(0)</text>`);
   } else {
     const y1=-6*u,y2=-12*u;
     b.push(dimLineH(0,W,y2,fmt(W),u,fs,-1*u));
     if(pm.xs.length>2)for(let i=0;i<pm.xs.length-1;i++)b.push(dimLineH(pm.xs[i],pm.xs[i+1],y1,fmt(Math.round((pm.xs[i+1]-pm.xs[i])*10)/10),u,fs*0.92,-1*u));
-    const x2=-6*u,x1=-12*u;
+    const x2=-5.2*u,x1=-15*u;
     b.push(dimLineV(0,H,x1,fmt(H),u,fs,-1*u,-1));
     if(pm.ys.length>2)for(let i=0;i<pm.ys.length-1;i++)b.push(dimLineV(pm.ys[i],pm.ys[i+1],x2,fmt(Math.round((pm.ys[i+1]-pm.ys[i])*10)/10),u,fs*0.92,-1*u,-1));
   }
@@ -1544,6 +1564,7 @@ function render(){
   const out=compose();
   $('#sheet').innerHTML=out.svg;
   lastModel={boxes:MB.slice(),panes:MP.slice(),W:curSize().w,H:curSize().h,pm:out.pm};
+  try{buildDivUI();}catch(e){console.warn(e);}
   try{$('#secBox').innerHTML=sectionSVG(out.pm);}catch(e){$('#secBox').innerHTML='';}
   $('#facts').innerHTML=(out.facts||[]).map(f=>`<div class="fact">${esc(f.l)}<b>${esc(f.v)}</b></div>`).join('');
   const sz=curSize();
@@ -1659,6 +1680,33 @@ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 w.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=ZOOM;}else if(e.touches.length===1){const n=Date.now();if(n-lt<300&&!DRAG){ZOOM=ZOOM>1.05?1:2;applyZoom();}lt=n;}},{passive:true});
 w.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();ZOOM=Math.max(1,Math.min(5,z0*dist(e.touches)/d0));applyZoom();}},{passive:false});
 w.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;},{passive:true});})();
+
+/* ===== تقسيم الواجهة بالمقاسات + وضع الضغط ===== */
+function buildDivUI(){
+  const box=document.getElementById('divUI');if(!box)return;
+  if(S.type!=='facade'&&S.type!=='tempered'){box.innerHTML='';return;}
+  if(document.activeElement&&box.contains(document.activeElement))return;
+  const o=curOpts(),pm=lastModel&&lastModel.pm;if(!pm||!pm.modC)return;
+  const inp=(k,i,ph,v)=>`<input type="number" inputmode="numeric" min="100" data-dk="${k}" data-di="${i}" placeholder="${ph}" value="${v==null?'':v}" style="width:100%;padding:9px 4px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:14px;font-family:inherit">`;
+  const cv=o.colW||[],rv=o.rowH||[];
+  const cols=pm.modC.map((m,i)=>`<label class="f s" style="min-width:0">عمود ${i+1}${inp('c',i,m,cv[i])}</label>`).join('');
+  const rows=pm.modR.map((m,i)=>`<label class="f s" style="min-width:0">صف ${i+1}${inp('r',i,m,rv[i])}</label>`).join('');
+  const TM=[['cycle','تدوير'],['door','باب'],['win',S.type==='tempered'?'شباك سيكوريت':'شباك'],['fixed','ثابت']].concat(S.type==='facade'?[['panel','سبندر']]:[]);
+  box.innerHTML=`<div class="field"><span class="flabel">مقاسات الأعمدة (مم) من اليسار، محور لمحور الميليون. اتركه فارغًا ليتوزع تلقائيًا</span><div style="display:grid;grid-template-columns:repeat(${Math.min(4,pm.modC.length)},1fr);gap:6px">${cols}</div></div>`+
+   `<div class="field"><span class="flabel">ارتفاعات الصفوف (مم) من الأعلى، محور لمحور. اتركه فارغًا ليتوزع تلقائيًا</span><div style="display:grid;grid-template-columns:repeat(${Math.min(4,pm.modR.length)},1fr);gap:6px">${rows}</div></div>`+
+   `<div class="field"><span class="flabel">عند الضغط على خانة في الرسم</span><div class="seg" id="tapSeg">${TM.map(([v,l])=>`<button type="button" data-v="${v}" class="${(S.tapK||'cycle')===v?'on':''}">${l}</button>`).join('')}</div></div>`;
+}
+document.getElementById('divUI').addEventListener('change',e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.dk)return;
+  const o=curOpts(),k=t.dataset.dk==='c'?'colW':'rowH',n=+t.dataset.di;
+  const a=(o[k]||[]).slice();while(a.length<=n)a.push('');
+  const v=Math.round(parseFloat(t.value));a[n]=(v>=100)?String(v):'';o[k]=a;
+  t.blur();render();buildDivUI();
+});
+document.getElementById('divUI').addEventListener('click',e=>{
+  const b=e.target.closest('#tapSeg button');if(!b)return;S.tapK=b.dataset.v;
+  document.querySelectorAll('#tapSeg button').forEach(x=>x.classList.toggle('on',x===b));
+});
 /* ============ عناصر التحكم ============ */
 function buildChips(){
   $('#chips').innerHTML=TYPES.map(t=>`<button type="button" class="chip ${t.id===S.type?'on':''}" data-t="${t.id}">${esc(t.name)}</button>`).join('');
@@ -1706,7 +1754,7 @@ $('#sheet').addEventListener('click',e=>{
   if(S.type!=='facade'&&S.type!=='tempered')return;
   const i=+g.dataset.cell,arr=facadeCells(+curOpts().cols,+curOpts().rows);
   const cur=arr[i]||'fixed',CT=S.type==='tempered'?['fixed','door','win']:CELLTYPES;
-  arr[i]=CT[(CT.indexOf(cur)+1)%CT.length];
+  if(S.tapK&&S.tapK!=='cycle'){let k=S.tapK;if(CT.indexOf(k)<0)k='fixed';arr[i]=(arr[i]===k&&k!=='fixed')?'fixed':k;}else arr[i]=CT[(CT.indexOf(cur)+1)%CT.length];
   render();
 });
 ['inW','inH'].forEach(id=>{
