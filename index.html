@@ -1963,8 +1963,32 @@ $('#sheet').addEventListener('click',e=>{
   const i=+g.dataset.cell,arr=facadeCells(+curOpts().cols,+curOpts().rows);
   const cur=arr[i]||'fixed',CT=S.type==='tempered'?['fixed','door','win']:CELLTYPES;
   if(S.tapK&&S.tapK!=='cycle'){let k=S.tapK;if(CT.indexOf(k)<0)k='fixed';if(arr[i]==='door'&&k==='door'){openDoorDlg(i);return;}arr[i]=k;}else arr[i]=CT[(CT.indexOf(cur)+1)%CT.length];
-  render();
+  render();showSel(i);
 });
+/* ===== تحديد خانة (أخضر) + شريط إجراءات سفلي ===== */
+let SELF=-1;
+function showSel(i){
+  SELF=i;const svg=document.querySelector('#sheet svg');if(!svg)return;
+  svg.querySelectorAll('.selhl').forEach(x=>x.remove());
+  const gs=svg.querySelectorAll('[data-cell="'+i+'"]');if(!gs.length)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  gs.forEach(g=>{try{const b=g.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height);}catch(e){}});
+  if(x1<=x0)return;
+  const u=Math.max(x1-x0,y1-y0)*0.025;
+  svg.insertAdjacentHTML('beforeend',`<rect class="selhl" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="rgba(46,204,64,.18)" stroke="#2ecc40" stroke-width="${u}" style="pointer-events:none"/>`);
+  let bar=document.getElementById('selBar');
+  if(!bar){bar=document.createElement('div');bar.id='selBar';bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0f2a4d;color:#fff;padding:10px 12px;display:none;box-shadow:0 -4px 16px rgba(0,0,0,.25)';document.body.appendChild(bar);
+    bar.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;const k=b.dataset.sk;
+      if(k==='x'){bar.style.display='none';document.querySelectorAll('.selhl').forEach(q=>q.remove());return;}
+      const arr=facadeCells(+curOpts().cols,+curOpts().rows);
+      if(k==='set'){openDoorDlg(SELF);return;}
+      arr[SELF]=k;render();showSel(SELF);});}
+  const arr=facadeCells(+curOpts().cols,+curOpts().rows),cur=arr[i]||'fixed';
+  const K=[['fixed','ثابت'],['win','شباك'],['door','باب']].concat(S.type==='facade'?[['panel','سبندر']]:[]);
+  bar.innerHTML='<div style="display:flex;gap:6px;align-items:center;direction:rtl"><b style="font-size:13px;color:#c9a227;white-space:nowrap">خانة '+(i+1)+'</b>'+K.map(([k,l])=>`<button type="button" data-sk="${k}" style="flex:1;padding:10px 2px;border:0;border-radius:10px;font-family:inherit;font-size:14px;background:${cur===k?'#c9a227':'#ffffff1f'};color:${cur===k?'#0f2a4d':'#fff'};font-weight:${cur===k?700:400}">${l}</button>`).join('')+(cur==='door'?'<button type="button" data-sk="set" style="padding:10px 8px;border:0;border-radius:10px;background:#ffffff1f;color:#fff;font-family:inherit;font-size:13px">إعدادات الباب</button>':'')+'<button type="button" data-sk="x" style="padding:10px 12px;border:0;border-radius:10px;background:#ffffff1f;color:#fff;font-size:16px">✕</button></div>';
+  bar.style.display='';
+}
+document.addEventListener('click',e=>{if(e.target.closest('#chips,#presets')){const b=document.getElementById('selBar');if(b)b.style.display='none';}});
 ['inW','inH'].forEach(id=>{
   document.getElementById(id).addEventListener('input',()=>{
     const v=parseFloat(document.getElementById(id).value);
